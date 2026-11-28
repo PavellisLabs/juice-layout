@@ -42,9 +42,15 @@
               @if (chosen(item) === action.id) {
                 <span class="inbox-item-chosen" [matTooltip]="'Your choice' | translate"><mat-icon>check</mat-icon>{{ action.label }}</span>
               } @else {
-                <button mat-stroked-button type="button" class="inbox-item-action" (click)="act(item, action.id, $event)">{{ action.label }}</button>
+                <button mat-stroked-button type="button" class="inbox-item-action" [disabled]="inbox.pending(item.id)"
+                  (click)="act(item, action.id, $event)">{{ action.label }}</button>
               }
             }
+          </span>
+        } @else if (inbox.acknowledgeEnabled && canAcknowledge(item)) {
+          <span class="inbox-item-actions">
+            <button mat-stroked-button type="button" class="inbox-item-action inbox-item-acknowledge" [disabled]="inbox.pending(item.id)"
+              (click)="acknowledge(item, $event)">{{ 'Acknowledge' | translate }}</button>
           </span>
         } @else if (item.correlation?.state === 'resolved' || item.correlation?.state === 'cancelled') {
           <span class="inbox-item-actions">
@@ -53,6 +59,9 @@
               {{ item.correlation!.outcome || (item.correlation!.state === 'resolved' ? 'Done' : 'Cancelled') | translate }}
             </span>
           </span>
+        }
+        @if (inbox.actionError(item.id)(); as problem) {
+          <p class="inbox-item-error" role="alert">{{ problem | translate }}</p>
         }
         <span class="inbox-item-tools">
           <button mat-icon-button type="button" (click)="toggleRead(item, $event)"

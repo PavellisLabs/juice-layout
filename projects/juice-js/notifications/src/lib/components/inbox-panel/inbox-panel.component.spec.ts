@@ -3,7 +3,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { InboxService } from '../../inbox.service';
 import { InboxItem } from '../../models';
-import { FakeHub, ME, TENANT, counts, item, jwt, providers } from '../../testing.spec-helpers';
+import { NOTIFICATIONS_CONFIG } from '../../notifications.config';
+import { API, FakeHub, ME, TENANT, counts, item, jwt, providers } from '../../testing.spec-helpers';
 import { InboxPanelComponent } from './inbox-panel.component';
 
 describe('InboxPanelComponent', () => {
@@ -72,5 +73,107 @@ describe('InboxPanelComponent', () => {
     expect(ago('2026-11-20T09:59:30Z', now)).toBe(new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(0, 'second'));
     expect(ago('2026-11-20T09:55:00Z', now)).toMatch(/5/);
     expect(ago('2026-11-19T08:00:00Z', now)).not.toBe('');
+  });
+
+  const OPEN = { state: 'open' as const, outcome: null, acknowledgedBy: null, resolvedAt: null };
+  const ACTIONS = [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }];
+
+  async function setup(page: InboxItem[], acknowledge?: boolean) {
+    const token = jwt({ platform_tenant: TENANT });
+    TestBed.configureTestingModule({
+      imports: [InboxPanelComponent],
+      providers: [...providers(new FakeHub(), token), provideNoopAnimations(),
+        ...(acknowledge === undefined ? [] : [{ provide: NOTIFICATIONS_CONFIG, useValue: { apiUrl: API, accessToken: () => token, pageSize: 10, acknowledge } }])],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(InboxService).start();
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush(page);
+    const fixture = TestBed.createComponent(InboxPanelComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return { http, fixture, element: fixture.nativeElement as HTMLElement };
+  }
+
+  const actionable = (id: string) => item(id, { actions: ACTIONS, actionable: true, correlation: OPEN });
+
+  it('act: a 403 problem shows its detail under that item only, the list error stays null, other items keep their buttons', async () => {
+    const { http, fixture, element } = await setup([actionable('a'), actionable('b')]);
+    (element.querySelectorAll('.inbox-item')[0].querySelector('.inbox-item-action') as HTMLButtonElement).click();
+    http.expectOne(`${ME}/inbox/a/actions/approve`).flush({ status: 403, code: 'forbidden', detail: 'Needs a second admin.' }, { status: 403, statusText: 'Forbidden' });
+    await new Promise((r) => setTimeout(r));
+    http.expectOne(`${ME}/inbox/a`).flush(actionable('a'));
+    await new Promise((r) => setTimeout(r));
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+    const rows = element.querySelectorAll('.inbox-item');
+    expect(rows[0].querySelector('.inbox-item-error')!.textContent).toContain('Needs a second admin.');
+    expect(rows[1].querySelector('.inbox-item-error')).toBeNull();
+    expect(element.querySelector('.inbox-error')).toBeNull();
+    expect(TestBed.inject(InboxService).error()).toBeNull();
+    expect(rows[1].querySelectorAll('.inbox-item-action').length).toBe(2);
+    expect((rows[0].querySelector('.inbox-item-action') as HTMLButtonElement).disabled).toBeFalse();
+    http.verify();
+  });
+
+  it('act: the item\'s buttons are disabled while pending; a double click posts once', async () => {
+    const { http, fixture, element } = await setup([actionable('a')]);
+    const button = element.querySelector('.inbox-item-action') as HTMLButtonElement;
+    button.click();
+    button.click();
+    fixture.detectChanges();
+    expect(Array.from(element.querySelectorAll<HTMLButtonElement>('.inbox-item-action')).every((b) => b.disabled)).toBeTrue();
+    http.expectOne(`${ME}/inbox/a/actions/approve`).flush(item('a', { actions: ACTIONS, actionable: true, correlation: OPEN,
+      interactions: [{ kind: 'action', actionId: 'approve', at: 'x' }] }));
+    await new Promise((r) => setTimeout(r));
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    http.verify();
+  });
+
+  it('act: a detail with <script>&"\' renders as text; a 0 status shows the generic sentence', async () => {
+    const { http, fixture, element } = await setup([actionable('a')]);
+    const click = () => (element.querySelector('.inbox-item-action') as HTMLButtonElement).click();
+    const settle = async () => {
+      await new Promise((r) => setTimeout(r));
+      http.expectOne(`${ME}/inbox/a`).flush(actionable('a'));
+      await new Promise((r) => setTimeout(r));
+      http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+      await new Promise((r) => setTimeout(r));
+      fixture.detectChanges();
+    };
+    const nasty = '<script>alert(1)</script>&"\'';
+    click();
+    http.expectOne(`${ME}/inbox/a/actions/approve`).flush({ status: 409, code: 'x', detail: nasty }, { status: 409, statusText: 'Conflict' });
+    await settle();
+    const error = element.querySelector('.inbox-item-error')!;
+    expect(error.textContent).toContain(nasty);
+    expect(error.querySelector('script')).toBeNull();
+
+    click();
+    http.expectOne(`${ME}/inbox/a/actions/approve`).error(new ProgressEvent('error'), { status: 0 });
+    await settle();
+    expect(element.querySelector('.inbox-item-error')!.textContent).toContain('That didn\'t work. Try again.');
+    http.verify();
+  });
+
+  it('acknowledge: hidden by default; with acknowledge:true only on open, correlated items without actions; gone after I acknowledged', async () => {
+    const mine = [{ kind: 'acknowledged' as const, actionId: null, at: 'x' }];
+    const page = [item('a', { correlation: OPEN }), actionable('b'), item('c'), item('d', { correlation: { ...OPEN, state: 'resolved' } }),
+      item('e', { correlation: OPEN, interactions: mine })];
+    const off = await setup(page);
+    expect(off.element.querySelector('.inbox-item-acknowledge')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const { http, fixture, element } = await setup(page, true);
+    const rows = element.querySelectorAll('.inbox-item');
+    expect(Array.from(rows).map((r) => !!r.querySelector('.inbox-item-acknowledge'))).toEqual([true, false, false, false, false]);
+    (rows[0].querySelector('.inbox-item-acknowledge') as HTMLButtonElement).click();
+    http.expectOne(`${ME}/inbox/a/acknowledge`).flush(item('a', { correlation: { ...OPEN, state: 'acknowledged' }, interactions: mine }));
+    await new Promise((r) => setTimeout(r));
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    fixture.detectChanges();
+    expect(element.querySelector('.inbox-item-acknowledge')).toBeNull();
+    http.verify();
   });
 });

@@ -1,7 +1,8 @@
-import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable, OnDestroy, Signal, computed, inject, signal } from '@angular/core';
 import { Observable, Subscription, firstValueFrom } from 'rxjs';
 import { InboxHubConnector, InboxHubHandle } from './inbox-hub';
-import { InboxChange, InboxCounts, InboxItem, InboxQuery, canAct } from './models';
+import { InboxChange, InboxCounts, InboxItem, InboxQuery, NotificationsProblem, canAct } from './models';
 import { NotificationsApi } from './notifications-api.service';
 import { NOTIFICATIONS_CONFIG } from './notifications.config';
 
@@ -22,6 +23,10 @@ export class InboxService implements OnDestroy {
   private readonly _loading = signal(false);
   private readonly _more = signal(false);
   private readonly _error = signal<unknown>(null);
+  private readonly _pending = signal<ReadonlySet<string>>(new Set());
+  private readonly _actionErrors = signal<ReadonlyMap<string, string>>(new Map());
+  /** Whether the panel offers Acknowledge (the host's `acknowledge` option). */
+  readonly acknowledgeEnabled = inject(NOTIFICATIONS_CONFIG).acknowledge === true;
 
   readonly counts = this._counts.asReadonly();
   /** Unread in every group: the bell's badge. */
@@ -116,9 +121,75 @@ export class InboxService implements OnDestroy {
     await this.apply(this.api.archive(item.id, archive), item);
   }
 
-  /** Chooses one of the item's actions; the item comes back with the choice recorded (and the correlation as it stands). */
+  /**
+   * Chooses one of the item's actions; the item comes back with the choice recorded (and the correlation as it stands). A refusal shows under
+   * that item ({@link actionError}), not as the list's error.
+   */
   async act(item: InboxItem, actionId: string): Promise<void> {
-    await this.apply(this.api.act(item.id, actionId), item);
+    await this.decide(item, () => this.api.act(item.id, actionId));
+  }
+
+  /** Acknowledges the item; refusals as for {@link act}. */
+  async acknowledge(item: InboxItem): Promise<void> {
+    await this.decide(item, () => this.api.acknowledge(item.id));
+  }
+
+  /** Whether the item's act or acknowledge call is in flight. Reads the signal, so templates update. */
+  pending(itemId: string): boolean {
+    return this._pending().has(itemId);
+  }
+
+  /** The sentence for why the item's last act or acknowledge failed, or null. */
+  actionError(itemId: string): Signal<string | null> {
+    return computed(() => this._actionErrors().get(itemId) ?? null);
+  }
+
+  private async decide(item: InboxItem, call: () => Observable<InboxItem>): Promise<void> {
+    if (this.pending(item.id)) {
+      return;
+    }
+    this._pending.update((s) => new Set(s).add(item.id));
+    this.setActionError(item.id, null);
+    try {
+      this.replace(await firstValueFrom(call()));
+    } catch (error) {
+      this.setActionError(item.id, InboxService.sentence(error));
+      // Back to what the server has: the item may have been decided by someone else.
+      try {
+        this.replace(await firstValueFrom(this.api.item(item.id)));
+      } catch {
+        // keep what is shown
+      }
+    } finally {
+      this._pending.update((s) => { const next = new Set(s); next.delete(item.id); return next; });
+    }
+    this.loadCounts();
+  }
+
+  private setActionError(id: string, message: string | null): void {
+    this._actionErrors.update((m) => {
+      const next = new Map(m);
+      if (message) {
+        next.set(id, message);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+  }
+
+  /** The problem's detail, else its title, else a general sentence. Plain text: the template renders it as text. */
+  private static sentence(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.error && typeof error.error === 'object') {
+      const problem = error.error as Partial<NotificationsProblem>;
+      if (typeof problem.detail === 'string' && problem.detail) {
+        return problem.detail;
+      }
+      if (typeof problem.title === 'string' && problem.title) {
+        return problem.title;
+      }
+    }
+    return 'That didn\'t work. Try again.';
   }
 
   /** Marks every open item read, in the group shown or all. */
