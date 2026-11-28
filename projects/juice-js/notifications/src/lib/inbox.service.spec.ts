@@ -179,8 +179,16 @@ describe('InboxService', () => {
     expect(inbox.items().map((i) => i.id)).toEqual(['a']);
     expect(inbox.actionErrors().get('a')).toBe('Already decided.');
 
+    // A hub change updates the item but leaves the refusal, and the item stays listed.
+    hub.last.handlers.changed({ kind: 'changed', items: ['a'] });
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    http.expectOne(`${ME}/inbox/a`).flush(actionable({ ...open, state: 'resolved' as never }));
+    await settled();
+    expect(inbox.items().map((i) => i.id)).toEqual(['a']);
+    expect(inbox.actionErrors().get('a')).toBe('Already decided.');
+
     // The next load no longer lists it: its refusal goes too.
-    hub.last.handlers.changed({ kind: 'reset' } as never);
+    hub.last.handlers.changed({ kind: 'reset', items: [] });
     http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
     http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
     expect(inbox.items()).toEqual([]);

@@ -249,8 +249,7 @@ export class InboxService implements OnDestroy {
     if (change.kind === 'changed') {
       // Only the items shown matter here; any other changed item shows up when its page loads.
       for (const id of change.items.filter((id) => this._items().some((i) => i.id === id))) {
-        // The item changed under the person: an old refusal no longer describes it.
-        this.setActionError(id, null);
+        // The content updates; a refusal stays (it was often caused by this very change) until the next load or the person acts again.
         const ticket = ++this.ticket;
         firstValueFrom(this.api.item(id)).then((item) => this.applyFresh(ticket, item), () => this._items.update((items) => items.filter((i) => i.id !== id)));
       }
@@ -274,6 +273,7 @@ export class InboxService implements OnDestroy {
         // Refusals go with the items a load no longer lists.
         const listed = new Set(this._items().map((i) => i.id));
         this._actionErrors.update((m) => new Map([...m].filter(([id]) => listed.has(id))));
+        this.applied = new Map([...this.applied].filter(([id]) => listed.has(id)));
         this._more.set(page.length === this.pageSize);
         this._loading.set(false);
         this._error.set(null);
