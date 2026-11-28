@@ -144,19 +144,39 @@ export class InboxService implements OnDestroy {
     return computed(() => this._actionErrors().get(itemId) ?? null);
   }
 
+  /** The sentences for refused items, by id: one signal, so a template reads a map and creates nothing per pass. */
+  readonly actionErrors = this._actionErrors.asReadonly();
+
+  private ticket = 0;
+  private applied = new Map<string, number>();
+
+  /**
+   * Shows an answer for an item unless a newer one (by the order the requests were started) is already shown: a slow answer to an older
+   * request never puts older state back.
+   */
+  private applyFresh(ticket: number, item: InboxItem): void {
+    if ((this.applied.get(item.id) ?? 0) > ticket) {
+      return;
+    }
+    this.applied.set(item.id, ticket);
+    this.replace(item);
+  }
+
   private async decide(item: InboxItem, call: () => Observable<InboxItem>): Promise<void> {
     if (this.pending(item.id)) {
       return;
     }
     this._pending.update((s) => new Set(s).add(item.id));
     this.setActionError(item.id, null);
+    const ticket = ++this.ticket;
     try {
-      this.replace(await firstValueFrom(call()));
+      this.applyFresh(ticket, await firstValueFrom(call()));
     } catch (error) {
       this.setActionError(item.id, InboxService.sentence(error));
-      // Back to what the server has: the item may have been decided by someone else.
+      // Back to what the server has: the item may have been decided by someone else. It stays listed, with its refusal, until the next load.
+      const again = ++this.ticket;
       try {
-        this.replace(await firstValueFrom(this.api.item(item.id)));
+        this.applyFresh(again, await firstValueFrom(this.api.item(item.id)));
       } catch {
         // keep what is shown
       }
@@ -218,7 +238,9 @@ export class InboxService implements OnDestroy {
 
   /** An item as it now is: replaced where shown, or dropped if it no longer belongs to the listing. */
   private replace(item: InboxItem): void {
-    const fits = !item.archivedAt && (this._group() === null || item.group === this._group()) && (!this._actionable() || canAct(item));
+    // An item whose last act was refused stays listed with its refusal (even when it no longer fits the filter) until the next load.
+    const fits = this._actionErrors().has(item.id)
+      || (!item.archivedAt && (this._group() === null || item.group === this._group()) && (!this._actionable() || canAct(item)));
     this._items.update((items) => fits ? items.map((i) => i.id === item.id ? item : i) : items.filter((i) => i.id !== item.id));
   }
 
@@ -227,7 +249,10 @@ export class InboxService implements OnDestroy {
     if (change.kind === 'changed') {
       // Only the items shown matter here; any other changed item shows up when its page loads.
       for (const id of change.items.filter((id) => this._items().some((i) => i.id === id))) {
-        firstValueFrom(this.api.item(id)).then((item) => this.replace(item), () => this._items.update((items) => items.filter((i) => i.id !== id)));
+        // The item changed under the person: an old refusal no longer describes it.
+        this.setActionError(id, null);
+        const ticket = ++this.ticket;
+        firstValueFrom(this.api.item(id)).then((item) => this.applyFresh(ticket, item), () => this._items.update((items) => items.filter((i) => i.id !== id)));
       }
       return;
     }
@@ -246,6 +271,9 @@ export class InboxService implements OnDestroy {
     this.listing = this.api.inbox(query).subscribe({
       next: (page) => {
         this._items.update((items) => before ? [...items, ...page.filter((p) => !items.some((i) => i.id === p.id))] : page);
+        // Refusals go with the items a load no longer lists.
+        const listed = new Set(this._items().map((i) => i.id));
+        this._actionErrors.update((m) => new Map([...m].filter(([id]) => listed.has(id))));
         this._more.set(page.length === this.pageSize);
         this._loading.set(false);
         this._error.set(null);
