@@ -8,7 +8,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InboxService } from '../../inbox.service';
-import { InboxItem, canAct, chosenAction } from '../../models';
+import { InboxItem, canAcknowledge, canAct, chosenAction } from '../../models';
 
 /**
  * The person's inbox: a tab per display group with its unread count, an "actionable and open" filter, the items newest first (unread ones
@@ -54,6 +54,11 @@ export class InboxPanelComponent {
     void this.inbox.act(item, actionId);
   }
 
+  acknowledge(item: InboxItem, event: Event): void {
+    event.stopPropagation();
+    void this.inbox.acknowledge(item);
+  }
+
   /** How long ago, short ("5 min. ago", "yesterday"), in the page's language; the exact time is the element's title. */
   ago(at: string, now = Date.now()): string {
     const seconds = Math.round((new Date(at).getTime() - now) / 1000);
@@ -78,5 +83,6 @@ export class InboxPanelComponent {
     { numeric: 'auto', style: 'short' });
 
   readonly canAct = canAct;
+  readonly canAcknowledge = canAcknowledge;
   readonly chosen = chosenAction;
 }

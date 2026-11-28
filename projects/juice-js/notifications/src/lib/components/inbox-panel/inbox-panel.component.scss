@@ -173,6 +173,13 @@
   font-size: 0.85rem;
 }
 
+.inbox-item-error {
+  margin: 0;
+  padding: 0 12px 12px 24px;
+  font-size: 0.8rem;
+  color: var(--_urgent);
+}
+
 .inbox-item-chosen,
 .inbox-item-outcome {
   display: inline-flex;
