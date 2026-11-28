@@ -48,6 +48,11 @@ export interface InboxItem {
   interactions?: InboxInteraction[];
 }
 
+/** Whether the Acknowledge control applies: open, correlated, no actions of its own, and not acknowledged by this person yet. */
+export function canAcknowledge(item: InboxItem): boolean {
+  return item.correlation?.state === 'open' && !item.actions?.length && !item.interactions?.some((i) => i.kind === 'acknowledged');
+}
+
 /** Whether the item's actions can still be chosen: it has some, and its correlation (if any) is open or acknowledged. */
 export function canAct(item: InboxItem): boolean {
   return !!item.actions?.length && (!item.correlation || item.correlation.state === 'open' || item.correlation.state === 'acknowledged');
@@ -203,6 +208,7 @@ export interface VerificationSent {
 export interface NotificationsProblem {
   status: number;
   code: string;
+  title?: string;
   detail?: string;
   errors?: { pointer: string; message: string }[];
 }
