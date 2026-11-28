@@ -60,7 +60,7 @@
             </span>
           </span>
         }
-        @if (inbox.actionError(item.id)(); as problem) {
+        @if (inbox.actionErrors().get(item.id); as problem) {
           <p class="inbox-item-error" role="alert">{{ problem | translate }}</p>
         }
         <span class="inbox-item-tools">

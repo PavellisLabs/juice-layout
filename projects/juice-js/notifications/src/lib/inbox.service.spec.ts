@@ -142,6 +142,51 @@ describe('InboxService', () => {
     expect(inbox.items()).toEqual([]);
   });
 
+  it('a slow answer to an older request never puts older state back (a hub fetch started before the act answered)', async () => {
+    start();
+    const open = { state: 'open' as const, outcome: null, acknowledgedBy: null, resolvedAt: null };
+    const actions = [{ id: 'approve', label: 'Approve' }];
+    answer(1, [item('a', { actions, actionable: true, correlation: open })]);
+    hub.last.handlers.changed({ kind: 'changed', items: ['a'] });
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(1));
+    const stale = http.expectOne(`${ME}/inbox/a`); // started first
+    const done = inbox.act(inbox.items()[0], 'approve');
+    const post = http.expectOne(`${ME}/inbox/a/actions/approve`);
+    post.flush(item('a', { actions, actionable: true, correlation: open, interactions: [{ kind: 'action', actionId: 'approve', at: 'now' }] }));
+    await done;
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    stale.flush(item('a', { actions, actionable: true, correlation: open }));
+    await settled();
+    expect(inbox.items()[0].interactions?.[0]?.actionId).toBe('approve');
+  });
+
+  it('a refused item stays listed with its refusal under the actionable filter; a hub change or the next load clears it', async () => {
+    start();
+    const open = { state: 'open' as const, outcome: null, acknowledgedBy: null, resolvedAt: null };
+    const actions = [{ id: 'approve', label: 'Approve' }];
+    const actionable = (c = open) => item('a', { actions, actionable: true, correlation: c });
+    answer(1, [actionable()]);
+    inbox.showActionableOnly(true);
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([actionable()]);
+
+    const done = inbox.act(inbox.items()[0], 'approve');
+    http.expectOne(`${ME}/inbox/a/actions/approve`).flush({ status: 409, code: 'correlation_closed', detail: 'Already decided.' }, { status: 409, statusText: 'Conflict' });
+    await settled();
+    // The server's item is closed: it no longer fits "needs action", but its refusal must be seen.
+    http.expectOne(`${ME}/inbox/a`).flush(actionable({ ...open, state: 'resolved' as never }));
+    await done;
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    expect(inbox.items().map((i) => i.id)).toEqual(['a']);
+    expect(inbox.actionErrors().get('a')).toBe('Already decided.');
+
+    // The next load no longer lists it: its refusal goes too.
+    hub.last.handlers.changed({ kind: 'reset' } as never);
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
+    expect(inbox.items()).toEqual([]);
+    expect(inbox.actionErrors().size).toBe(0);
+  });
+
   it('stops: the hub closes and the state clears', () => {
     start();
     answer(1, [item('a')]);
