@@ -27,6 +27,11 @@ export interface NotificationsConfig {
   phoneNumbers?: boolean;
   /** The Telegram bot's username, without `@`: the link code then opens the bot with it (`https://t.me/{bot}?start={code}`). */
   telegramBot?: string;
+  /**
+   * Whether the inbox panel shows an Acknowledge button on open, correlated items that have no actions. Left out or false: no button. Turn it
+   * on only where the host's handler decides acknowledgements (Juice.Notifications embedded with interactions).
+   */
+  acknowledge?: boolean;
 }
 
 export const NOTIFICATIONS_CONFIG = new InjectionToken<NotificationsConfig>('NOTIFICATIONS_CONFIG');
