@@ -1,28 +1,37 @@
-name: Publish Package to npmjs
+name: Publish release to npmjs
+# A release is a plain vX.Y.Z tag on a commit that is on alpha. master is an archive and never triggers a release.
 on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   release:
     types: [published]
-  push:
-    branches: [main, master]
+
+concurrency:
+  group: release-publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      issues: write
+      contents: read
       id-token: write
-      pull-requests: write
-      packages: write
     env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-      # Setup .npmrc file to publish to GitHub Packages
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name || github.ref_name }}
+          fetch-depth: 0
+      # Nothing is built or published until the tag is proven to be a plain version on alpha.
+      - name: Verify the tag is vX.Y.Z and on alpha
+        run: |
+          git fetch --no-tags origin '+refs/heads/alpha:refs/remotes/origin/alpha'
+          bash .github/scripts/check-release-tag.sh "$TAG" origin/alpha
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          registry-url: https://registry.npmjs.org
       - run: npm ci
       - run: npm run build @juice-js/core --if-present
       - run: npm run build @juice-js/localize --if-present
@@ -31,10 +40,7 @@ jobs:
       - run: npm run build @juice-js/tenant --if-present
       - run: npm run build @juice-js/notifications --if-present
       - run: npm test
-      - run: npx semantic-release --pkgRoot=./dist/juice-js/core
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications
-
+      - name: Publish all packages at the tag's version to latest
+        run: node .github/scripts/publish-stable.mjs "${TAG#v}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

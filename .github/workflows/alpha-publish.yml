@@ -30,8 +30,24 @@ jobs:
       - run: npm run build @juice-js/notifications --if-present
       - run: npm test
       - run: npx semantic-release --plugins=@semantic-release/commit-analyzer,@semantic-release/release-notes-generator,@semantic-release/npm --pkgRoot=./dist/juice-js/core
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize --debug
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize --debug
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout --debug
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout --debug
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications --debug
+      # Only continue when the step above tagged this commit with a new prerelease. Without it the other
+      # packages would re-publish the previous tag's version and fail with E403.
+      - name: Check that a new prerelease was tagged
+        id: gate
+        run: |
+          if git tag --points-at HEAD | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$'; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "No new prerelease on this commit; nothing more to publish."
+          fi
+      - if: steps.gate.outputs.publish == 'true'
+        run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize --debug
+      - if: steps.gate.outputs.publish == 'true'
+        run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize --debug
+      - if: steps.gate.outputs.publish == 'true'
+        run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout --debug
+      - if: steps.gate.outputs.publish == 'true'
+        run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout --debug
+      - if: steps.gate.outputs.publish == 'true'
+        run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications --debug
