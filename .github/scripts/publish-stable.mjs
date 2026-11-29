@@ -54,16 +54,27 @@ for (const { dir, pkg } of prepared) {
     continue;
   }
   // Makes a re-run after a partial failure resume instead of failing with E403.
-  let published = false;
-  try {
-    published = run(['view', id, 'version'], { stdio: ['ignore', 'pipe', 'ignore'] }).trim() === version;
-  } catch {
-    /* E404: not published yet */
-  }
-  if (published) {
+  const isPublished = () => {
+    try {
+      return run(['view', id, 'version'], { stdio: ['ignore', 'pipe', 'ignore'] }).trim() === version;
+    } catch {
+      return false; // E404: not published yet
+    }
+  };
+  if (isPublished()) {
     console.log(`skip ${id}: already on the registry`);
     continue;
   }
   console.log(`${dryRun ? 'dry-run publish' : 'publish'} ${id} (dist-tag latest)`);
-  run(['publish', dir, '--tag', 'latest', ...(dryRun ? ['--dry-run'] : [])], { stdio: 'inherit' });
+  try {
+    run(['publish', dir, '--tag', 'latest', ...(dryRun ? ['--dry-run'] : [])], { stdio: 'inherit' });
+  } catch (error) {
+    // A concurrent or slow-registry second run can miss the version in `npm view` and then get E403
+    // from publish. If the registry now confirms the version exists, that is a skip, not a failure.
+    if (!dryRun && isPublished()) {
+      console.log(`skip ${id}: published by another run (registry confirms ${version})`);
+      continue;
+    }
+    throw error;
+  }
 }
