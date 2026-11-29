@@ -27,6 +27,12 @@
   box-sizing: border-box;
 }
 
+// Only the items shrink (and scroll) when the panel reaches its max-height: the rows above and below them keep their height. A shrunk group
+// bar (overflow hidden) is scrolled by the browser to its focused toggle on a click, and its labels leave the strip that is left.
+.inbox > :not(.inbox-items) {
+  flex: none;
+}
+
 .inbox-header {
   display: flex;
   align-items: center;
@@ -56,6 +62,7 @@
 
 .inbox-items {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   margin: 0 -12px;
   padding: 0;

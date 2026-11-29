@@ -75,6 +75,54 @@ describe('InboxPanelComponent', () => {
     expect(ago('2026-11-19T08:00:00Z', now)).not.toBe('');
   });
 
+  it('group bar: with enough items to reach the max-height, a click on each group leaves its labels visible (the bar keeps its height, scrollTop 0)', async () => {
+    TestBed.configureTestingModule({
+      imports: [InboxPanelComponent],
+      providers: [...providers(new FakeHub(), jwt({ platform_tenant: TENANT })), provideNoopAnimations()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const inbox = TestBed.inject(InboxService);
+    inbox.start();
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(3, [['approval', 1], ['alerts', 1], ['general', 1]]));
+    const many = Array.from({ length: 40 }, (_, i) => item(`i${i}`, { title: `Item ${i}`, body: 'A line of body text. '.repeat(8) }));
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush(many);
+
+    const fixture = TestBed.createComponent(InboxPanelComponent);
+    document.body.appendChild(fixture.nativeElement);
+    try {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const element: HTMLElement = fixture.nativeElement;
+      const bar = element.querySelector('.inbox-groups') as HTMLElement;
+      const items = element.querySelector('.inbox-items') as HTMLElement;
+      const panel = element.querySelector('.inbox') as HTMLElement;
+      // The panel is at its max-height: the items scroll, nothing else shrinks.
+      expect(items.scrollHeight).toBeGreaterThan(items.clientHeight);
+      expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(Math.min(600, innerHeight * 0.8) + 1);
+
+      const toggles = Array.from(element.querySelectorAll<HTMLElement>('.inbox-groups mat-button-toggle'));
+      expect(toggles.length).toBe(4);
+      for (const toggle of toggles) {
+        (toggle.querySelector('button') as HTMLButtonElement).focus();
+        (toggle.querySelector('button') as HTMLButtonElement).click();
+        fixture.detectChanges();
+        // Whichever group was asked for, the service reloads the items: answer it so the list is as full as before.
+        http.match((r) => r.url === `${ME}/inbox`).forEach((r) => r.flush(many));
+        await fixture.whenStable();
+        const tallest = Math.max(...toggles.map((t) => t.offsetHeight));
+        const label = toggle.querySelector('.mat-button-toggle-label-content') as HTMLElement;
+        expect(bar.clientHeight).withContext(`bar height after ${toggle.textContent!.trim()}`).toBeGreaterThanOrEqual(tallest);
+        expect(bar.scrollTop).withContext('bar scrollTop').toBe(0);
+        const b = bar.getBoundingClientRect();
+        const l = label.getBoundingClientRect();
+        expect(l.top).withContext('label top').toBeGreaterThanOrEqual(b.top - 1);
+        expect(l.bottom).withContext('label bottom').toBeLessThanOrEqual(b.bottom + 1);
+      }
+    } finally {
+      fixture.nativeElement.remove();
+    }
+  });
+
   const OPEN = { state: 'open' as const, outcome: null, acknowledgedBy: null, resolvedAt: null };
   const ACTIONS = [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }];
 
