@@ -92,28 +92,41 @@ function loadMenus(menusOrModule: Type<unknown>|Menus, parentInjector: Injector)
     .filter(m => filterMenu(m, injector));
 }
 
-function filterMenu(menu: MenuItem, injector: Injector): boolean{
+/**
+ * Whether a menu item shows. `canDisplay` is a boolean, or a list whose entries are each either a `CanDisplay` service class (resolved from
+ * the injector) or a plain function returning a boolean; every entry must say yes.
+ *
+ * Angular's `Type` is `Function`, so `instanceof Type` is true for an arrow function too: telling them apart that way sent plain functions
+ * to the injector (NG0201, "No provider found for () => …"). A service is recognized by Angular's compiled metadata (`ɵprov`, `ɵfac`) or a
+ * `canDisplay` method on its prototype; any other function is called.
+ */
+export function filterMenu(menu: MenuItem, injector: Injector): boolean{
 
-  if(menu.canDisplay instanceof Boolean){
-    return menu.canDisplay as boolean;
+  if(typeof menu.canDisplay === 'boolean' || menu.canDisplay instanceof Boolean){
+    return menu.canDisplay.valueOf() as boolean;
   }
   const canDisplays = getCanDisplays(menu.canDisplay);
 
   return (canDisplays.length === 0 || canDisplays.every(
     (c: any) => {
-      if(c instanceof Type){
+      if(isCanDisplayService(c)){
         const service = injector.get<CanDisplay>(c as Type<CanDisplay>);
         return service.canDisplay();
-      }else if(c instanceof Function){
-        return c();
+      }else if(typeof c === 'function'){
+        return !!c();
       }
       return true;
     }
   ))
 }
 
+function isCanDisplayService(c: any): boolean {
+  return typeof c === 'function'
+    && ('ɵprov' in c || 'ɵfac' in c || typeof c.prototype?.canDisplay === 'function');
+}
+
 function getCanDisplays(canDisplay: boolean|any[]): Array<any>{
-  if(canDisplay instanceof Boolean){
+  if(typeof canDisplay === 'boolean' || canDisplay instanceof Boolean){
     return [];
   }
   return Array.isArray(canDisplay) ? canDisplay : [];
