@@ -5,16 +5,16 @@
   "author": "jack@creatorflow.io",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/creatorflow-io/juice-layout/issues"
+    "url": "https://github.com/PavellisLabs/juice-layout/issues"
   },
-  "homepage": "https://github.com/creatorflow-io/juice-layout#readme",
+  "homepage": "https://github.com/PavellisLabs/juice-layout#readme",
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/creatorflow-io/juice-layout.git"
+    "url": "git+https://github.com/PavellisLabs/juice-layout.git"
   },
   "peerDependencies": {
     "@angular/common": "^22.0.0",
