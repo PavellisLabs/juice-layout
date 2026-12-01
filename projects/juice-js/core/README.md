@@ -2,6 +2,22 @@
 
 This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.2.0.
 
+## Menu visibility (`canDisplay`)
+
+The menu is built once, when the shell's nav menu starts (`MenuService.getMenu`), and each entry's `canDisplay` is evaluated then:
+
+- `canDisplay` is a boolean, or a list whose entries are each a `CanDisplay` service class (resolved from the injector) or a plain
+  function returning a boolean. Every entry in the list must say yes. Since 2.4.2, a plain function is called, not injected.
+- Root entries are filtered as well as children (since 2.4.2). A route menu that is only a `menuWrapper` is not guarded at the root: its
+  children are filtered.
+- A group whose children are all hidden is dropped, **unless the group has its own link**: a group with its own link is a page, so only
+  its own `canDisplay` decides. If such a group should disappear with its children, give it the same guard as its children.
+- A guard that throws, or a class that isn't provided, hides only its own entry and is logged (`console.error`). A `loadChildren` that
+  fails skips only its own entry.
+- Because the menu is built once, a guard must answer synchronously from state that is ready at that moment (the signed-in user's roles,
+  for example), not from an HTTP call. A guard that reads the current user at each call follows a sign-out and sign-in without a reload,
+  as long as the shell's layout is created after sign-in.
+
 ## Code scaffolding
 
 Run `ng generate component component-name --project core` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module --project core`.
