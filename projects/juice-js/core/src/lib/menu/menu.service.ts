@@ -2,7 +2,7 @@ import { Injectable, Injector, inject } from '@angular/core';
 import { MENUS, MenuItem } from './menu-item';
 import { Observable, of } from 'rxjs';
 import { map, mergeMap } from 'rxjs/operators';
-import { loadChildren, mapRouteMenu } from './menu-loader';
+import { filterMenu, loadChildren, mapRouteMenu } from './menu-loader';
 import { TenantService } from '../tenant/tenant.service';
 import { ROUTES, Route } from '@angular/router';
 
@@ -26,7 +26,15 @@ export class MenuService {
           var tenant = await this.tenantService.getTenantIdentifier();
           let menuItems = [];
           for(let menu of menus.concat(routeMenus)){
+            // A root entry answers to its guards like a child does.
+            if(!filterMenu(menu, this.injector)){
+              continue;
+            }
             await loadChildren(menu, this.injector, tenant);
+            // A group the guards left without a child is dropped, unless its header is a page of its own (it has a link).
+            if(menu.grouping && !menu.hasChildren() && !menu.rawRouterLink){
+              continue;
+            }
             menuItems.push(menu);
           }
           return menuItems;
