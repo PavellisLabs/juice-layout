@@ -12,8 +12,8 @@
   </mat-expansion-panel-header>
   <mat-nav-list>
     @for (subitem of children; track subitem) {
-      <mat-list-item routerLink="{{ subitem.routerLink }}" [routerLinkActive]="['active']"
-        [routerLinkActiveOptions]="matching(subitem.routerLink)" ariaCurrentWhenActive="page">
+      <mat-list-item routerLink="{{ subitem.routerLink }}" [class.active]="isChildActive(subitem)"
+        [attr.aria-current]="isChildActive(subitem) ? 'page' : null">
         <mat-icon matListItemIcon color="accent">{{ subitem.icon }}</mat-icon>
         @if (isExpanded) {
           <span matListItemTitle style="margin-left: 4px;"> {{ subitem.label }}<juice-menu-badge [badge]="badges.get(subitem.id)" [menuId]="subitem.id"></juice-menu-badge></span>
