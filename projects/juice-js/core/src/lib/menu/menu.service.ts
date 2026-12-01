@@ -2,7 +2,7 @@ import { Injectable, Injector, inject } from '@angular/core';
 import { MENUS, MenuItem } from './menu-item';
 import { Observable, of } from 'rxjs';
 import { map, mergeMap } from 'rxjs/operators';
-import { filterMenu, loadChildren, mapRouteMenu } from './menu-loader';
+import { safeFilterMenu, loadChildren, mapRouteMenu } from './menu-loader';
 import { TenantService } from '../tenant/tenant.service';
 import { ROUTES, Route } from '@angular/router';
 
@@ -27,7 +27,8 @@ export class MenuService {
           let menuItems = [];
           for(let menu of menus.concat(routeMenus)){
             // A root entry answers to its guards like a child does.
-            if(!filterMenu(menu, this.injector)){
+            // A route-menu wrapper root was never guarded at the root (only its children are), so it keeps showing.
+            if(!menu.wrapper && !safeFilterMenu(menu, this.injector)){
               continue;
             }
             await loadChildren(menu, this.injector, tenant);

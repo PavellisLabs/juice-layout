@@ -73,14 +73,14 @@ function getChildren(menu:MenuItem, parentInjector: Injector, tenant: string|nul
       map(t => loadMenus(t, parentInjector))
     );
   }else{
-    return of(menu.children.filter(m => filterMenu(m, parentInjector)));
+    return of(menu.children.filter(m => safeFilterMenu(m, parentInjector)));
   }
 }
 
 function loadMenus(menusOrModule: Type<unknown>|Menus, parentInjector: Injector): MenuItem[] {
   
   if(Array.isArray(menusOrModule)){
-    return menusOrModule.map(menu => new MenuItem(menu)).filter(m => filterMenu(m, parentInjector));
+    return menusOrModule.map(menu => new MenuItem(menu)).filter(m => safeFilterMenu(m, parentInjector));
   }
   const module = createNgModule(menusOrModule, parentInjector);
   const injector = module.injector;
@@ -89,7 +89,20 @@ function loadMenus(menusOrModule: Type<unknown>|Menus, parentInjector: Injector)
   var routeMenus = mapRouteMenu(routes);
   // console.debug("loadMenus", menus, routeMenus);
   return menus.map(menu => new MenuItem(menu)).concat(routeMenus)
-    .filter(m => filterMenu(m, injector));
+    .filter(m => safeFilterMenu(m, injector));
+}
+
+/**
+ * `filterMenu` contained to its own entry: a guard that cannot be resolved (NG0201) or throws hides that entry (fail closed) and is
+ * logged, instead of failing the whole menu load.
+ */
+export function safeFilterMenu(menu: MenuItem, injector: Injector): boolean{
+  try{
+    return filterMenu(menu, injector);
+  }catch(error){
+    console.error(`Menu guard of '${menu.id}' failed; the entry is hidden`, error);
+    return false;
+  }
 }
 
 /**
