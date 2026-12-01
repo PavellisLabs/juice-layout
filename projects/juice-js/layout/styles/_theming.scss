@@ -96,12 +96,14 @@ $palettes: ('teal': palettes.$teal, 'indigo': palettes.$indigo);
   html, body, app-root, app-page, app-page > .container { height: 100%; margin: 0; display: block; }
   .p-4 { padding: 1rem !important; }
 
-  // Touch targets of at least 40px on a phone: the toolbar's icon buttons, selects and chips.
+  // Touch targets of at least 40px on a phone: the shell's own toolbar (its icon buttons, and any select or chip an app
+  // puts in it), never the pages' content.
   @media (max-width: 599.98px) {
-    .mat-toolbar .mat-mdc-icon-button.mat-mdc-button-base { width: 40px; height: 40px; padding: 8px; }
-    .mat-mdc-select, .mat-mdc-form-field-infix { min-height: 40px; }
-    .mat-mdc-select { display: inline-flex; align-items: center; }
-    .mat-mdc-chip.mat-mdc-standard-chip { min-height: 40px; }
+    app-page > .container > .mat-toolbar {
+      .mat-mdc-icon-button.mat-mdc-button-base { width: 40px; height: 40px; padding: 8px; }
+      .mat-mdc-form-field-infix { min-height: 40px; }
+      .mat-mdc-chip.mat-mdc-standard-chip { min-height: 40px; }
+    }
   }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
