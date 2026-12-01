@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, Type, effect, inject, untracked } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, Type, afterNextRender, effect, inject, untracked } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { LAYOUT_TOOLBAR_ITEMS } from '../layout.config';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -14,6 +14,9 @@ import {
   transition,
   // ...
 } from '@angular/animations';
+
+/** How long after the first render the shell stays without animations: the menu and the first page arrive in it. */
+const SettleMs = 600;
 
 @Component({
     selector: 'app-page',
@@ -60,7 +63,12 @@ export class PageComponent {
   readonly toolbarItems: Type<unknown>[] = inject(LAYOUT_TOOLBAR_ITEMS, { optional: true }) ?? [];
   isMobile: boolean = false;
   isSnavOpenned: boolean = false;
-  
+  /**
+   * True while the shell is first drawn: the sidenav's width, its mode and the menu's open groups settle with no
+   * animation (an animated settle on load shifts the page under the reader).
+   */
+  settling = true;
+
   constructor(public service: LayoutService,
     private search: SearchService,
     /** The page switcher: its keys are live while the shell is, and the shell shows it (see the constructor). */
@@ -76,6 +84,18 @@ export class PageComponent {
       cdr.markForCheck();
     });
     this.hostPageSwitcher();
+    afterNextRender(() => setTimeout(() => {
+      this.settling = false;
+      cdr.markForCheck();
+    }, SettleMs));
+  }
+
+  /** The skip link: moves the focus to the page, without touching the URL (the router owns it). */
+  public skipToContent(event: Event): void {
+    event.preventDefault();
+    const main = document.getElementById('main-content');
+    main?.focus();
+    main?.scrollIntoView?.();
   }
 
   /**

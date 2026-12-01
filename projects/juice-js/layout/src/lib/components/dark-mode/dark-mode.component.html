@@ -1,1 +1,2 @@
-<button mat-icon-button (click)="toggleDarkMode()" matTooltip="{{ name | translate }}" matTooltipPosition="left"><mat-icon>{{icon}}</mat-icon></button>
+<button mat-icon-button (click)="toggleDarkMode()" matTooltip="{{ name | translate }}" matTooltipPosition="left"
+  [attr.aria-label]="('Theme' | translate) + ': ' + (name | translate)"><mat-icon aria-hidden="true">{{icon}}</mat-icon></button>
