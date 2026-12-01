@@ -80,7 +80,7 @@ function getChildren(menu:MenuItem, parentInjector: Injector, tenant: string|nul
 function loadMenus(menusOrModule: Type<unknown>|Menus, parentInjector: Injector): MenuItem[] {
   
   if(Array.isArray(menusOrModule)){
-    return menusOrModule.map(menu => new MenuItem(menu));
+    return menusOrModule.map(menu => new MenuItem(menu)).filter(m => filterMenu(m, parentInjector));
   }
   const module = createNgModule(menusOrModule, parentInjector);
   const injector = module.injector;
