@@ -25,6 +25,12 @@ describe('LayoutService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('offers the main landmark unless the app opts out', () => {
+    expect(service.mainLandmark()).toBeTrue();
+    (service as unknown as { _options: LayoutConfig })._options = new LayoutConfig({ brand: 'x', mainLandmark: false });
+    expect(service.mainLandmark()).toBeFalse();
+  });
+
   describe('getThemeMode', () => {
     afterEach(() => localStorage.removeItem(LayoutService.DARK_MODE));
 

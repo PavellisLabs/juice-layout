@@ -134,6 +134,11 @@ export class LayoutService {
     return this._tenant()?.logo ?? this._options.brandLogo;
   }
 
+  /** Whether the shell's content area is the page's main landmark (LayoutConfig.mainLandmark, default true). */
+  public mainLandmark(): boolean {
+    return this._options.mainLandmark ?? true;
+  }
+
   public settingUrl(): string | undefined{
     return this._options.settingUrl;
   }
