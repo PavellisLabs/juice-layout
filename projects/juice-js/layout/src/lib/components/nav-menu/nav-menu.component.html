@@ -2,8 +2,8 @@
   @for (item of menuItems; track item) {
     @if (!groups.has(item)) {
       <mat-list-item
-        routerLink="{{ item.routerLink }}" [routerLinkActive]="['active']"
-        [routerLinkActiveOptions]="matching(item)" ariaCurrentWhenActive="page">
+        routerLink="{{ item.routerLink }}" [class.active]="isCurrent(item)"
+        [attr.aria-current]="isCurrent(item) ? 'page' : null">
         <mat-icon matListItemIcon color="accent">{{ item.icon }}</mat-icon>
         <span matListItemTitle  style="margin-left: 4px;"> {{ item.label }}@if (isExpanded) {<juice-menu-badge [badge]="badges.get(item.id)" [menuId]="item.id"></juice-menu-badge>}</span>
         @if (!isExpanded) {
@@ -12,7 +12,7 @@
       </mat-list-item>
     } @else {
       <juice-expandable-menu
-      [item]="item" [isExpanded]="isExpanded"></juice-expandable-menu>
+      [item]="item" [isExpanded]="isExpanded" [activeLink]="activeLink"></juice-expandable-menu>
     }
   }
 </mat-nav-list>

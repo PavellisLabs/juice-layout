@@ -6,7 +6,7 @@ import { filter } from 'rxjs/operators';
 import { TooltipPosition } from '../tooltip/tooltip.directive';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
-import { ExactMatch as Exact, SectionMatch as Section, isRoot, linkMatch } from '../menu-match';
+import { ExactMatch as Exact, SectionMatch as Section, isRoot, linkMatch, pathOf } from '../menu-match';
 
 /**
  * A menu item with children: a header that opens and closes them. The group opens itself whenever a navigation lands
@@ -36,6 +36,13 @@ export class ExpandableMenuComponent {
 
   @Input()
   isExpanded = false;
+
+  /**
+   * The path of the entry on display across the whole menu (the most specific one, see `mostSpecificLink`), given by
+   * the menu. Left out (undefined), the group goes by its own pages alone.
+   */
+  @Input()
+  activeLink?: string | null;
 
   @Input()
   set item(value: MenuItem) {
@@ -92,6 +99,12 @@ export class ExpandableMenuComponent {
    * How a child's link matches: with the pages under it, unless other pages of the group sit under it too (a link to
    * `/` or to the tenant's root), which would make it match every page.
    */
+  /** Whether a page of the group is the page on display. */
+  protected isChildActive(child: MenuItem): boolean {
+    if (this.activeLink === undefined) return this.isActive(child.routerLink, this.matching(child.routerLink));
+    return this.activeLink !== null && !!child.routerLink && pathOf(this.router.parseUrl(child.routerLink)) === this.activeLink;
+  }
+
   protected matching(link: string, links: readonly string[] = this.childLinks): IsActiveMatchOptions {
     return linkMatch(link, links);
   }
