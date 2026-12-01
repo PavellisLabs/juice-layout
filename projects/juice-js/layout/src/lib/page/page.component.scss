@@ -24,14 +24,22 @@
     }
 
     // The page is the focus target of the skip link: no ring around the whole page.
-    [role=main]:focus {
+    #main-content:focus {
         outline: none;
     }
 
-    // First paint: the sidenav and the menu are drawn where they will stay, with no animation to get there.
-    .container.settling, .container.settling ::ng-deep * {
-        transition: none !important;
-        animation-duration: 0s !important;
+    // First paint: the sidenav and the menu are drawn where they will stay, with no animation to get there. Only the
+    // shell's own elements: the pages' spinners and skeletons keep going.
+    .container.settling {
+        .mat-sidenav, .mat-sidenav-content, .mat-sidenav-container,
+        .mat-sidenav ::ng-deep .mat-expansion-panel,
+        .mat-sidenav ::ng-deep .mat-expansion-panel-content,
+        .mat-sidenav ::ng-deep .mat-expansion-indicator,
+        .mat-sidenav ::ng-deep .mat-expansion-indicator::after,
+        .mat-sidenav ::ng-deep .mat-expansion-panel-header,
+        .mat-sidenav ::ng-deep .mat-mdc-list-item {
+            transition: none !important;
+        }
     }
 
     .mat-sidenav-container {
