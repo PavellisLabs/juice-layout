@@ -6,17 +6,19 @@
 <!-- * * * * * * * * * Delete the template below * * * * * * * * * * -->
 <!-- * * * * * * * to get started with your project! * * * * * * * * -->
 <!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<div class="container" [class.mobile]="isMobile">
+<div class="container" [class.mobile]="isMobile" [class.settling]="settling" [@.disabled]="settling">
+  <a class="skip-link" href="#main-content" (click)="skipToContent($event)">{{ 'Skip to content' | translate }}</a>
   <!-- Toolbar -->
   <mat-toolbar color="primary" [style.height]="toolbarHeight()">
     @if (isMobile) {
-      <button mat-icon-button (click)="toggleSidenav()" class="m-r">
-        <mat-icon aria-hidden="false" fontIcon="menu"></mat-icon>
+      <button mat-icon-button (click)="toggleSidenav()" class="m-r" [attr.aria-label]="'Menu' | translate"
+        [attr.aria-expanded]="isSnavOpenned">
+        <mat-icon aria-hidden="true" fontIcon="menu"></mat-icon>
       </button>
     }
     @if (!isMobile) {
-      <a [routerLink]="['/',service.tenantIdentifier]" class="nav-link home">
-        <img height="40 " alt="{{service.brandName()}} Logo " [src]="service.brandLogo() " class="p-r " />
+      <a [routerLink]="['/',service.tenantIdentifier]" class="nav-link home" [attr.aria-label]="service.brandName() || ('Home' | translate)">
+        <img height="40" alt="" [src]="service.brandLogo()" class="p-r" />
       </a>
     }
     @if (!isMobile) {
@@ -48,7 +50,7 @@
       [class.menu-collapsed]="!isSnavOpenned"></juice-nav-menu>
     </mat-sidenav>
 
-    <mat-sidenav-content style="margin-left: 0;">
+    <mat-sidenav-content id="main-content" role="main" tabindex="-1" style="margin-left: 0;">
       <router-outlet (activate)="onPageActivate($event)" (deactivate)="onPageDeactivate()"></router-outlet>
     </mat-sidenav-content>
 
