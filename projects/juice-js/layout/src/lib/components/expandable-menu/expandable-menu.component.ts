@@ -6,9 +6,7 @@ import { filter } from 'rxjs/operators';
 import { TooltipPosition } from '../tooltip/tooltip.directive';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
-/** A page and the pages under it (`/alerts` and `/alerts/42`), whatever the query string. */
-const Section: IsActiveMatchOptions = { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' };
-const Exact: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' };
+import { ExactMatch as Exact, SectionMatch as Section, isRoot, linkMatch } from '../menu-match';
 
 /**
  * A menu item with children: a header that opens and closes them. The group opens itself whenever a navigation lands
@@ -94,19 +92,15 @@ export class ExpandableMenuComponent {
    * How a child's link matches: with the pages under it, unless other pages of the group sit under it too (a link to
    * `/` or to the tenant's root), which would make it match every page.
    */
-  private matching(link: string, links: string[]): IsActiveMatchOptions {
-    const path = link.replace(/[?#].*$/, '').replace(/\/+$/, '');
-    if (!path) return Exact;
-    return links.some(other => other !== link && other.startsWith(path + '/')) ? Exact : Section;
+  protected matching(link: string, links: readonly string[] = this.childLinks): IsActiveMatchOptions {
+    return linkMatch(link, links);
+  }
+
+  private get childLinks(): string[] {
+    return (this._item?.children ?? []).map(c => c.routerLink).filter(l => !!l);
   }
 
   private isActive(link: string | null | undefined, options: IsActiveMatchOptions): boolean {
     return !!link && this.router.isActive(this.router.parseUrl(link), options);
   }
-}
-
-/** A link as written that names the home page or the tenant's root: `''`, `/`, `:tenant`. */
-function isRoot(rawLink: string | null | undefined): boolean {
-  const path = (rawLink ?? '').replace(/[?#].*$/, '').replace(/^\/+|\/+$/g, '');
-  return path === '' || path === ':tenant';
 }

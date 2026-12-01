@@ -3,7 +3,8 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { MenuItem, MenuService, TenantService } from '@juice-js/core';
 import { LayoutService } from '../../layout.service';
 import { TooltipPosition } from '../tooltip/tooltip.directive';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, IsActiveMatchOptions } from '@angular/router';
+import { linkMatch } from '../menu-match';
 import { PageSwitcherService } from '../../services/page-switcher.service';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
@@ -66,6 +67,12 @@ export class NavMenuComponent {
 
   /** The items that show as a group: they have pages the side menu shows. */
   groups = new Set<MenuItem>();
+
+  /** How an entry matches the URL on display: with the pages under it, whatever the query string. */
+  matching(item: MenuItem): IsActiveMatchOptions {
+    const others = this.menuItems.filter(i => i !== item && !this.groups.has(i)).map(i => i.routerLink);
+    return linkMatch(item.routerLink, others, item.rawRouterLink);
+  }
 
   toggle() {
     this.layout.toggleMenu();
