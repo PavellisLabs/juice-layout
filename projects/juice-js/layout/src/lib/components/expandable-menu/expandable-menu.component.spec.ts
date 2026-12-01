@@ -141,6 +141,22 @@ describe('ExpandableMenuComponent', () => {
     expect(component.open).toBeFalse();
   });
 
+  it('marks a page of the group on a detail page and with a query string', async () => {
+    component.item = group('', children);
+    fixture.detectChanges();
+    const marked = () => {
+      fixture.detectChanges();
+      return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-nav-list .mat-mdc-list-item.active'))
+        .map(e => e.textContent?.trim());
+    };
+    await router.navigateByUrl('/rules/42?tab=history#top');
+    await fixture.whenStable();
+    expect(marked().length).toBe(1);
+    await router.navigateByUrl('/logs');
+    await fixture.whenStable();
+    expect(marked()).toEqual([]);
+  });
+
   it('leaves out the pages marked inMenu: false', () => {
     component.item = group('/rules', [...children, { id: 'hidden', routerLink: '/hidden', inMenu: false }]);
     expect(component.children.map(c => c.id)).toEqual(['rules', 'silences']);
