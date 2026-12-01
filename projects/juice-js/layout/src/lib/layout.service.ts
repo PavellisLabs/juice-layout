@@ -75,11 +75,23 @@ export class LayoutService {
   }
 
   public getThemeMode(): ThemeMode {
-    let mode = localStorage.getItem(LayoutService.DARK_MODE);
-    if(mode){
-      return JSON.parse(mode);
+    const fallback = this._options.defaultThemeMode ?? ThemeMode.Auto;
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(LayoutService.DARK_MODE);
+    } catch {
+      return fallback;
     }
-    return this._options.defaultThemeMode;
+    if(!stored) return fallback;
+    const modes: string[] = Object.values(ThemeMode);
+    // A value written by something else may be the bare name (`dark`) rather than JSON (`"dark"`): never let it throw.
+    let value: unknown = stored;
+    try {
+      value = JSON.parse(stored);
+    } catch {
+      // not JSON: try it as written
+    }
+    return typeof value === 'string' && modes.includes(value) ? value as ThemeMode : fallback;
   }
   public toggleDarkMode(){
     var state = this.getThemeMode();
@@ -96,7 +108,11 @@ export class LayoutService {
   public isMenuOpen(): boolean {
     let isMenuOpen = localStorage.getItem(LayoutService.MENU_OPEN);
     if(isMenuOpen){
-      return JSON.parse(isMenuOpen);
+      try {
+        return JSON.parse(isMenuOpen) === true;
+      } catch {
+        // not JSON: the default
+      }
     }
     return this._options.defaultMenuOpen;
   }
