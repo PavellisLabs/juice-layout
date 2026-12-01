@@ -84,10 +84,14 @@ export class PageComponent {
       cdr.markForCheck();
     });
     this.hostPageSwitcher();
-    afterNextRender(() => setTimeout(() => {
-      this.settling = false;
-      cdr.markForCheck();
-    }, SettleMs));
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    afterNextRender(() => {
+      settleTimer = setTimeout(() => {
+        this.settling = false;
+        cdr.markForCheck();
+      }, SettleMs);
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(settleTimer));
   }
 
   /** The skip link: moves the focus to the page, without touching the URL (the router owns it). */

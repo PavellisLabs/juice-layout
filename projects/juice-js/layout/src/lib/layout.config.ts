@@ -16,6 +16,7 @@ export class LayoutConfig{
     pageSwitcher: boolean = true;
     palettes: LayoutPalette[] = [...LAYOUT_PALETTES];
     defaultPalette: string | undefined;
+    mainLandmark: boolean = true;
 
     constructor(options?: ILayoutConfig){
         if(options){
@@ -48,6 +49,11 @@ export interface ILayoutConfig{
      * `layout.theme((default: …))` changed it).
      */
     defaultPalette?: string;
+    /**
+     * Whether the shell marks its content area as the page's main landmark (`role="main"`). Set false when the pages
+     * bring their own `<main>`: a page has one. Default true.
+     */
+    mainLandmark?: boolean;
 }
 
 /** A colour palette, as `layout.theme()` names it and the palette menu shows it. */

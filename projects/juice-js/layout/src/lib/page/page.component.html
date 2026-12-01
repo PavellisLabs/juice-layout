@@ -6,7 +6,7 @@
 <!-- * * * * * * * * * Delete the template below * * * * * * * * * * -->
 <!-- * * * * * * * to get started with your project! * * * * * * * * -->
 <!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<div class="container" [class.mobile]="isMobile" [class.settling]="settling" [@.disabled]="settling">
+<div class="container" [class.mobile]="isMobile" [class.settling]="settling">
   <a class="skip-link" href="#main-content" (click)="skipToContent($event)">{{ 'Skip to content' | translate }}</a>
   <!-- Toolbar -->
   <mat-toolbar color="primary" [style.height]="toolbarHeight()">
@@ -41,7 +41,7 @@
   </mat-toolbar>
 
   <mat-sidenav-container>
-    <mat-sidenav [opened]="isSnavOpenned" (closed)="isSnavOpenned = false" #snav
+    <mat-sidenav [@.disabled]="settling" [opened]="isSnavOpenned" (closed)="isSnavOpenned = false" #snav
       (navigate)="hideSidenavOnMobile" (click)="hideSidenavOnMobile" (swipeRight)="hideSidenavOnMobile"
       [mode]="isMobile ? 'over': 'side' "
       [@menuTransition]=" menu.isExpanded ? 'expand' : 'collapsed' " [fixedInViewport]="true"
@@ -50,7 +50,7 @@
       [class.menu-collapsed]="!isSnavOpenned"></juice-nav-menu>
     </mat-sidenav>
 
-    <mat-sidenav-content id="main-content" role="main" tabindex="-1" style="margin-left: 0;">
+    <mat-sidenav-content id="main-content" [attr.role]="service.mainLandmark() ? 'main' : null" tabindex="-1" style="margin-left: 0;">
       <router-outlet (activate)="onPageActivate($event)" (deactivate)="onPageDeactivate()"></router-outlet>
     </mat-sidenav-content>
 
