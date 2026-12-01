@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { LayoutService } from './layout.service';
-import { LayoutConfig } from './layout.config';
+import { LayoutConfig, ThemeMode } from './layout.config';
 
 describe('LayoutService', () => {
   let service: LayoutService;
@@ -23,5 +23,28 @@ describe('LayoutService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  describe('getThemeMode', () => {
+    afterEach(() => localStorage.removeItem(LayoutService.DARK_MODE));
+
+    it('reads the stored JSON value', () => {
+      localStorage.setItem(LayoutService.DARK_MODE, JSON.stringify(ThemeMode.Dark));
+      expect(service.getThemeMode()).toBe(ThemeMode.Dark);
+    });
+
+    it('does not throw on a value that is not JSON (dark): takes it when it names a mode', () => {
+      localStorage.setItem(LayoutService.DARK_MODE, 'dark');
+      expect(() => service.getThemeMode()).not.toThrow();
+      expect(service.getThemeMode()).toBe(ThemeMode.Dark);
+    });
+
+    it('falls back to the default on a value that is no mode at all', () => {
+      const fallback = ThemeMode.Auto;
+      for (const junk of ['{oops', '"purple"', '42']) {
+        localStorage.setItem(LayoutService.DARK_MODE, junk);
+        expect(service.getThemeMode()).withContext(junk).toBe(fallback);
+      }
+    });
   });
 });
