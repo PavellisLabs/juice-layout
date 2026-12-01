@@ -1,10 +1,11 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { MenuItem, MenuService, TenantService } from '@juice-js/core';
 import { LayoutService } from '../../layout.service';
 import { TooltipPosition } from '../tooltip/tooltip.directive';
-import { ActivatedRoute, IsActiveMatchOptions } from '@angular/router';
-import { linkMatch } from '../menu-match';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { mostSpecificLink, pathOf } from '../menu-match';
 import { PageSwitcherService } from '../../services/page-switcher.service';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
@@ -61,17 +62,42 @@ export class NavMenuComponent {
       this.menuItems = items.filter(i => i.inMenu !== false && (this.groups.has(i) || i.hasOwnPage()));
       // The switcher offers the same items: one load, renewed whenever the shell (and this menu) is built again.
       this.switcher.setItems(items);
+      this.refreshActive();
       this.cdr.markForCheck();
     });
+    const navigations = this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
+      this.refreshActive();
+      this.cdr.markForCheck();
+    });
+    inject(DestroyRef).onDestroy(() => navigations.unsubscribe());
   }
 
   /** The items that show as a group: they have pages the side menu shows. */
   groups = new Set<MenuItem>();
 
-  /** How an entry matches the URL on display: with the pages under it, whatever the query string. */
-  matching(item: MenuItem): IsActiveMatchOptions {
-    const others = this.menuItems.filter(i => i !== item && !this.groups.has(i)).map(i => i.routerLink);
-    return linkMatch(item.routerLink, others, item.rawRouterLink);
+  private readonly router = inject(Router);
+
+  /**
+   * The path of the entry on display, across all the menu's entries (also the pages in groups): the most specific one,
+   * so `/alerts/rules` is marked on `/alerts/rules` and `/alerts` is not.
+   */
+  activeLink: string | null = null;
+
+  private refreshActive() {
+    const entries: { link: string | null | undefined, rawLink?: string | null }[] = [];
+    for (const item of this.menuItems) {
+      if (!this.groups.has(item)) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink });
+      else {
+        if (item.hasOwnPage()) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink });
+        for (const child of item.menuChildren()) entries.push({ link: child.routerLink, rawLink: child.rawRouterLink });
+      }
+    }
+    this.activeLink = mostSpecificLink(this.router, entries);
+  }
+
+  /** Whether the entry is the page on display (or the page the one on display is under). */
+  isCurrent(item: MenuItem): boolean {
+    return this.activeLink !== null && !!item.routerLink && pathOf(this.router.parseUrl(item.routerLink)) === this.activeLink;
   }
 
   toggle() {

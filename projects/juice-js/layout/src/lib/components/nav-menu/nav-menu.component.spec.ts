@@ -76,6 +76,34 @@ describe('NavMenuComponent (zoneless)', () => {
     expect(active()).withContext('/').toEqual(['Home']);
   });
 
+  it('marks only the most specific entry: a standalone page and a group page under it', async () => {
+    const router = TestBed.inject(Router);
+    router.resetConfig([
+      { path: 'alerts', component: BlankPage },
+      { path: 'alerts/:id', component: BlankPage },
+      { path: 'alerts/rules', component: BlankPage },
+      { path: 'alerts/rules/:id', component: BlankPage },
+    ]);
+    menu.next([
+      new MenuItem({ id: 'alerts', label: 'Alerts', routerLink: '/alerts', icon: 'bell', order: 1, children: [] }),
+      new MenuItem({ id: 'configure', label: 'Configure', icon: 'tune', routerLink: '', order: 2, replaceChildRouterLink: false,
+        children: [{ id: 'rules', label: 'Rules', icon: 'rule', routerLink: '/alerts/rules' }] }),
+    ]);
+    await fixture.whenStable();
+    const nav = fixture.componentInstance;
+    const alerts = nav.menuItems.find(i => i.id === 'alerts')!;
+    const rules = nav.menuItems.find(i => i.id === 'configure')!.menuChildren()[0];
+    const marked = () => [alerts, rules].filter(i => nav.isCurrent(i)).map(i => i.id);
+    await router.navigateByUrl('/alerts/rules?x=1');
+    expect(marked()).toEqual(['rules']);
+    await router.navigateByUrl('/alerts/rules/5');
+    expect(marked()).toEqual(['rules']);
+    await router.navigateByUrl('/alerts/42');
+    expect(marked()).toEqual(['alerts']);
+    await router.navigateByUrl('/alerts');
+    expect(marked()).toEqual(['alerts']);
+  });
+
   it('names the collapse button', async () => {
     fixture.componentInstance.isMobile = false;
     fixture.changeDetectorRef.markForCheck();

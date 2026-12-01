@@ -1,4 +1,4 @@
-import { IsActiveMatchOptions } from '@angular/router';
+import { IsActiveMatchOptions, Router, UrlTree } from '@angular/router';
 
 /** A page and the pages under it (`/alerts` and `/alerts/42`), whatever the query string, fragment or matrix params. */
 export const SectionMatch: IsActiveMatchOptions = { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' };
@@ -25,4 +25,28 @@ export function linkMatch(link: string | null | undefined, others: readonly (str
   const path = (link ?? '').replace(/[?#].*$/, '').replace(/\/+$/, '');
   if (!path || (rawLink !== undefined && isRoot(rawLink))) return ExactMatch;
   return others.some(o => !!o && o !== link && o.replace(/[?#].*$/, '').startsWith(path + '/')) ? ExactMatch : SectionMatch;
+}
+
+/** The path of a URL, without query string, fragment or matrix params: `/tenants/x/alerts`. */
+export function pathOf(url: UrlTree): string {
+  const segments = url.root.children['primary']?.segments ?? [];
+  return '/' + segments.map(s => s.path).join('/');
+}
+
+/**
+ * The path of the entry on display: of all the entries (a page and the pages under it count), the one whose path is the
+ * longest prefix of the URL. A page under another one (`/alerts/rules` beside `/alerts`) takes the mark from it; the
+ * home page and the tenant's root only match themselves. Null when no entry matches.
+ */
+export function mostSpecificLink(router: Router, entries: readonly { link: string | null | undefined, rawLink?: string | null }[]): string | null {
+  const current = pathOf(router.parseUrl(router.url));
+  let best: string | null = null;
+  for (const entry of entries) {
+    if (!entry.link) continue;
+    const path = pathOf(router.parseUrl(entry.link));
+    const exactOnly = path === '/' || isRoot(entry.rawLink);
+    const matches = current === path || (!exactOnly && current.startsWith(path + '/'));
+    if (matches && (best === null || path.length > best.length)) best = path;
+  }
+  return best;
 }
