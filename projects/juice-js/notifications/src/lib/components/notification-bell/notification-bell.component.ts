@@ -19,7 +19,7 @@ import { InboxPanelComponent } from '../inbox-panel/inbox-panel.component';
   imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe, InboxPanelComponent],
   template: `
     <button mat-icon-button type="button" [matMenuTriggerFor]="panel" (menuOpened)="inbox.start()"
-      [attr.aria-label]="'Notifications' | translate" [title]="'Notifications' | translate">
+      [attr.aria-label]="label('Notifications' | translate, 'unread' | translate)" [title]="label('Notifications' | translate, 'unread' | translate)">
       <mat-icon [matBadge]="badge()" [matBadgeHidden]="!inbox.unread()" matBadgeSize="small" matBadgeColor="warn"
         [attr.aria-hidden]="true">{{ inbox.unread() ? 'notifications_active' : 'notifications' }}</mat-icon>
     </button>
@@ -47,6 +47,14 @@ export class NotificationBellComponent implements OnInit {
   badge(): string {
     const unread = this.inbox.unread();
     return unread > 99 ? '99+' : String(unread);
+  }
+
+  /**
+   * The button's name: "Notifications", and with unread items the badge's text too ("Notifications 3 unread"). The badge is drawn inside
+   * the button, so a name without its text didn't match the visible label (axe label-content-name-mismatch, WCAG 2.5.3).
+   */
+  label(notifications: string, unread: string): string {
+    return this.inbox.unread() ? `${notifications} ${this.badge()} ${unread}` : notifications;
   }
 
   ngOnInit(): void {
