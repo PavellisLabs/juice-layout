@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ROUTES, Route } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { MENUS, Menu, CanDisplay } from './menu-item';
@@ -21,10 +22,11 @@ function leaf(id: string, canDisplay?: any[]): Menu {
 }
 
 describe('MenuService', () => {
-  function setup(menus: Menu[]): MenuService {
+  function setup(menus: Menu[], routes: Route[] = []): MenuService {
     TestBed.configureTestingModule({
       providers: [
         { provide: MENUS, useValue: menus, multi: true },
+        { provide: ROUTES, useValue: routes, multi: true },
         { provide: TenantService, useValue: { getTenantIdentifier: async () => null } },
       ]
     });
@@ -71,6 +73,60 @@ describe('MenuService', () => {
   it('keeps a group with its own link when its children are all denied', async () => {
     const service = setup([{ id: 'g', label: 'G', routerLink: 'g', children: [leaf('x', [DenyService])] } as Menu]);
     expect(await ids(service)).toEqual(['g']);
+  });
+
+  it('hides a root entry whose guard class is not provided, and still shows the rest', async () => {
+    class Unprovided { canDisplay(): boolean { return true; } }
+    spyOn(console, 'error');
+    const service = setup([leaf('a'), leaf('b', [Unprovided]), leaf('c')]);
+    expect(await ids(service)).toEqual(['a', 'c']);
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('hides a root entry whose guard function throws, and still shows the rest', async () => {
+    spyOn(console, 'error');
+    const service = setup([leaf('a'), leaf('b', [() => { throw new Error('boom'); }]), leaf('c')]);
+    expect(await ids(service)).toEqual(['a', 'c']);
+  });
+
+  it('hides only the child whose guard throws', async () => {
+    spyOn(console, 'error');
+    const service = setup([{ id: 'g', label: 'G', routerLink: '', children: [leaf('x', [() => { throw new Error('boom'); }]), leaf('y')] } as Menu]);
+    const menu = await firstValueFrom(service.getMenu());
+    expect(menu[0].children.map(c => c.id)).toEqual(['y']);
+  });
+
+  it('keeps a header-only entry without children', async () => {
+    const service = setup([{ id: 'h', label: 'H', routerLink: '' } as Menu]);
+    expect(await ids(service)).toEqual(['h']);
+  });
+
+  it('filters an async loadChildren and drops the group when all are denied', async () => {
+    const service = setup([
+      { id: 'g', label: 'G', routerLink: '', loadChildren: async () => [leaf('x', [DenyService]), leaf('y')] } as Menu,
+      { id: 'e', label: 'E', routerLink: '', loadChildren: async () => [leaf('z', [DenyService])] } as Menu,
+    ]);
+    const menu = await firstValueFrom(service.getMenu());
+    expect(menu.map(m => m.id)).toEqual(['g']);
+    expect(menu[0].children.map(c => c.id)).toEqual(['y']);
+  });
+
+  it('keeps a route-menu wrapper root showing although its menuDisplay is false', async () => {
+    const service = setup([], [{
+      path: 'w', data: { menuWrapper: true, menuDisplay: false },
+      children: [{ path: 'c', data: { menuDisplay: true } }]
+    }]);
+    const menu = await firstValueFrom(service.getMenu());
+    expect(menu.map(m => m.id)).toEqual(['w']);
+    expect(menu[0].children.map(c => c.id)).toEqual(['c']);
+  });
+
+  it('drops a linkless route-menu wrapper root whose children are all denied', async () => {
+    const service = setup([], [{
+      path: '', data: { menuWrapper: true },
+      children: [{ path: 'c', data: { menuDisplay: [() => false] } }]
+    }]);
+    expect(await ids(service)).toEqual([]);
   });
 
   it('drops a group with its own link when its own guard denies', async () => {
