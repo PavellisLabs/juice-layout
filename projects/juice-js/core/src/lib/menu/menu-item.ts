@@ -16,6 +16,8 @@ export class MenuItem {
     canDisplay: any[] | boolean;
     /** False keeps the item out of the side menu; it still reaches the page switcher. */
     inMenu: boolean;
+    /** Made from a route marked `menuWrapper`: at the root it is not subject to its own `canDisplay`, only its children are. */
+    wrapper: boolean = false;
     /** Go-to keys, such as `g s`. */
     shortcut?: string;
     /**
@@ -55,6 +57,7 @@ export class MenuItem {
             inMenu: route.data!['menuInMenu'],
             shortcut: route.data!['menuShortcut']
         });
+        menu.wrapper = !!route.data!['menuWrapper'];
         return menu;
     }
 
