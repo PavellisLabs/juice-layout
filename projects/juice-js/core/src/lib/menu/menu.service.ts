@@ -23,7 +23,12 @@ export class MenuService {
       .pipe(
         map(menus => menus.map(m => new MenuItem(m))),
         map(async menus => {
-          var tenant = await this.tenantService.getTenantIdentifier();
+          let tenant: string|null|undefined;
+          try{
+            tenant = await this.tenantService.getTenantIdentifier();
+          }catch(error){
+            console.error('Menu: the tenant could not be resolved; links are built without it', error);
+          }
           let menuItems = [];
           for(let menu of menus.concat(routeMenus)){
             // A root entry answers to its guards like a child does.
@@ -31,7 +36,12 @@ export class MenuService {
             if(!menu.wrapper && !safeFilterMenu(menu, this.injector)){
               continue;
             }
-            await loadChildren(menu, this.injector, tenant);
+            try{
+              await loadChildren(menu, this.injector, tenant);
+            }catch(error){
+              console.error(`Menu children of '${menu.id}' failed to load; the entry is skipped`, error);
+              continue;
+            }
             // A group the guards left without a child is dropped, unless its header is a page of its own (it has a link).
             if(menu.grouping && !menu.hasChildren() && !menu.rawRouterLink){
               continue;

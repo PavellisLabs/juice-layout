@@ -96,6 +96,16 @@ describe('MenuService', () => {
     expect(menu[0].children.map(c => c.id)).toEqual(['y']);
   });
 
+  it('skips a root group whose loadChildren rejects, and still shows the rest', async () => {
+    spyOn(console, 'error');
+    const service = setup([
+      leaf('a'),
+      { id: 'g', label: 'G', routerLink: '', loadChildren: () => Promise.reject(new Error('boom')) } as Menu,
+      leaf('c'),
+    ]);
+    expect(await ids(service)).toEqual(['a', 'c']);
+  });
+
   it('keeps a header-only entry without children', async () => {
     const service = setup([{ id: 'h', label: 'H', routerLink: '' } as Menu]);
     expect(await ids(service)).toEqual(['h']);
