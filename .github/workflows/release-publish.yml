@@ -3,7 +3,11 @@ on:
   release:
     types: [published]
   push:
-    branches: [main, master]
+    branches: [main, master, "2.x"]
+
+env:
+  NX_DAEMON: 'false'
+  NX_NO_CLOUD: 'true'
 
 jobs:
   publish:
@@ -19,13 +23,20 @@ jobs:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       # Setup .npmrc file to publish to GitHub Packages
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: npm ci
+      - run: npm run test:tools
+      - run: npm run lint
       - run: npm run build @juice-js/core --if-present
       - run: npm run build @juice-js/localize --if-present
+      - run: node tools/run-if-exists.mjs run projects/juice-js/design-tokens/build.mjs
+      - run: npm run build @juice-js/icons --if-present
+      - run: npm run build @juice-js/ui --if-present
       - run: npm run build @juice-js/layout --if-present
       - run: npm run build @juice-js/auth --if-present
       - run: npm run build @juice-js/tenant --if-present
@@ -33,8 +44,14 @@ jobs:
       - run: npm test
       - run: npx semantic-release --pkgRoot=./dist/juice-js/core
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize
+      # New Material-free packages, in dependency order: design-tokens, icons, ui, then layout.
+      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/design-tokens
+        if: hashFiles('dist/juice-js/design-tokens/package.json') != ''
+      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/icons
+        if: hashFiles('dist/juice-js/icons/package.json') != ''
+      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/ui --localPackages=@juice-js/design-tokens,@juice-js/icons
+        if: hashFiles('dist/juice-js/ui/package.json') != ''
+      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize,@juice-js/design-tokens,@juice-js/icons,@juice-js/ui
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications
-

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "app",
+  "root": "projects/app",
+  "tags": ["scope:app", "type:app"],
+  "implicitDependencies": [
+    "@juice-js/design-tokens",
+    "@juice-js/icons",
+    "@juice-js/ui",
+    "@juice-js/core",
+    "@juice-js/localize",
+    "@juice-js/layout",
+    "@juice-js/auth",
+    "@juice-js/tenant",
+    "@juice-js/notifications"
+  ],
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "ng build app", "cwd": "{workspaceRoot}" }, "outputs": ["{workspaceRoot}/dist/app"] },
+    "test": { "executor": "nx:run-commands", "options": { "command": "ng test app --watch=false --browsers=ChromeHeadless", "cwd": "{workspaceRoot}" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "eslint --max-warnings 0 projects/app", "cwd": "{workspaceRoot}" } }
+  }
+}

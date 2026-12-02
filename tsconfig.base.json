@@ -1,0 +1,22 @@
+/*
+ * Used only by Nx (project graph and @nx/enforce-module-boundaries), which prefers this file over tsconfig.json.
+ * The Angular builds keep using tsconfig.json, whose paths point at dist/ so libraries compile against built packages.
+ * Here every shared package maps to its source entry so an import resolves to a project and its tags can be checked.
+ * Keep in step with the paths in tsconfig.json.
+ */
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@juice-js/auth": ["projects/juice-js/auth/src/public-api.ts"],
+      "@juice-js/core": ["projects/juice-js/core/src/public-api.ts"],
+      "@juice-js/icons": ["projects/juice-js/icons/src/public-api.ts"],
+      "@juice-js/layout": ["projects/juice-js/layout/src/public-api.ts"],
+      "@juice-js/localize": ["projects/juice-js/localize/src/public-api.ts"],
+      "@juice-js/notifications": ["projects/juice-js/notifications/src/public-api.ts"],
+      "@juice-js/tenant": ["projects/juice-js/tenant/src/public-api.ts"],
+      "@juice-js/ui": ["projects/juice-js/ui/src/public-api.ts"],
+      "@juice-js/ui/theme": ["projects/juice-js/ui/theme/src/public-api.ts"]
+    }
+  }
+}
