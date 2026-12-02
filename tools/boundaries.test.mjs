@@ -89,6 +89,7 @@ test('nx lists every project with its tags', () => {
     '@juice-js/tenant': ['scope:shared', 'type:feature'],
     '@juice-js/notifications': ['scope:product', 'type:feature'],
     app: ['scope:app', 'type:app'],
+    storybook: ['scope:shared', 'type:app'],
   };
   const names = JSON.parse(nx('show', 'projects', '--json')).sort();
   assert.deepEqual(names, Object.keys(expected).sort());

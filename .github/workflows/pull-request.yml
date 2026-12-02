@@ -27,3 +27,10 @@ jobs:
       - run: npx nx affected -t lint build test --base=origin/${{ github.base_ref }} --head=HEAD
         env:
           CI: true
+      # Storybook build plus the axe run over every story (light and dark, three accents). Only when something it shows changed.
+      - run: |
+          if npx nx show projects --affected --base=origin/${{ github.base_ref }} --head=HEAD | grep -qx storybook; then
+            npx nx run storybook:test-storybook
+          fi
+        env:
+          CI: true
