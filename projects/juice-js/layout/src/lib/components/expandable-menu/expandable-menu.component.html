@@ -10,7 +10,8 @@
       }
     </mat-list-item>
   </mat-expansion-panel-header>
-  <mat-nav-list>
+  <!-- A navigation landmark of its own, inside the menu's: named after the group, so no two landmarks read the same (axe landmark-unique). -->
+  <mat-nav-list [attr.aria-label]="item.label">
     @for (subitem of children; track subitem) {
       <mat-list-item routerLink="{{ subitem.routerLink }}" [class.active]="isChildActive(subitem)"
         [attr.aria-current]="isChildActive(subitem) ? 'page' : null">
