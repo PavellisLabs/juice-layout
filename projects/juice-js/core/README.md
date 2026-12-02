@@ -22,8 +22,9 @@ The menu is built once, when the shell's nav menu starts (`MenuService.getMenu`)
 
 The side menu marks the entry whose link is the longest prefix of the URL, and opens its group. A link that redirects (a `go/…` link
 that a guard sends to `tenants/{id}/…`) never matches the page it leads to: list that page's path in `activePaths` (route data
-`menuActivePaths`), and the entry is marked there and on the pages under it. A `*` segment matches any one segment, and `:tenant` is
-the tenant, as in links:
+`menuActivePaths`), and the entry is marked there and on the pages under it. The paths are absolute (from the app's root, not
+relative to a parent route); a `*` segment matches any one segment, and `:tenant` is the tenant, as in links. A page kept out of the
+menu (`inMenu: false`) may have them too: its group opens on them. A group header without a page of its own has none.
 
 ```ts
 { id: 'routes', label: 'Routes', icon: 'alt_route', routerLink: '/notifications/go/routes',

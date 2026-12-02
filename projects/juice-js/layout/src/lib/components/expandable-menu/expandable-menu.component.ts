@@ -6,7 +6,7 @@ import { filter } from 'rxjs/operators';
 import { TooltipPosition } from '../tooltip/tooltip.directive';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
-import { ExactMatch as Exact, SectionMatch as Section, isRoot, linkMatch, pathOf } from '../menu-match';
+import { ExactMatch as Exact, MenuActiveLink, SectionMatch as Section, isRoot, linkMatch, pathOf } from '../menu-match';
 
 /**
  * A menu item with children: a header that opens and closes them. The group opens itself whenever a navigation lands
@@ -23,6 +23,8 @@ import { ExactMatch as Exact, SectionMatch as Section, isRoot, linkMatch, pathOf
 })
 export class ExpandableMenuComponent {
   private readonly router = inject(Router);
+  /** The side menu it is in, which knows the entry on display as soon as a navigation ends. */
+  private readonly menu = inject(MenuActiveLink, { optional: true });
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly panel = viewChild(MatExpansionPanel);
   private _item: MenuItem = {} as MenuItem;
@@ -46,12 +48,16 @@ export class ExpandableMenuComponent {
     const before = this._activeLink;
     this._activeLink = value;
     this.update();
-    // The menu marks a page of the group by one of its other paths (MenuItem.activePaths, a redirected link): the router can't
-    // tell, so the group opens when the mark arrives on one of its pages.
-    if (value !== before && this.children.some(c => this.isChildActive(c))) this.panel()?.open();
+    // Outside a side menu (no MenuActiveLink), the group opens when the mark arrives on it; in one, the navigation does it.
+    if (!this.menu && value !== before && this.open) this.panel()?.open();
   }
   get activeLink(): string | null | undefined { return this._activeLink; }
   private _activeLink?: string | null;
+
+  /** The entry on display: the menu's, current as soon as a navigation ends; else the input's. */
+  private get current(): string | null | undefined {
+    return this.menu ? this.menu.activeLink : this._activeLink;
+  }
 
   @Input()
   set item(value: MenuItem) {
@@ -94,12 +100,12 @@ export class ExpandableMenuComponent {
     this.headerLink = item?.hasOwnPage?.() ? item.routerLink : null;
     // Given the menu's entry on display, the header is marked as the menu's other entries are (also on the pages under it,
     // and by its activePaths); alone, on its own page only.
-    this.headerActive = this._activeLink !== undefined ? this.isMenuActive(this.headerLink) : this.isActive(this.headerLink, Exact);
+    this.headerActive = this.current !== undefined ? this.isMenuActive(this.headerLink) : this.isActive(this.headerLink, Exact);
     // The header's own page opens the group with the pages under it, unless it is the home page or the tenant's root.
     const headerSection = !!this.headerLink && !isRoot(item.rawRouterLink);
     this.open = this.headerActive || (headerSection && this.isActive(this.headerLink, Section))
       || all.some(c => this.isActive(c.routerLink, this.matching(c.routerLink, links)))
-      || (this._activeLink != null && this.children.some(c => this.isChildActive(c)));
+      || all.some(c => this.isMenuActive(c.routerLink));   // by the menu's mark: also by activePaths, also a page kept out of the menu
   }
 
   /** The URL's path, without query string or fragment. */
@@ -109,13 +115,14 @@ export class ExpandableMenuComponent {
 
   /** Whether a page of the group is the page on display. */
   protected isChildActive(child: MenuItem): boolean {
-    if (this.activeLink === undefined) return this.isActive(child.routerLink, this.matching(child.routerLink));
+    if (this.current === undefined) return this.isActive(child.routerLink, this.matching(child.routerLink));
     return this.isMenuActive(child.routerLink);
   }
 
   /** Whether the menu's entry on display (activeLink) is this link. */
   private isMenuActive(link: string | null | undefined): boolean {
-    return this._activeLink != null && !!link && pathOf(this.router.parseUrl(link)) === this._activeLink;
+    const current = this.current;
+    return current != null && !!link && pathOf(this.router.parseUrl(link)) === current;
   }
 
   /**
