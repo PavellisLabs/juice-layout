@@ -1,74 +1,35 @@
-:host{
-    .toolbar-spacer {
-        flex: 1 1 auto;
-    }
+:host {
+    display: block;
+    height: 100%;
+}
 
-    .nav-link{
-        display: flex;
-        margin-right: .5em;
-    }
+.home {
+    display: flex;
+    align-items: center;
+    margin-right: var(--juice-space-2);
+    border-radius: var(--juice-radius-md);
+}
 
-    // Off screen until it gets the keyboard focus: the first stop, a way past the toolbar to the page.
-    .skip-link {
-        position: absolute;
-        left: 8px;
-        top: -100px;
-        z-index: 1000;
-        padding: 8px 16px;
-        border-radius: 4px;
-        background: var(--mat-sys-primary, #005cbb);
-        color: var(--mat-sys-on-primary, #fff);
-        &:focus {
-            top: 8px;
-        }
-    }
+.brand {
+    font-size: var(--juice-text-md);
+    font-weight: var(--juice-weight-semibold);
+    white-space: nowrap;
+}
 
-    // The page is the focus target of the skip link: no ring around the whole page.
-    #main-content:focus {
-        outline: none;
+// Touch targets of at least 40px on a phone: the shell's own header.
+@media (max-width: 599.98px) {
+    juice-header [juiceIconButton] {
+        width: 40px;
+        height: 40px;
     }
+}
 
-    // First paint: the sidenav and the menu are drawn where they will stay, with no animation to get there. Only the
-    // shell's own elements: the pages' spinners and skeletons keep going.
-    .container.settling {
-        .mat-sidenav, .mat-sidenav-content, .mat-sidenav-container,
-        .mat-sidenav ::ng-deep .mat-expansion-panel,
-        .mat-sidenav ::ng-deep .mat-expansion-panel-content,
-        .mat-sidenav ::ng-deep .mat-expansion-indicator,
-        .mat-sidenav ::ng-deep .mat-expansion-indicator::after,
-        .mat-sidenav ::ng-deep .mat-expansion-panel-header,
-        .mat-sidenav ::ng-deep .mat-mdc-list-item {
-            transition: none !important;
-        }
-    }
-
-    .mat-sidenav-container {
-        display: flex;
-        flex-direction: row;
-        .mat-drawer-side {
-            position: relative;
-            flex: 0 auto;
-        }
-        .mat-drawer-over {
-            position: fixed;
-        }
-        .mat-sidenav-content {
-            flex: 1;
-            height: auto;
-        }
-    }
-
-    .container{
-        display: flex;
-        flex-direction: column;
-        .mat-toolbar{
-            flex: 0 0 auto;
-        }
-        .mat-sidenav-container{
-            flex: 1 1 auto;
-            display: flex;
-            flex-direction: row;
-
-        }
-    }
+.mobile-settings {
+    display: flex;
+    align-items: center;
+    gap: var(--juice-space-3);
+    padding: var(--juice-space-3) var(--juice-space-5);
+    border-top: 1px solid var(--juice-color-border);
+    color: inherit;
+    text-decoration: none;
 }

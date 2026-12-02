@@ -1,10 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { OAuthEvent, OAuthService } from 'angular-oauth2-oidc';
 import { Subject } from 'rxjs';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { UserProfileComponent } from './user-profile.component';
 import { IS_PRODUCTION } from '../../layout.config';
 import { LayoutService } from '../../layout.service';
@@ -27,8 +25,7 @@ describe('UserProfileComponent', () => {
     Object.assign(oauth, { discoveryDocumentLoaded: true });
 
     TestBed.configureTestingModule({
-      declarations: [UserProfileComponent],
-      imports: [MatIconModule, MatButtonModule, TranslatePipe],
+      imports: [UserProfileComponent],
       providers: [
         { provide: IS_PRODUCTION, useValue: true },
         { provide: OAuthService, useValue: oauth },

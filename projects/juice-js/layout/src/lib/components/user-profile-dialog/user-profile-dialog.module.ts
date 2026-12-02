@@ -1,25 +1,11 @@
 import { NgModule } from '@angular/core';
-import { UserProfileDialogComponent } from './user-profile-dialog.component';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
+import { DialogModule } from '@angular/cdk/dialog';
 import { ProfileDialogService } from '../user-profile/profile-dialog.service';
 import { UserProfileDialogService } from './user-profile-dialog.service';
-import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
-import { CommonModule } from '@angular/common';
 
+/** The built-in profile dialog behind the avatar. Standalone apps: `provideUserProfileDialog()`. */
 @NgModule({
-  declarations: [
-    UserProfileDialogComponent
-  ],
-  imports: [
-    MatDialogModule,
-    MatButtonModule,
-    TranslatePipe,
-    TranslateDirective,
-    CommonModule
-  ],
-  exports: [
-  ],
+  imports: [DialogModule],
   providers: [
     {
       provide: ProfileDialogService,
@@ -28,4 +14,9 @@ import { CommonModule } from '@angular/common';
   ]
 })
 export class UserProfileDialogModule {
+}
+
+/** The built-in profile dialog behind the avatar, for standalone apps. */
+export function provideUserProfileDialog() {
+  return [{ provide: ProfileDialogService, useClass: UserProfileDialogService }];
 }

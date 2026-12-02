@@ -1,0 +1,226 @@
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { JuiceShell } from './shell';
+import { JuiceContent, JuiceHeader, JuiceSidebar } from './regions';
+import { JuiceCluster, JuiceStack } from './primitives';
+import { JuiceSidePanel } from './side-panel';
+import { JuiceSplitPanel, JuiceSplitSizes } from './split-panel';
+import { key } from '../testing.spec';
+
+@Component({
+  imports: [JuiceShell, JuiceHeader, JuiceSidebar, JuiceContent],
+  template: `
+    <juice-shell>
+      <juice-header juiceShellHeader><button type="button">In header</button></juice-header>
+      <juice-sidebar juiceShellSidebar [(collapsed)]="collapsed"><a href="#x">Entry</a></juice-sidebar>
+      <juice-content><p>Page</p></juice-content>
+    </juice-shell>`,
+})
+class ShellHost {
+  collapsed = signal(false);
+}
+
+describe('JuiceShell', () => {
+  let fixture: ComponentFixture<ShellHost>;
+  const el = () => fixture.nativeElement as HTMLElement;
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ShellHost);
+    fixture.detectChanges();
+  });
+
+  it('puts the header and sidebar in their slots and the rest in the main content', () => {
+    const shell = el().querySelector('juice-shell')!;
+    expect(shell.querySelector(':scope > juice-header')).toBeTruthy();
+    const content = shell.querySelector('#main-content')!;
+    expect(content.getAttribute('role')).toBe('main');
+    expect(content.querySelector('juice-content p')!.textContent).toBe('Page');
+    expect(content.querySelector('juice-sidebar')).toBeNull();
+  });
+
+  it('the skip link comes first and moves the focus to the content', () => {
+    const link = el().querySelector<HTMLAnchorElement>('a.juice-skip-link')!;
+    expect(el().querySelector('juice-shell')!.firstElementChild).toBe(link);
+    expect(link.getAttribute('href')).toBe('#main-content');
+    link.click();
+    expect(document.activeElement).toBe(el().querySelector('#main-content'));
+    expect(location.hash).not.toBe('#main-content');
+  });
+
+  it('the sidebar toggle folds it two-way and says its state', () => {
+    const toggle = el().querySelector<HTMLButtonElement>('.juice-sidebar__toggle')!;
+    const sidebar = el().querySelector('juice-sidebar')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-controls')).toBe(sidebar.id);
+    toggle.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.collapsed()).toBeTrue();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Expand menu');
+    expect(sidebar.classList).toContain('juice-sidebar--collapsed');
+  });
+});
+
+@Component({
+  imports: [JuiceStack, JuiceCluster],
+  template: `<juice-stack [gap]="gap()"><span>a</span></juice-stack><juice-cluster><span>b</span></juice-cluster>`,
+})
+class PrimitivesHost {
+  gap = signal('6');
+}
+
+describe('JuiceStack and JuiceCluster', () => {
+  it('space their children by a step of the scale, and fall back for a value off it', () => {
+    const fixture = TestBed.createComponent(PrimitivesHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector<HTMLElement>('juice-stack')!.style.gap).toBe('var(--juice-space-6)');
+    expect(el.querySelector<HTMLElement>('juice-cluster')!.style.gap).toBe('var(--juice-space-2)');
+    fixture.componentInstance.gap.set('1px; color: red');
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLElement>('juice-stack')!.style.gap).toBe('var(--juice-space-4)');
+  });
+});
+
+@Component({
+  imports: [JuiceSidePanel],
+  template: `
+    <button type="button" id="opener" (click)="open.set(true)">Open</button>
+    <juice-side-panel [(open)]="open" side="end" label="Filters" (closed)="closed = closed + 1">
+      <button type="button" id="first">First</button>
+      <button type="button" id="last">Last</button>
+    </juice-side-panel>`,
+})
+class PanelHost {
+  open = signal(false);
+  closed = 0;
+}
+
+describe('JuiceSidePanel', () => {
+  let fixture: ComponentFixture<PanelHost>;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const panel = () => el().querySelector<HTMLElement>('.juice-side-panel__panel');
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(PanelHost);
+    fixture.autoDetectChanges();
+    const opener = el().querySelector<HTMLButtonElement>('#opener')!;
+    opener.focus();
+    opener.click();
+    await fixture.whenStable();
+    await new Promise(r => setTimeout(r));
+  });
+
+  it('is a named modal dialog on the chosen side that takes the focus', () => {
+    expect(panel()!.getAttribute('role')).toBe('dialog');
+    expect(panel()!.getAttribute('aria-modal')).toBe('true');
+    expect(panel()!.getAttribute('aria-label')).toBe('Filters');
+    expect(el().querySelector('juice-side-panel')!.classList).toContain('juice-side-panel--end');
+    expect(document.activeElement!.id).toBe('first');
+  });
+
+  it('traps the focus: Tab from the last element wraps to the first', () => {
+    const anchors = Array.from(el().querySelectorAll<HTMLElement>('.cdk-focus-trap-anchor'));
+    expect(anchors.length).toBe(2);
+    // Tabbing past the last control lands on the end anchor, which sends the focus back to the first.
+    anchors[1].focus();
+    expect(document.activeElement!.id).toBe('first');
+    anchors[0].focus();
+    expect(document.activeElement!.id).toBe('last');
+  });
+
+  it('closes on Escape and gives the focus back', async () => {
+    key(document.activeElement!, 'Escape');
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+    expect(fixture.componentInstance.open()).toBeFalse();
+    expect(fixture.componentInstance.closed).toBe(1);
+    expect(document.activeElement!.id).toBe('opener');
+  });
+
+  it('closes on the backdrop', async () => {
+    el().querySelector<HTMLElement>('.juice-side-panel__backdrop')!.click();
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+    expect(document.activeElement!.id).toBe('opener');
+  });
+});
+
+@Component({
+  imports: [JuiceSplitPanel],
+  template: `
+    <div style="width: 400px; height: 200px">
+      <juice-split-panel [storageKey]="storageKey" [min]="20" [(sizes)]="sizes">
+        <div juiceSplitStart>Start</div>
+        <div juiceSplitEnd>End</div>
+      </juice-split-panel>
+    </div>`,
+})
+class SplitHost {
+  storageKey: string | null = 'test.split';
+  sizes = signal<JuiceSplitSizes>([50, 50]);
+}
+
+describe('JuiceSplitPanel', () => {
+  const KEY = 'test.split';
+  let fixture: ComponentFixture<SplitHost>;
+  const separator = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role=separator]')!;
+  const create = () => {
+    fixture = TestBed.createComponent(SplitHost);
+    fixture.autoDetectChanges();
+    return fixture;
+  };
+
+  beforeEach(() => localStorage.removeItem(KEY));
+  afterEach(() => localStorage.removeItem(KEY));
+
+  it('has a focusable separator with its value and orientation', () => {
+    create();
+    expect(separator().getAttribute('tabindex')).toBe('0');
+    expect(separator().getAttribute('aria-orientation')).toBe('vertical');
+    expect(separator().getAttribute('aria-valuenow')).toBe('50');
+    expect(separator().getAttribute('aria-valuemin')).toBe('20');
+    expect(separator().getAttribute('aria-valuemax')).toBe('80');
+    expect(separator().getAttribute('aria-label')).toBeTruthy();
+  });
+
+  it('resizes with the arrow keys, Home and End, within the bounds, and remembers it', async () => {
+    create();
+    key(separator(), 'ArrowRight');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.sizes()).toEqual([55, 45]);
+    expect(separator().getAttribute('aria-valuenow')).toBe('55');
+    for (let i = 0; i < 20; i++) key(separator(), 'ArrowLeft');
+    expect(fixture.componentInstance.sizes()).toEqual([20, 80]);
+    key(separator(), 'End');
+    expect(fixture.componentInstance.sizes()).toEqual([80, 20]);
+    key(separator(), 'Home');
+    expect(fixture.componentInstance.sizes()).toEqual([20, 80]);
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([20, 80]);
+  });
+
+  it('starts from the stored sizes', async () => {
+    localStorage.setItem(KEY, '[30,70]');
+    create();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.sizes()).toEqual([30, 70]);
+  });
+
+  it('ignores a corrupt or out-of-bounds stored value', async () => {
+    for (const junk of ['{oops', '[5,95]', '[60,60]', '["a","b"]', '[1e999,0]', 'x'.repeat(1000), '[50]']) {
+      localStorage.setItem(KEY, junk);
+      create();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.sizes()).withContext(junk.slice(0, 12)).toEqual([50, 50]);
+      fixture.destroy();
+    }
+  });
+
+  it('keeps working when storage throws', async () => {
+    spyOn(Storage.prototype, 'getItem').and.throwError('blocked');
+    spyOn(Storage.prototype, 'setItem').and.throwError('blocked');
+    create();
+    key(separator(), 'ArrowRight');
+    expect(fixture.componentInstance.sizes()).toEqual([55, 45]);
+  });
+});

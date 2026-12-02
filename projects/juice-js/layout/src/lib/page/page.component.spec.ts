@@ -1,28 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { NEVER } from 'rxjs';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatIconModule} from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { Dialog } from '@angular/cdk/dialog';
+import { NEVER, of } from 'rxjs';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { RouterTestingModule } from '@angular/router/testing';
-import { TranslatePipe, TranslateDirective, provideTranslateService } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { MenuItem, MenuService } from '@juice-js/core';
 import { PageComponent } from './page.component';
-import { SearchBarComponent } from '../components/search-bar/search-bar.component';
-import { DarkModeComponent } from '../components/dark-mode/dark-mode.component';
-import { PaletteSwitchComponent } from '../components/palette-switch/palette-switch.component';
-import { MatMenuModule } from '@angular/material/menu';
-import { UserProfileComponent } from '../components/user-profile/user-profile.component';
-import { NavMenuComponent } from '../components/nav-menu/nav-menu.component';
-import { PageSwitcherComponent } from '../components/page-switcher/page-switcher.component';
 import { IS_PRODUCTION } from '../layout.config';
+import { LayoutService } from '../layout.service';
 import { SearchService } from '../services/search.service';
 import { SearchablePage } from '../services/searchable-page';
+import { PageSwitcherService } from '../services/page-switcher.service';
+import { key, resetTheme } from '../testing.spec';
 
+const providers = () => [
+  { provide: IS_PRODUCTION, useValue: true },
+  provideHttpClient(withXhr(), withInterceptorsFromDi()),
+  provideTranslateService(),
+  provideRouter([]),
+  { provide: MenuService, useValue: { getMenu: () => of([
+    new MenuItem({ id: 'inbox', label: 'Inbox', routerLink: '/inbox', icon: 'inbox', order: 1, children: [] }),
+  ]) } },
+];
+
+/** The shell as a desktop, whatever the test browser's size. */
+const desktop = { provide: BreakpointObserver, useValue: { isMatched: () => false, observe: () => of({ matches: false, breakpoints: {} }) } };
 
 describe('PageComponent', () => {
   let component: PageComponent;
@@ -31,36 +35,11 @@ describe('PageComponent', () => {
   let page: jasmine.SpyObj<SearchablePage>;
 
   beforeEach(() => {
+    resetTheme();
     TestBed.configureTestingModule({
-    declarations: [
-        SearchBarComponent,
-        DarkModeComponent,
-        PaletteSwitchComponent,
-        UserProfileComponent,
-        NavMenuComponent,
-        PageSwitcherComponent,
-        PageComponent
-    ],
-    imports: [MatToolbarModule,
-        MatMenuModule,
-        MatSidenavModule,
-        MatIconModule,
-        MatListModule,
-        MatTooltipModule,
-        OAuthModule.forRoot(),
-        TranslatePipe,
-        TranslateDirective,
-        BrowserAnimationsModule,
-        RouterTestingModule],
-    providers: [
-        {
-            provide: IS_PRODUCTION,
-            useValue: true
-        },
-        provideHttpClient(withXhr(), withInterceptorsFromDi()),
-        provideTranslateService()
-    ]
-});
+      imports: [PageComponent, OAuthModule.forRoot()],
+      providers: [...providers(), desktop],
+    });
     fixture = TestBed.createComponent(PageComponent);
     component = fixture.componentInstance;
     search = TestBed.inject(SearchService);
@@ -68,8 +47,82 @@ describe('PageComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    TestBed.inject(Dialog).closeAll();
+    resetTheme();
+  });
+
+  const host = () => fixture.nativeElement as HTMLElement;
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('renders as the standard workspace: header, sidebar and the main content', () => {
+    expect(host().querySelector('juice-shell juice-header')).toBeTruthy();
+    expect(host().querySelector('juice-shell juice-sidebar juice-nav-menu')).toBeTruthy();
+    expect(host().querySelector('#main-content')!.getAttribute('role')).toBe('main');
+  });
+
+  it('the skip link is the first tab stop and moves the focus to the content', () => {
+    const link = host().querySelector<HTMLAnchorElement>('a.juice-skip-link')!;
+    const focusables = host().querySelectorAll('a[href], button');
+    expect(focusables[0]).toBe(link);
+    link.click();
+    expect(document.activeElement).toBe(host().querySelector('#main-content'));
+  });
+
+  describe('the sidebar fold', () => {
+    const toggle = () => host().querySelector<HTMLButtonElement>('.juice-sidebar__toggle')!;
+
+    it('is named, says its state with aria-expanded, and is remembered under IS_MENU_OPEN', () => {
+      expect(toggle().getAttribute('aria-label')).toBe('Expand menu');
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(host().querySelector('juice-sidebar')!.classList).toContain('juice-sidebar--collapsed');
+
+      toggle().click();
+      fixture.detectChanges();
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(toggle().getAttribute('aria-label')).toBe('Collapse menu');
+      expect(localStorage.getItem(LayoutService.MENU_OPEN)).toBe('true');
+      expect(host().querySelector('juice-sidebar')!.classList).not.toContain('juice-sidebar--collapsed');
+    });
+
+    it('starts as a 2.x app left it (IS_MENU_OPEN)', () => {
+      localStorage.setItem(LayoutService.MENU_OPEN, 'true');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ imports: [PageComponent, OAuthModule.forRoot()], providers: [...providers(), desktop] });
+      const f = TestBed.createComponent(PageComponent);
+      f.detectChanges();
+      const t = (f.nativeElement as HTMLElement).querySelector('.juice-sidebar__toggle')!;
+      expect(t.getAttribute('aria-expanded')).toBe('true');
+      expect((f.nativeElement as HTMLElement).querySelector('.juice-nav__label')!.classList).not.toContain('juice-sr-only');
+    });
+  });
+
+  describe('the page switcher', () => {
+    it('opens on Ctrl+K and on ⌘K in a modal dialog that traps the focus; Escape closes it and gives the focus back', async () => {
+      const opener = host().querySelector<HTMLButtonElement>('[data-testid=page-switcher-open]')!;
+      opener.focus();
+      for (const init of [{ ctrlKey: true }, { metaKey: true }]) {
+        key(document.body, 'k', init);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const container = document.querySelector<HTMLElement>('.cdk-dialog-container')!;
+        expect(container).withContext(JSON.stringify(init)).toBeTruthy();
+        expect(container.getAttribute('aria-modal')).toBe('true');
+        expect(container.querySelectorAll('.cdk-focus-trap-anchor').length).toBe(0);   // the trap's anchors sit around it
+        expect(container.parentElement!.querySelectorAll('.cdk-focus-trap-anchor').length).toBe(2);
+        expect(container.contains(document.activeElement)).withContext('focus moved into the dialog').toBeTrue();
+
+        key(document.activeElement!, 'Escape');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(document.querySelector('.cdk-dialog-container')).toBeNull();
+        expect(TestBed.inject(PageSwitcherService).isOpen()).toBeFalse();
+        expect(document.activeElement).withContext('focus given back').toBe(opener);
+      }
+    });
   });
 
   // The shell binds the active page from its own outlet lifecycle rather than from
@@ -104,9 +157,6 @@ describe('PageComponent', () => {
     });
 
     it('keeps the binding while the outlet does not deactivate (FR-006, defect D3)', () => {
-      // A param-only navigation (tenant switch /t1/dashboard -> /t2/dashboard) reuses the
-      // component, so the outlet never deactivates and no constructor re-runs. Under the old
-      // NavigationStart-based revocation this permanently lost the box for the session.
       component.onPageActivate(page);
 
       expect(search.isEnabled()).toBe(true);
@@ -119,24 +169,41 @@ describe('PageComponent', () => {
 // The mode is known before the first render: drawn as desktop and then switched to a phone's, the shell shifted the page
 // on a cold load at 390px (the observer's first answer arriving after first paint).
 describe('PageComponent on a phone', () => {
-  it('starts in the phone mode, with the menu closed, before its first render', () => {
+  beforeEach(() => {
+    resetTheme();
     TestBed.configureTestingModule({
-      declarations: [SearchBarComponent, DarkModeComponent, PaletteSwitchComponent, UserProfileComponent, NavMenuComponent,
-        PageSwitcherComponent, PageComponent],
-      imports: [MatToolbarModule, MatMenuModule, MatSidenavModule, MatIconModule, MatListModule, MatTooltipModule,
-        OAuthModule.forRoot(), TranslatePipe, TranslateDirective, BrowserAnimationsModule, RouterTestingModule],
+      imports: [PageComponent, OAuthModule.forRoot()],
       providers: [
-        { provide: IS_PRODUCTION, useValue: true },
-        provideHttpClient(withXhr(), withInterceptorsFromDi()),
-        provideTranslateService(),
+        ...providers(),
         // A phone whose observer hasn't answered yet.
         { provide: BreakpointObserver, useValue: { isMatched: () => true, observe: () => NEVER } },
       ],
     });
+  });
+
+  it('starts in the phone mode, with the menu closed, before its first render', () => {
     const fixture = TestBed.createComponent(PageComponent);
     expect(fixture.componentInstance.isMobile).toBeTrue();
     expect(fixture.componentInstance.isSnavOpenned).toBeFalse();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.container')!.classList).toContain('mobile');
+    expect((fixture.nativeElement as HTMLElement).querySelector('juice-shell')!.classList).toContain('mobile');
+    expect((fixture.nativeElement as HTMLElement).querySelector('juice-sidebar')).toBeNull();
+  });
+
+  it('opens the menu in a side panel and closes it on Escape', async () => {
+    const fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = el.querySelector<HTMLButtonElement>('juice-header button[aria-expanded]')!;
+    button.focus();
+    button.click();
+    await fixture.whenStable();
+    const panel = el.querySelector<HTMLElement>('.juice-side-panel__panel')!;
+    expect(panel.getAttribute('role')).toBe('dialog');
+    expect(panel.querySelector('juice-nav-menu')).toBeTruthy();
+    key(document.activeElement!, 'Escape');
+    await fixture.whenStable();
+    expect(el.querySelector('.juice-side-panel__panel')).toBeNull();
+    expect(fixture.componentInstance.isSnavOpenned).toBeFalse();
   });
 });

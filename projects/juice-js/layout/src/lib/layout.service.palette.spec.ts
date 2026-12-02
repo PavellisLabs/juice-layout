@@ -1,62 +1,152 @@
 import { TestBed } from '@angular/core/testing';
+import { JUICE_THEME_OPTIONS, ThemeService } from '@juice-js/ui/theme';
 
 import { LayoutService } from './layout.service';
-import { LayoutConfig } from './layout.config';
+import { LayoutConfig, ThemeMode } from './layout.config';
+import { layoutThemeOptions } from './layout.module';
+import { resetTheme } from './testing.spec';
 
-describe('LayoutService palettes', () => {
+describe('LayoutService palettes (delegating to ThemeService)', () => {
   const create = (config: Partial<LayoutConfig> = {}) => {
-    TestBed.configureTestingModule({ providers: [{ provide: LayoutConfig, useValue: new LayoutConfig({ brand: 'x', ...config }) }] });
+    const layout = new LayoutConfig({ brand: 'x', ...config });
+    TestBed.configureTestingModule({ providers: [
+      { provide: LayoutConfig, useValue: layout },
+      { provide: JUICE_THEME_OPTIONS, useValue: layoutThemeOptions(layout) },
+    ] });
     return TestBed.inject(LayoutService);
   };
-  const attribute = () => document.documentElement.getAttribute('data-juice-palette');
+  const root = document.documentElement;
 
-  const reset = () => {
-    localStorage.removeItem(LayoutService.PALETTE);
-    document.documentElement.removeAttribute('data-juice-palette');
-  };
-  beforeEach(reset);
-  afterEach(reset);
+  beforeEach(resetTheme);
+  afterEach(resetTheme);
 
-  it('sets no attribute without a choice or a default, so the stylesheet default applies', () => {
+  it('starts on indigo, the default accent, and writes it on <html>', () => {
     const service = create();
-    expect(service.palette()).toBeNull();
-    expect(attribute()).toBeNull();
+    expect(service.palette()).toBe('indigo');
+    expect(root.getAttribute('data-accent')).toBe('indigo');
+    expect(root.getAttribute('data-juice-palette')).toBe('indigo');
   });
 
   it('applies the configured default', () => {
-    create({ defaultPalette: 'indigo' });
-    expect(attribute()).toBe('indigo');
+    create({ defaultPalette: 'teal' });
+    expect(root.getAttribute('data-accent')).toBe('teal');
   });
 
-  it('switches, remembers the choice, and the next start applies it over the default', () => {
-    const service = create({ defaultPalette: 'teal' });
-    service.setPalette('indigo');
-    expect(service.palette()).toBe('indigo');
-    expect(attribute()).toBe('indigo');
-    expect(localStorage.getItem(LayoutService.PALETTE)).toBe('indigo');
+  it('setPalette and ThemeService agree, both ways', () => {
+    const service = create();
+    const theme = TestBed.inject(ThemeService);
+    service.setPalette('teal');
+    expect(theme.accent()).toBe('teal');
+    expect(service.palette()).toBe('teal');
+    expect(root.getAttribute('data-accent')).toBe('teal');
+    expect(root.getAttribute('data-juice-palette')).toBe('teal');
+    expect(localStorage.getItem(LayoutService.PALETTE)).toBe('teal');
 
+    theme.setAccent('violet');
+    expect(service.palette()).toBe('violet');
+  });
+
+  it('remembers the choice: the next start applies it over the default', () => {
+    create({ defaultPalette: 'teal' }).setPalette('indigo');
     TestBed.resetTestingModule();
-    document.documentElement.removeAttribute('data-juice-palette');
+    root.removeAttribute('data-accent');
     create({ defaultPalette: 'teal' });
-    expect(attribute()).toBe('indigo');
+    expect(root.getAttribute('data-accent')).toBe('indigo');
   });
 
-  it('null goes back to the default and forgets the choice', () => {
+  it('null goes back to the default', () => {
     const service = create({ defaultPalette: 'teal' });
-    service.setPalette('indigo');
+    service.setPalette('violet');
     service.setPalette(null);
-    expect(attribute()).toBe('teal');
-    expect(localStorage.getItem(LayoutService.PALETTE)).toBeNull();
+    expect(service.palette()).toBe('teal');
   });
 
-  it('ignores a remembered palette the app no longer offers', () => {
+  it('ignores a palette the app does not offer, also a stored one', () => {
     localStorage.setItem(LayoutService.PALETTE, 'removed');
-    create({ defaultPalette: 'teal' });
-    expect(attribute()).toBe('teal');
+    const service = create({ defaultPalette: 'teal' });
+    expect(root.getAttribute('data-accent')).toBe('teal');
+    service.setPalette('<script>');
+    expect(service.palette()).toBe('teal');
+    expect(root.getAttribute('data-accent')).toBe('teal');
   });
 
-  it('offers the built-in palettes when the config has none', () => {
+  it('offers the built-in palettes (indigo first) when the config has none', () => {
     TestBed.configureTestingModule({ providers: [{ provide: LayoutConfig, useValue: { brand: 'x' } }] });
-    expect(TestBed.inject(LayoutService).palettes().map(p => p.id)).toEqual(['teal', 'indigo']);
+    expect(TestBed.inject(LayoutService).palettes().map(p => p.id)).toEqual(['indigo', 'teal', 'violet']);
+  });
+
+  it('the dark mode API drives ThemeService: Auto, Light, Dark in turn', () => {
+    const service = create();
+    const theme = TestBed.inject(ThemeService);
+    expect(service.getThemeMode()).toBe(ThemeMode.Auto);
+    service.toggleDarkMode();
+    expect(theme.mode()).toBe('light');
+    service.toggleDarkMode();
+    expect(theme.mode()).toBe('dark');
+    expect(root.getAttribute('data-theme')).toBe('dark');
+    expect(document.body.classList).toContain('dark');
+    expect(service.getThemeMode()).toBe(ThemeMode.Dark);
+    service.toggleDarkMode();
+    expect(theme.mode()).toBe('system');
+  });
+});
+
+/**
+ * Two apps on one origin: a 2.x app (layout 2.4) writes only the legacy keys, a 3.x app reads them. After the 3.x app has its
+ * own record (`juice.theme`), the 2.x app's later choice must still win when the 3.x app loads again.
+ */
+describe('LayoutService and a 2.x app on the same origin', () => {
+  /** What layout 2.4's LayoutService writes. */
+  const legacyWriter = {
+    setPalette: (id: string) => localStorage.setItem('JUICE_PALETTE', id),
+    setMode: (mode: 'light' | 'dark' | 'auto') => localStorage.setItem('IS_DARK_MODE', JSON.stringify(mode)),
+  };
+  /** What layout 2.4's LayoutService reads. */
+  const legacyReader = {
+    palette: () => localStorage.getItem('JUICE_PALETTE'),
+    mode: () => JSON.parse(localStorage.getItem('IS_DARK_MODE') ?? '"auto"'),
+  };
+  const start = () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: LayoutConfig, useValue: new LayoutConfig({ brand: 'x' }) }] });
+    return TestBed.inject(LayoutService);
+  };
+
+  beforeEach(resetTheme);
+  afterEach(resetTheme);
+
+  it('the 3.x app shows what the 2.x app chose, also after it stored its own record', () => {
+    const v3 = start();
+    v3.setPalette('violet');
+    v3.setThemeMode(ThemeMode.Light);
+    expect(localStorage.getItem('juice.theme')).toContain('violet');
+
+    legacyWriter.setPalette('teal');
+    legacyWriter.setMode('dark');
+
+    const again = start();
+    expect(again.palette()).toBe('teal');
+    expect(again.getThemeMode()).toBe(ThemeMode.Dark);
+    expect(document.documentElement.getAttribute('data-accent')).toBe('teal');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('the 2.x app reads what the 3.x app chose', () => {
+    const v3 = start();
+    v3.setPalette('teal');
+    v3.setThemeMode(ThemeMode.Dark);
+    expect(legacyReader.palette()).toBe('teal');
+    expect(legacyReader.mode()).toBe('dark');
+    v3.setThemeMode(ThemeMode.Auto);
+    expect(legacyReader.mode()).toBe('auto');
+  });
+
+  it('ignores legacy values off the allow-lists', () => {
+    localStorage.setItem('JUICE_PALETTE', '<script>');
+    localStorage.setItem('IS_DARK_MODE', '"purple"');
+    const v3 = start();
+    expect(v3.palette()).toBe('indigo');
+    expect(v3.getThemeMode()).toBe(ThemeMode.Auto);
+    expect(document.documentElement.getAttribute('data-accent')).toBe('indigo');
   });
 });

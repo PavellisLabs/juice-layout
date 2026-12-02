@@ -1,2 +1,2 @@
-<button mat-icon-button (click)="toggleDarkMode()" matTooltip="{{ name | translate }}" matTooltipPosition="left"
-  [attr.aria-label]="('Theme' | translate) + ': ' + (name | translate)"><mat-icon aria-hidden="true">{{icon}}</mat-icon></button>
+<button type="button" juiceIconButton (click)="toggleDarkMode()" [attr.title]="name() | translate"
+  [attr.aria-label]="('Theme' | translate) + ': ' + (name() | translate)"><juice-icon [name]="icon()" [size]="18" /></button>

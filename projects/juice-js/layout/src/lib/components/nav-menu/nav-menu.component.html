@@ -1,33 +1,20 @@
-<mat-nav-list class="menu-scroll" [attr.aria-label]="'Menu' | translate" (mouseenter)="mouseEnter()" (mouseleave)="mouseLeave()">
-  @for (item of menuItems; track item) {
-    @if (!groups.has(item)) {
-      <mat-list-item
-        routerLink="{{ item.routerLink }}" [class.active]="isCurrent(item)"
-        [attr.aria-current]="isCurrent(item) ? 'page' : null">
-        <mat-icon matListItemIcon color="accent">{{ item.icon }}</mat-icon>
-        <span matListItemTitle  style="margin-left: 4px;"> {{ item.label }}@if (isExpanded) {<juice-menu-badge [badge]="badges.get(item.id)" [menuId]="item.id"></juice-menu-badge>}</span>
-        @if (!isExpanded) {
-          <juice-menu-badge [badge]="badges.get(item.id)" [folded]="true" [menuId]="item.id"></juice-menu-badge>
+<nav class="juice-nav" [class.juice-nav--expanded]="isExpanded" [attr.aria-label]="'Menu' | translate">
+  <ul>
+    @for (item of menuItems; track item) {
+      <li>
+        @if (!groups.has(item)) {
+          <a class="juice-nav__item" [routerLink]="item.routerLink" [class.active]="isCurrent(item)"
+            [attr.aria-current]="isCurrent(item) ? 'page' : null" [attr.title]="isExpanded ? null : item.label">
+            <juice-icon [name]="item.icon" [size]="20" />
+            <span class="juice-nav__label" [class.juice-sr-only]="!isExpanded">{{ item.label }}@if (isExpanded) {<juice-menu-badge [badge]="badges.get(item.id)" [menuId]="item.id"></juice-menu-badge>}</span>
+            @if (!isExpanded) {
+              <juice-menu-badge [badge]="badges.get(item.id)" [folded]="true" [menuId]="item.id"></juice-menu-badge>
+            }
+          </a>
+        } @else {
+          <juice-expandable-menu [item]="item" [isExpanded]="isExpanded" [activeLink]="activeLink"></juice-expandable-menu>
         }
-      </mat-list-item>
-    } @else {
-      <juice-expandable-menu
-      [item]="item" [isExpanded]="isExpanded" [activeLink]="activeLink"></juice-expandable-menu>
+      </li>
     }
-  }
-</mat-nav-list>
-<mat-divider></mat-divider>
-<mat-action-list class="list-horizontal bottom-menu">
-  @if (settingUrl) {
-    <a mat-list-item [href]="settingUrl" [attr.aria-label]="'Settings' | translate"
-      matTooltip="{{'Settings' | translate}}" matTooltipPosition="right" [matTooltipDisabled]="isExpanded">
-      <mat-icon>settings</mat-icon>
-    </a>
-  }
-  @if (!isMobile) {
-    <button mat-list-item (click)="toggle()" [attr.aria-label]="(layout.isMenuOpen() ? 'Collapse menu' : 'Expand menu') | translate"
-      [attr.aria-expanded]="layout.isMenuOpen()">
-      <mat-icon [style.transform]= "isExpanded ? 'rotate(-180deg)':'rotate(0)'">double_arrow</mat-icon>
-    </button>
-  }
-</mat-action-list>
+  </ul>
+</nav>

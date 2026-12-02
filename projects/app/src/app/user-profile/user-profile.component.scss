@@ -1,0 +1,9 @@
+.profile {
+  padding: var(--juice-space-5);
+  border-radius: var(--juice-panel-radius);
+  background: var(--juice-panel-bg);
+  color: var(--juice-panel-fg);
+  box-shadow: var(--juice-shadow-overlay);
+  h1 { margin: 0 0 var(--juice-space-3); font-size: var(--juice-text-lg); }
+  .actions { display: flex; justify-content: flex-end; gap: var(--juice-space-2); }
+}

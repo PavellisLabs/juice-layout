@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { JuiceIcon } from '@juice-js/icons';
 import { PageSwitcherService } from '../../services/page-switcher.service';
 
 /**
  * The page switcher's content: a box to type a page's name in and the pages that match, with their group and go-to
- * keys. Arrow keys move, Enter opens. The shell shows it in a dialog (which brings the focus trap, Escape and the
- * backdrop) while {@link PageSwitcherService.isOpen}.
+ * keys. Arrow keys move, Enter opens. The shell shows it in a CDK dialog (which brings the focus trap, Escape and the
+ * backdrop, and gives the focus back) while {@link PageSwitcherService.isOpen}.
  */
 @Component({
   selector: 'juice-page-switcher',
   templateUrl: './page-switcher.component.html',
   styleUrls: ['./page-switcher.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [TranslatePipe, JuiceIcon],
 })
 export class PageSwitcherComponent {
   readonly service = inject(PageSwitcherService);
