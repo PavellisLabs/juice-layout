@@ -1,5 +1,6 @@
 <mat-expansion-panel #panel [expanded]="open" [hideToggle]="!isExpanded" [class.active]="open">
-  <mat-expansion-panel-header>
+  <!-- The header is the button that opens the group (and its page): Material's list item sets its own aria-current, null outside a nav list. -->
+  <mat-expansion-panel-header [attr.aria-current]="headerActive ? 'page' : null">
     <mat-list-item [routerLink]="headerLink" [class.active]="headerActive">
       <mat-icon matListItemIcon color="accent">{{ item.icon }}</mat-icon>
       <!-- Closed, the header carries its pages' counts: they are hidden with them. Open, they show beside their pages. -->

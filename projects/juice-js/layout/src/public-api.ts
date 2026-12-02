@@ -20,4 +20,5 @@ export * from './lib/components/page-switcher/page-switcher.component';
 export * from './lib/services/menu-badge.service';
 export * from './lib/components/menu-badge/menu-badge.component';
 export * from './lib/components/user-profile/profile-dialog.service';
-export * from './lib/components/user-profile-dialog/user-profile-dialog.module';export * from './lib/components/page-header/page-header.component';
+export * from './lib/components/user-profile-dialog/user-profile-dialog.module';
+export * from './lib/components/page-header/page-header.component';
