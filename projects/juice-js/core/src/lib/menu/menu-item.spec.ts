@@ -23,6 +23,23 @@ describe('MenuItem', () => {
     expect(item.children[0].shortcut).toBe('g r');
   });
 
+  it('puts the tenant in its activePaths, a root page\'s and a group\'s pages\', and reads them from route data', async () => {
+    const injector = TestBed.inject(Injector);
+    const page = new MenuItem({ id: 'r', label: 'R', icon: 'x', routerLink: '/go/r', activePaths: ['/:tenant/n/*/r'] });
+    await loadChildren(page, injector, 'acme');
+    expect(page.activePaths).toEqual(['/acme/n/*/r']);
+    expect(page.rawActivePaths).toEqual(['/:tenant/n/*/r']);
+    expect(page.routerLink).withContext('a root page keeps its link as written').toBe('/go/r');
+
+    const group = new MenuItem({ id: 'g', label: 'G', icon: 'x', routerLink: '', replaceChildRouterLink: false,
+      children: [{ id: 'c', label: 'C', icon: 'x', routerLink: '/go/c', activePaths: ['/:tenant/n/*/c'] }] });
+    group.injectTenant('acme');
+    expect(group.children[0].activePaths).toEqual(['/acme/n/*/c']);
+
+    expect(MenuItem.fromRoute({ path: 'x', data: { menuActivePaths: ['/n/*/x'] } }).activePaths).toEqual(['/n/*/x']);
+    expect(new MenuItem({ id: 'y', label: 'Y', icon: 'y', routerLink: '/y' }).activePaths).toEqual([]);
+  });
+
   it('reads them from route data', () => {
     const item = MenuItem.fromRoute({ path: 'logs', data: { menuDisplay: true, menuInMenu: false, menuShortcut: 'g l' } });
     expect(item.inMenu).toBeFalse();

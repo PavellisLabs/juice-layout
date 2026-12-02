@@ -93,6 +93,19 @@ describe('ExpandableMenuComponent', () => {
     expect(component.open).toBeFalse();
   });
 
+  it('marks a header with a page of its own when the menu says it is the entry on display (a page under it, or its activePaths)', async () => {
+    component.item = group('/settings', [{ id: 'users', routerLink: '/settings/users' }]);
+    await router.navigateByUrl('/settings/edit/3');
+    component.activeLink = '/settings';
+    fixture.detectChanges();
+    expect(component.headerActive).toBeTrue();
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header').getAttribute('aria-current')).toBe('page');
+
+    component.activeLink = '/settings/users';
+    fixture.detectChanges();
+    expect(component.headerActive).withContext('a page of the group is more specific').toBeFalse();
+  });
+
   it('also opens on a page of it kept out of the menu', async () => {
     component.item = group('', [...children, { id: 'load-runs', routerLink: '/load-runs', inMenu: false }]);
     await router.navigateByUrl('/load-runs');
