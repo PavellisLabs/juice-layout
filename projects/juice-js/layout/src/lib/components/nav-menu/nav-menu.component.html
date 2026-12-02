@@ -1,4 +1,4 @@
-<mat-nav-list class="menu-scroll" (mouseenter)="mouseEnter()" (mouseleave)="mouseLeave()">
+<mat-nav-list class="menu-scroll" [attr.aria-label]="'Menu' | translate" (mouseenter)="mouseEnter()" (mouseleave)="mouseLeave()">
   @for (item of menuItems; track item) {
     @if (!groups.has(item)) {
       <mat-list-item
