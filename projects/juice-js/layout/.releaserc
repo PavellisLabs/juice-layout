@@ -1,4 +1,7 @@
 branches:
+  - name: 2.x
+    range: 2.x
+    channel: 2.x
   - master
   - name: alpha
     prerelease: true
