@@ -1,0 +1,212 @@
+// Token sources of @juice-js/design-tokens. Plain data: build.mjs turns it into CSS, SCSS, the Material bridge and the Tailwind theme.
+// Colours of Tier 2 are [name, light, dark] and become light-dark() pairs, so they follow `color-scheme` through inheritance.
+
+export const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
+/** Tier 1: raw ramps. Teal is built around the brand swatch #25B9A7 (step 400); step 600 is the lightest step that meets AA with white text. */
+export const RAMPS = {
+  neutral: ['#fafafa', '#f4f4f5', '#e4e4e7', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46', '#27272a', '#18181b', '#09090b'],
+  indigo: ['#eef2ff', '#e0e7ff', '#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#4338ca', '#3730a3', '#312e81', '#1e1b4b'],
+  teal: ['#effcfa', '#d2f6f1', '#a6ece2', '#6bdccd', '#25b9a7', '#1b9a8b', '#13806f', '#0f6a60', '#0e554e', '#0d4540', '#062a27'],
+  violet: ['#f5f3ff', '#ede9fe', '#ddd6fe', '#c4b5fd', '#a78bfa', '#8b5cf6', '#7c3aed', '#6d28d9', '#5b21b6', '#4c1d95', '#2e1065'],
+  green: ['#f0fdf4', '#dcfce7', '#bbf7d0', '#86efac', '#4ade80', '#22c55e', '#16a34a', '#15803d', '#166534', '#14532d', '#052e16'],
+  amber: ['#fffbeb', '#fef3c7', '#fde68a', '#fcd34d', '#fbbf24', '#f59e0b', '#d97706', '#b45309', '#92400e', '#78350f', '#451a03'],
+  red: ['#fef2f2', '#fee2e2', '#fecaca', '#fca5a5', '#f87171', '#ef4444', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d', '#450a0a'],
+  blue: ['#eff6ff', '#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a', '#172554'],
+};
+
+/** The accents a viewer can pick; the first is the default (Q5). */
+export const ACCENTS = ['indigo', 'teal', 'violet'];
+export const DEFAULT_ACCENT = 'indigo';
+export const DENSITIES = ['compact', 'default', 'comfortable'];
+export const DEFAULT_DENSITY = 'default';
+
+export const ref = (ramp, step) => `var(--juice-ref-${ramp}-${step})`;
+const n = (s) => ref('neutral', s);
+const a = (s) => ref('accent', s);
+
+/** Tier 2 colours: [name, light, dark]. */
+export const COLORS = [
+  ['bg', n(50), n(950)],
+  ['surface', '#ffffff', n(900)],
+  ['surface-raised', '#ffffff', n(800)],
+  ['surface-sunken', n(100), '#000000'],
+  ['overlay', 'rgb(9 9 11 / 0.5)', 'rgb(0 0 0 / 0.7)'],
+  ['border', n(200), n(700)],
+  ['border-strong', n(500), n(500)],
+  ['text', n(950), n(50)],
+  ['text-muted', n(600), n(300)],
+  ['text-subtle', n(500), n(400)],
+  ['text-on-accent', '#ffffff', n(950)],
+  ['accent', a(600), a(400)],
+  ['accent-hover', a(700), a(300)],
+  ['accent-active', a(800), a(200)],
+  ['accent-subtle', a(100), a(950)],
+  ['focus-ring', a(600), a(400)],
+  ['ok', ref('green', 700), ref('green', 400)],
+  ['warn', ref('amber', 700), ref('amber', 400)],
+  ['bad', ref('red', 700), ref('red', 400)],
+  ['info', ref('blue', 700), ref('blue', 400)],
+  ['ok-subtle', ref('green', 50), ref('green', 950)],
+  ['warn-subtle', ref('amber', 50), ref('amber', 950)],
+  ['bad-subtle', ref('red', 50), ref('red', 950)],
+  ['info-subtle', ref('blue', 50), ref('blue', 950)],
+  ['disabled-bg', n(100), n(800)],
+  ['disabled-text', n(500), n(500)],
+];
+
+export const SPACE = { 0: 0, '0-5': 2, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 };
+export const RADIUS = { xs: '2px', sm: '4px', md: '6px', lg: '8px', xl: '12px', full: '9999px' };
+
+/** Shadows read --juice-shadow-color / --juice-shadow-ring, which are light-dark() pairs: no per-theme overrides needed. */
+export const SHADOW_COLORS = [
+  ['shadow-color', 'rgb(9 9 11 / 0.1)', 'rgb(0 0 0 / 0.5)'],
+  ['shadow-ring', 'rgb(9 9 11 / 0.06)', 'rgb(255 255 255 / 0.08)'],
+];
+export const SHADOWS = {
+  0: 'none',
+  1: '0 1px 2px 0 var(--juice-shadow-color)',
+  2: '0 2px 6px -1px var(--juice-shadow-color), 0 1px 3px -1px var(--juice-shadow-color)',
+  3: '0 8px 20px -4px var(--juice-shadow-color), 0 2px 6px -2px var(--juice-shadow-color)',
+  overlay: '0 16px 40px -8px var(--juice-shadow-color), 0 4px 12px -4px var(--juice-shadow-color), 0 0 0 1px var(--juice-shadow-ring)',
+};
+
+export const DURATIONS = { fast: '100ms', normal: '150ms', slow: '250ms' };
+export const EASES = {
+  standard: 'cubic-bezier(0.2, 0, 0, 1)',
+  emphasized: 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+  exit: 'cubic-bezier(0.3, 0, 0.8, 0.15)',
+};
+
+export const FONTS = {
+  sans: "'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  mono: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
+};
+export const TEXT = { xs: '0.75rem', sm: '0.8125rem', md: '0.875rem', lg: '1rem', xl: '1.25rem', '2xl': '1.5rem' };
+export const LEADING = { tight: '1.25', snug: '1.375', normal: '1.5', relaxed: '1.625' };
+export const WEIGHTS = { regular: '400', medium: '500', semibold: '600' };
+export const Z = { dropdown: '1000', overlay: '1100', modal: '1200', toast: '1300' };
+
+/** Density: control heights and the gap/padding components use. */
+export const DENSITY = {
+  compact: { 'control-height-sm': '1.5rem', 'control-height-md': '1.75rem', 'control-height-lg': '2.25rem', 'control-padding-x': '0.5rem', 'density-gap': '0.25rem' },
+  default: { 'control-height-sm': '1.75rem', 'control-height-md': '2rem', 'control-height-lg': '2.5rem', 'control-padding-x': '0.75rem', 'density-gap': '0.5rem' },
+  comfortable: { 'control-height-sm': '2rem', 'control-height-md': '2.5rem', 'control-height-lg': '3rem', 'control-padding-x': '1rem', 'density-gap': '0.75rem' },
+};
+
+const c = (name) => `var(--juice-color-${name})`;
+
+/** Tier 3: component tokens. Every value is a Tier 2 (or Tier 1/density) var; components read these and nothing else. */
+export const COMPONENTS = {
+  button: {
+    bg: c('accent'), fg: c('text-on-accent'), 'hover-bg': c('accent-hover'), 'active-bg': c('accent-active'),
+    'secondary-bg': c('surface'), 'secondary-fg': c('text'), 'secondary-border': c('border-strong'), 'secondary-hover-bg': c('surface-sunken'),
+    'ghost-fg': c('text'), 'ghost-hover-bg': c('surface-sunken'),
+    'danger-bg': c('bad'), 'danger-fg': c('text-on-accent'),
+    'disabled-bg': c('disabled-bg'), 'disabled-fg': c('disabled-text'),
+    radius: 'var(--juice-radius-md)', 'padding-x': 'var(--juice-control-padding-x)', 'font-weight': 'var(--juice-weight-medium)',
+    'focus-ring': c('focus-ring'),
+  },
+  field: {
+    bg: c('surface'), fg: c('text'), border: c('border-strong'), 'border-hover': c('text-subtle'), 'border-focus': c('focus-ring'),
+    placeholder: c('text-subtle'), label: c('text'), hint: c('text-muted'), error: c('bad'),
+    'disabled-bg': c('disabled-bg'), 'disabled-fg': c('disabled-text'),
+    radius: 'var(--juice-radius-md)', height: 'var(--juice-control-height-md)', 'padding-x': 'var(--juice-control-padding-x)', gap: 'var(--juice-density-gap)',
+  },
+  listbox: {
+    bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-overlay)', radius: 'var(--juice-radius-lg)',
+    'option-hover-bg': c('surface-sunken'), 'option-active-bg': c('surface-sunken'), 'option-selected-bg': c('accent-subtle'),
+    'option-selected-fg': c('text'), 'option-disabled-fg': c('disabled-text'), 'option-height': 'var(--juice-control-height-md)', z: 'var(--juice-z-dropdown)',
+  },
+  checkbox: {
+    size: 'var(--juice-space-4)', bg: c('surface'), border: c('border-strong'), 'checked-bg': c('accent'), 'checked-fg': c('text-on-accent'),
+    'hover-border': c('text-subtle'), radius: 'var(--juice-radius-sm)', 'disabled-bg': c('disabled-bg'),
+  },
+  badge: {
+    radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
+    'neutral-bg': c('surface-sunken'), 'neutral-fg': c('text-muted'),
+    'accent-bg': c('accent-subtle'), 'accent-fg': c('accent-active'),
+    'ok-bg': c('ok-subtle'), 'ok-fg': c('ok'), 'warn-bg': c('warn-subtle'), 'warn-fg': c('warn'),
+    'bad-bg': c('bad-subtle'), 'bad-fg': c('bad'), 'info-bg': c('info-subtle'), 'info-fg': c('info'),
+  },
+  progress: {
+    track: c('surface-sunken'), bar: c('accent'), height: 'var(--juice-space-2)', radius: 'var(--juice-radius-full)', duration: 'var(--juice-duration-slow)',
+  },
+  sidebar: {
+    bg: c('surface'), fg: c('text-muted'), border: c('border'), width: '16rem', 'collapsed-width': '4rem',
+    'item-hover-bg': c('surface-sunken'), 'item-active-bg': c('accent-subtle'), 'item-active-fg': c('text'), 'item-height': 'var(--juice-control-height-lg)',
+  },
+  header: {
+    bg: c('surface'), fg: c('text'), border: c('border'), height: '3.5rem', 'padding-x': 'var(--juice-space-4)',
+  },
+  panel: {
+    bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-2)', radius: 'var(--juice-radius-lg)',
+    padding: 'var(--juice-space-4)', 'header-bg': c('surface'), 'resize-handle': c('border-strong'),
+  },
+};
+
+/** Compat: the names layout 2.x theme() defined, mapped onto Tier 2. */
+export const COMPAT = [
+  ['bg', c('bg')], ['surface', c('surface')], ['border', c('border')], ['text', c('text')], ['muted', c('text-muted')],
+  ['accent', c('accent')], ['on-accent', c('text-on-accent')], ['select', c('accent-subtle')], ['focus', c('focus-ring')],
+  ['ok', c('ok')], ['warn', c('warn')], ['bad', c('bad')], ['info', c('info')], ['none', c('text-muted')],
+  ['ok-bg', c('ok-subtle')], ['warn-bg', c('warn-subtle')], ['bad-bg', c('bad-subtle')], ['info-bg', c('info-subtle')], ['none-bg', c('surface-sunken')],
+];
+
+/** The Console scale of layout 2.4.3 (--jc-*): same values, under :where(:root) so an app's own values win. */
+export const JC = {
+  'font-xs': '11px', 'font-sm': '12px', 'font-md': '13px', 'font-lg': '14px', 'font-xl': '16px', 'font-2xl': '20px', 'font-fig': '24px',
+  'radius-sm': '4px', radius: '8px', 'radius-pill': '999px',
+};
+
+/** Material roles (everything mat.theme() emits except typography, which is generated below) → Tier 2 expression. */
+const white = '#ffffff';
+export const BRIDGE_COLORS = [
+  ['background', c('bg')], ['on-background', c('text')],
+  ['surface', c('surface')], ['on-surface', c('text')], ['surface-variant', c('surface-sunken')], ['on-surface-variant', c('text-muted')],
+  ['surface-dim', c('surface-sunken')], ['surface-bright', c('surface-raised')], ['surface-tint', c('accent')],
+  ['surface-container-lowest', c('surface')], ['surface-container-low', c('surface')], ['surface-container', c('surface-raised')],
+  ['surface-container-high', c('surface-raised')], ['surface-container-highest', c('border')],
+  ['inverse-surface', `light-dark(${n(900)}, ${n(50)})`], ['inverse-on-surface', `light-dark(${n(50)}, ${n(900)})`],
+  ['inverse-primary', `light-dark(${a(400)}, ${a(600)})`],
+  ['primary', c('accent')], ['on-primary', c('text-on-accent')], ['primary-container', c('accent-subtle')], ['on-primary-container', c('text')],
+  ['primary-fixed', a(100)], ['primary-fixed-dim', a(300)], ['on-primary-fixed', a(950)], ['on-primary-fixed-variant', a(800)],
+  ['secondary', c('text-muted')], ['on-secondary', c('surface')], ['secondary-container', c('accent-subtle')], ['on-secondary-container', c('text')],
+  ['secondary-fixed', n(200)], ['secondary-fixed-dim', n(400)], ['on-secondary-fixed', n(950)], ['on-secondary-fixed-variant', n(700)],
+  ['tertiary', c('accent')], ['on-tertiary', c('text-on-accent')], ['tertiary-container', c('accent-subtle')], ['on-tertiary-container', c('text')],
+  ['tertiary-fixed', a(100)], ['tertiary-fixed-dim', a(300)], ['on-tertiary-fixed', a(950)], ['on-tertiary-fixed-variant', a(800)],
+  ['error', c('bad')], ['on-error', `light-dark(${white}, ${n(950)})`], ['error-container', c('bad-subtle')], ['on-error-container', c('bad')],
+  ['outline', c('border-strong')], ['outline-variant', c('border')],
+  ['scrim', '#000000'], ['shadow', '#000000'],
+  ['neutral10', n(900)], ['neutral-variant20', n(800)],
+];
+
+export const BRIDGE_LEVELS = [
+  ['level0', 'var(--juice-shadow-0)'], ['level1', 'var(--juice-shadow-1)'], ['level2', 'var(--juice-shadow-2)'],
+  ['level3', 'var(--juice-shadow-3)'], ['level4', 'var(--juice-shadow-3)'], ['level5', 'var(--juice-shadow-overlay)'],
+];
+
+export const BRIDGE_CORNERS = [
+  ['corner-none', '0'], ['corner-extra-small', 'var(--juice-radius-sm)'], ['corner-small', 'var(--juice-radius-md)'],
+  ['corner-medium', 'var(--juice-radius-lg)'], ['corner-large', 'var(--juice-radius-xl)'], ['corner-extra-large', 'var(--juice-radius-xl)'],
+  ['corner-full', 'var(--juice-radius-full)'],
+  ['corner-extra-small-top', 'var(--juice-radius-sm) var(--juice-radius-sm) 0 0'],
+  ['corner-large-top', 'var(--juice-radius-xl) var(--juice-radius-xl) 0 0'],
+  ['corner-large-start', 'var(--juice-radius-xl) 0 0 var(--juice-radius-xl)'],
+  ['corner-large-end', '0 var(--juice-radius-xl) var(--juice-radius-xl) 0'],
+  ['corner-extra-large-top', 'var(--juice-radius-xl) var(--juice-radius-xl) 0 0'],
+];
+
+export const BRIDGE_STATES = [
+  ['hover-state-layer-opacity', '0.08'], ['focus-state-layer-opacity', '0.12'],
+  ['pressed-state-layer-opacity', '0.12'], ['dragged-state-layer-opacity', '0.16'],
+];
+
+/** Material type roles → [text size token, leading token, weight token]. */
+export const BRIDGE_TYPE = {
+  'display-large': ['2xl', 'tight', 'regular'], 'display-medium': ['2xl', 'tight', 'regular'], 'display-small': ['2xl', 'tight', 'regular'],
+  'headline-large': ['2xl', 'tight', 'semibold'], 'headline-medium': ['xl', 'tight', 'semibold'], 'headline-small': ['xl', 'snug', 'semibold'],
+  'title-large': ['xl', 'snug', 'semibold'], 'title-medium': ['lg', 'snug', 'medium'], 'title-small': ['md', 'snug', 'medium'],
+  'body-large': ['lg', 'normal', 'regular'], 'body-medium': ['md', 'normal', 'regular'], 'body-small': ['xs', 'normal', 'regular'],
+  'label-large': ['md', 'snug', 'medium'], 'label-medium': ['xs', 'snug', 'medium'], 'label-small': ['xs', 'snug', 'medium'],
+};
