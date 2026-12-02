@@ -23,6 +23,15 @@
             border: 0;
             outline: none;
         }
+        // The keyboard ring the shell's other controls have (layout.theme()'s --juice-focus).
+        &:focus-visible{
+            outline: 2px solid var(--juice-focus, currentcolor);
+            outline-offset: 2px;
+        }
+        // A 40px touch target on a phone.
+        @media (max-width: 599.98px){
+            min-height: 40px;
+        }
     }
     input[type="search"]::-webkit-search-decoration,
     input[type="search"]::-webkit-search-cancel-button,
