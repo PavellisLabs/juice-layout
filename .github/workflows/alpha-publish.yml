@@ -47,9 +47,9 @@ jobs:
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/design-tokens --debug
         if: hashFiles('dist/juice-js/design-tokens/package.json') != ''
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/icons --debug
-        if: hashFiles('dist/juice-js/icons/package.json') != ''
+        if: hashFiles('projects/juice-js/icons/src/lib/**/*.ts', '!**/*.spec.ts', '!**/skeleton*') != ''  # skeleton until slice D: never publish an empty package
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/ui --localPackages=@juice-js/design-tokens,@juice-js/icons --debug
-        if: hashFiles('dist/juice-js/ui/package.json') != ''
+        if: hashFiles('projects/juice-js/ui/src/lib/**/*.ts', '!**/*.spec.ts', '!**/skeleton*') != ''  # skeleton until slice D: never publish an empty package
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize,@juice-js/design-tokens,@juice-js/icons,@juice-js/ui --debug
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout --debug
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout --debug
