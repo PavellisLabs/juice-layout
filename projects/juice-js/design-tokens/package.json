@@ -1,0 +1,20 @@
+{
+  "name": "@juice-js/design-tokens",
+  "version": "1.0.0",
+  "description": "Juice design tokens: CSS custom properties, SCSS, Material bridge and Tailwind theme",
+  "author": "jack@creatorflow.io",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/PavellisLabs/juice-layout/issues"
+  },
+  "homepage": "https://github.com/PavellisLabs/juice-layout#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PavellisLabs/juice-layout.git"
+  },
+  "sideEffects": false
+}
