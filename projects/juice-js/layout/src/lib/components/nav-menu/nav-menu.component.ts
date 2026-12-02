@@ -84,12 +84,12 @@ export class NavMenuComponent {
   activeLink: string | null = null;
 
   private refreshActive() {
-    const entries: { link: string | null | undefined, rawLink?: string | null }[] = [];
+    const entries: { link: string | null | undefined, rawLink?: string | null, activePaths?: readonly string[] }[] = [];
     for (const item of this.menuItems) {
-      if (!this.groups.has(item)) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink });
+      if (!this.groups.has(item)) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink, activePaths: item.activePaths });
       else {
-        if (item.hasOwnPage()) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink });
-        for (const child of item.menuChildren()) entries.push({ link: child.routerLink, rawLink: child.rawRouterLink });
+        if (item.hasOwnPage()) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink, activePaths: item.activePaths });
+        for (const child of item.menuChildren()) entries.push({ link: child.routerLink, rawLink: child.rawRouterLink, activePaths: child.activePaths });
       }
     }
     this.activeLink = mostSpecificLink(this.router, entries);

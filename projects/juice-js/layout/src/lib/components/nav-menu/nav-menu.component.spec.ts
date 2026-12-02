@@ -76,6 +76,30 @@ describe('NavMenuComponent (zoneless)', () => {
     expect(active()).withContext('/').toEqual(['Home']);
   });
 
+  it('marks an entry whose link redirects elsewhere on the page it leads to (activePaths), and on the pages under it', async () => {
+    const router = TestBed.inject(Router);
+    router.resetConfig([
+      { path: 'n/tenants/:t/routes', component: BlankPage },
+      { path: 'n/tenants/:t/routes/:id', component: BlankPage },
+      { path: 'n/tenants/:t/mutes', component: BlankPage },
+      { path: 'n/go/routes', redirectTo: 'n/tenants/7/routes' },
+    ]);
+    menu.next([
+      new MenuItem({ id: 'routes', label: 'Routes', routerLink: '/n/go/routes', icon: 'alt_route', order: 1, children: [],
+        activePaths: ['/n/tenants/*/routes'] }),
+      new MenuItem({ id: 'mutes', label: 'Mutes', routerLink: '/n/go/mutes', icon: 'pause', order: 2, children: [],
+        activePaths: ['/n/tenants/*/mutes'] }),
+    ]);
+    await fixture.whenStable();
+    const active = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-list-item.active'))
+      .map(e => e.querySelector('[matListItemTitle]')?.textContent?.trim());
+    for (const [url, marked] of [['/n/go/routes', 'Routes'], ['/n/tenants/9/routes/ops', 'Routes'], ['/n/tenants/9/mutes', 'Mutes']]) {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      expect(active()).withContext(url).toEqual([marked]);
+    }
+  });
+
   it('marks only the most specific entry: a standalone page and a group page under it', async () => {
     const router = TestBed.inject(Router);
     router.resetConfig([

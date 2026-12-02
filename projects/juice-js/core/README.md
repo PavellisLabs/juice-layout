@@ -18,6 +18,20 @@ The menu is built once, when the shell's nav menu starts (`MenuService.getMenu`)
   for example), not from an HTTP call. A guard that reads the current user at each call follows a sign-out and sign-in without a reload,
   as long as the shell's layout is created after sign-in.
 
+## The entry on display (`activePaths`)
+
+The side menu marks the entry whose link is the longest prefix of the URL, and opens its group. A link that redirects (a `go/…` link
+that a guard sends to `tenants/{id}/…`) never matches the page it leads to: list that page's path in `activePaths` (route data
+`menuActivePaths`), and the entry is marked there and on the pages under it. A `*` segment matches any one segment, and `:tenant` is
+the tenant, as in links:
+
+```ts
+{ id: 'routes', label: 'Routes', icon: 'alt_route', routerLink: '/notifications/go/routes',
+  activePaths: ['/notifications/tenants/*/routes'] }
+```
+
+Since 2.4.3.
+
 ## Code scaffolding
 
 Run `ng generate component component-name --project core` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module --project core`.
