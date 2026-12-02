@@ -275,6 +275,10 @@
             "polyfills": [
               "zone.js",
               "zone.js/testing"
+            ],
+            "include": [
+              "**/*.spec.ts",
+              "../theme/**/*.spec.ts"
             ]
           }
         }
