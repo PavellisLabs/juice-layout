@@ -20,6 +20,9 @@ show the same palette, light and dark. With Material 3, include the theme once i
 - **The layout's components:** toolbar, sidenav, menus and scrollbars, from Material's system colours.
 - **Shared tokens** for the page packages, on the same elements: `--juice-bg`, `--juice-surface`, `--juice-border`, `--juice-text`, `--juice-muted`, `--juice-accent`, `--juice-on-accent`, `--juice-select`, and the tones `--juice-ok`, `--juice-warn`, `--juice-bad`, `--juice-info`, `--juice-none`, each with a `-bg` tint. A package reads them with its own fallback: `var(--juice-accent, …)`.
 
+- **The type and radius scale** of the Juice Consoles (since 2.4.3), under a zero-specificity `:where(:root)`: `--jc-font-xs` 11px, `-sm` 12, `-md` 13, `-lg` 14, `-xl` 16, `-2xl` 20, `-fig` 24; `--jc-radius-sm` 4px, `--jc-radius` 8, `--jc-radius-pill` 999. An app's own values win.
+- **A keyboard focus ring** on the shell's toolbar, menu and skip link: 2px of `--juice-focus` (the primary colour) on `:focus-visible`.
+
 Options: `default` (the palette before the viewer picks one), `palettes` (name → `(primary: …, tertiary: …)` M3 palettes, as `ng generate @angular/material:theme-color` writes them; a built-in name replaces that palette), `typography` (Roboto) and `density` (0).
 
 At runtime the viewer picks a palette with the palette button beside the dark mode switch. `LayoutService.setPalette(id)` sets `data-juice-palette` on `<html>` and remembers it in the browser; `palette()` is the current one. Configure what the button offers in `LayoutModule.forRoot`:
@@ -33,6 +36,23 @@ LayoutModule.forRoot(production, {
 ```
 
 With one palette there is no button. The Material 2 mixins of 1.x (`layout-component-themes`, `layout-component-colors`) still work for apps not on Material 3 yet; they get no palettes and no `--juice-*` tokens.
+
+## Page header: `jc-page-header`
+
+The header the Juice Consoles share, for a page that isn't about one environment or time range: the way back, the title as the
+page's `h1`, a line under it, and the page's actions (and filters) projected in on the right.
+
+```ts
+import { PageHeader } from '@juice-js/layout';
+// <jc-page-header title="Routes" subtitle="Who gets what" [crumbs]="[{ label: 'Alerts', link: ['/alerts'] }, { label: 'Notifications' }]">
+//   <button mat-flat-button>New route</button>
+// </jc-page-header>
+```
+
+Its styles are plain CSS, with or without `theme()`: `@use '@juice-js/layout/page-header';` once in the global styles. Classes:
+`.jc-page-header`, `.jc-page-title`, `.jc-page-subtitle`, `.jc-crumb`, `.jc-crumb-sep`, `.jc-spacer`, and `.jc-sr-only` (visually
+hidden, for a screen reader only). It reads `--jc-border` and `--jc-muted` (else `--juice-border` and `--juice-muted`), and the scale's
+`--jc-font-2xl` and `--jc-font-md`, each with a fallback.
 
 ## Toolbar search: `SearchablePage`
 
