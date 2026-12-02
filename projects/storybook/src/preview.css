@@ -1,0 +1,9 @@
+/* Storybook global styles: self-hosted fonts, the built Juice tokens, then Tailwind 4 through the tokens preset. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '../../../dist/juice-js/design-tokens/css/juice.css';
+@import 'tailwindcss';
+@import '../../../dist/juice-js/design-tokens/tailwind/theme.css';
+
+html, body { background: var(--juice-color-bg); color: var(--juice-color-text); font-family: var(--juice-font-sans); }
+body { margin: 0; }

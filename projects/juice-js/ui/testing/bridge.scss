@@ -1,0 +1,4 @@
+// Karma-only style entry: the Material bridge from the built @juice-js/design-tokens (dist/juice-js on the include path),
+// loaded after css/juice.css so specs run against the real tokens. Not shipped (outside src and not in ng-package).
+@use 'design-tokens/scss' as tokens;
+@include tokens.material-bridge();
