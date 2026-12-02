@@ -74,6 +74,25 @@ describe('ExpandableMenuComponent', () => {
     expect(component.open).toBeFalse();
   });
 
+  it('opens and marks its page when the menu marks it by another path (activePaths: a link that redirects)', async () => {
+    component.item = group('', [{ id: 'rules', routerLink: '/go/rules' }, { id: 'silences', routerLink: '/go/silences' }]);
+    await router.navigateByUrl('/rules/42');
+    fixture.detectChanges();
+    expect(component.open).withContext('its links match nothing by themselves').toBeFalse();
+
+    component.activeLink = '/go/rules';   // what the menu works out from the page's activePaths
+    fixture.detectChanges();
+    expect(component.open).toBeTrue();
+    expect(fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel).expanded).toBeTrue();
+    const marked = fixture.nativeElement.querySelectorAll('.mat-expansion-panel-body .mat-mdc-list-item.active');
+    expect(marked.length).toBe(1);
+    expect(marked[0].getAttribute('aria-current')).toBe('page');
+
+    component.activeLink = null;
+    fixture.detectChanges();
+    expect(component.open).toBeFalse();
+  });
+
   it('also opens on a page of it kept out of the menu', async () => {
     component.item = group('', [...children, { id: 'load-runs', routerLink: '/load-runs', inMenu: false }]);
     await router.navigateByUrl('/load-runs');

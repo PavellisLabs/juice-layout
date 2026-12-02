@@ -42,7 +42,16 @@ export class ExpandableMenuComponent {
    * the menu. Left out (undefined), the group goes by its own pages alone.
    */
   @Input()
-  activeLink?: string | null;
+  set activeLink(value: string | null | undefined) {
+    const before = this._activeLink;
+    this._activeLink = value;
+    this.update();
+    // The menu marks a page of the group by one of its other paths (MenuItem.activePaths, a redirected link): the router can't
+    // tell, so the group opens when the mark arrives on one of its pages.
+    if (value !== before && this.children.some(c => this.isChildActive(c))) this.panel()?.open();
+  }
+  get activeLink(): string | null | undefined { return this._activeLink; }
+  private _activeLink?: string | null;
 
   @Input()
   set item(value: MenuItem) {
@@ -87,7 +96,8 @@ export class ExpandableMenuComponent {
     // The header's own page opens the group with the pages under it, unless it is the home page or the tenant's root.
     const headerSection = !!this.headerLink && !isRoot(item.rawRouterLink);
     this.open = this.headerActive || (headerSection && this.isActive(this.headerLink, Section))
-      || all.some(c => this.isActive(c.routerLink, this.matching(c.routerLink, links)));
+      || all.some(c => this.isActive(c.routerLink, this.matching(c.routerLink, links)))
+      || (this._activeLink != null && this.children.some(c => this.isChildActive(c)));
   }
 
   /** The URL's path, without query string or fragment. */
