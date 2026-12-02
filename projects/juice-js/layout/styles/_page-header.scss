@@ -1,0 +1,9 @@
+// The shared page header (jc-page-header) and the visually hidden label (.jc-sr-only). Plain CSS: `@use '@juice-js/layout/page-header';`
+// once in the app's global styles, with or without layout.theme(). It reads only CSS variables, each with a fallback: --jc-border and
+// --jc-muted (else layout.theme()'s --juice-border and --juice-muted), --jc-font-2xl and --jc-font-md (layout.theme()'s type scale).
+.jc-page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--jc-border, var(--juice-border, currentcolor)); margin-bottom: 12px; }
+.jc-page-header .jc-crumb, .jc-page-header .jc-crumb-sep, .jc-page-subtitle { color: var(--jc-muted, var(--juice-muted, inherit)); }
+.jc-page-title { font-size: var(--jc-font-2xl, 20px); margin: 0; font-weight: 500; }
+.jc-page-subtitle { font-size: var(--jc-font-md, 13px); }
+.jc-page-header .jc-spacer { flex: 1; }
+.jc-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

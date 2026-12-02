@@ -56,7 +56,17 @@ $palettes: ('teal': palettes.$teal, 'indigo': palettes.$indigo);
     background: var(--mat-sys-surface);
     color: var(--mat-sys-on-surface);
   }
+  @include scale();
   @include components();
+}
+
+/// The Juice Consoles' type and radius scale (--jc-font-*, --jc-radius-*), which the shared page header and the Consoles' pages read. Under
+/// a zero-specificity :where(:root), so an app's own values win whatever the order. theme() includes it.
+@mixin scale() {
+  :where(:root) {
+    --jc-font-xs: 11px; --jc-font-sm: 12px; --jc-font-md: 13px; --jc-font-lg: 14px; --jc-font-xl: 16px; --jc-font-2xl: 20px; --jc-font-fig: 24px;
+    --jc-radius-sm: 4px; --jc-radius: 8px; --jc-radius-pill: 999px;
+  }
 }
 
 @function _color($palette) {
@@ -73,6 +83,8 @@ $palettes: ('teal': palettes.$teal, 'indigo': palettes.$indigo);
   --juice-muted: var(--mat-sys-on-surface-variant);
   --juice-accent: var(--mat-sys-primary);
   --juice-on-accent: var(--mat-sys-on-primary);
+  // The keyboard focus ring: primary is tone 40 in light and 80 in dark, well over 3:1 on the surfaces either way.
+  --juice-focus: var(--mat-sys-primary);
   --juice-select: #{_tint(var(--juice-accent))};
   --juice-ok: light-dark(#047857, #34d399);
   --juice-warn: light-dark(#b45309, #fbbf24);
@@ -104,6 +116,19 @@ $palettes: ('teal': palettes.$teal, 'indigo': palettes.$indigo);
       .mat-mdc-form-field-infix { min-height: 40px; }
       .mat-mdc-chip.mat-mdc-standard-chip { min-height: 40px; }
     }
+  }
+
+  // A visible keyboard focus ring on the shell's own controls (Material draws only a faint state layer, with `outline: none`):
+  // the toolbar's buttons and links, the menu's entries and the skip link. Inside the menu it is drawn inward, where the
+  // scrolling list would clip it. Pages draw their own.
+  app-page > .container > .mat-toolbar :focus-visible,
+  app-page > .container > .skip-link:focus-visible {
+    outline: 2px solid var(--juice-focus, currentcolor);
+    outline-offset: 2px;
+  }
+  app-page .mat-sidenav :focus-visible {
+    outline: 2px solid var(--juice-focus, currentcolor);
+    outline-offset: -2px;
   }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }

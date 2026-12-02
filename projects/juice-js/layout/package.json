@@ -21,12 +21,14 @@
     "@juice-js/core": "^1.0.0",
     "@juice-js/localize": "^1.0.0"
   },
-  "dependencies": {
-  },
+  "dependencies": {},
   "sideEffects": false,
-  "exports":{
+  "exports": {
     ".": {
       "sass": "./styles/_theming.scss"
+    },
+    "./page-header": {
+      "sass": "./styles/_page-header.scss"
     }
   }
 }
