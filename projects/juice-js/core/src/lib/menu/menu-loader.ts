@@ -19,6 +19,8 @@ export async function loadChildren(menu: MenuItem, parentInjector: Injector,
   }
   // console.debug("loadChildren", menu.rawRouterLink);
   if(!hasChildren(menu)){
+    // A root page keeps its link as written; its other paths take the tenant, as a group's pages' do.
+    menu.activePaths = menu.rawActivePaths.map(p => p.injectTenant(tenant));
     return;
   }
   await loadChildrenInternal(menu, parentInjector, tenant)

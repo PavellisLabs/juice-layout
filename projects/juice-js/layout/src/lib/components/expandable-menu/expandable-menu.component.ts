@@ -92,7 +92,9 @@ export class ExpandableMenuComponent {
     const all = item?.children ?? [];
     const links = all.map(c => c.routerLink).filter(l => !!l);
     this.headerLink = item?.hasOwnPage?.() ? item.routerLink : null;
-    this.headerActive = this.isActive(this.headerLink, Exact);
+    // Given the menu's entry on display, the header is marked as the menu's other entries are (also on the pages under it,
+    // and by its activePaths); alone, on its own page only.
+    this.headerActive = this._activeLink !== undefined ? this.isMenuActive(this.headerLink) : this.isActive(this.headerLink, Exact);
     // The header's own page opens the group with the pages under it, unless it is the home page or the tenant's root.
     const headerSection = !!this.headerLink && !isRoot(item.rawRouterLink);
     this.open = this.headerActive || (headerSection && this.isActive(this.headerLink, Section))
@@ -105,16 +107,21 @@ export class ExpandableMenuComponent {
     return this.router.url.replace(/[?#].*$/, '');
   }
 
+  /** Whether a page of the group is the page on display. */
+  protected isChildActive(child: MenuItem): boolean {
+    if (this.activeLink === undefined) return this.isActive(child.routerLink, this.matching(child.routerLink));
+    return this.isMenuActive(child.routerLink);
+  }
+
+  /** Whether the menu's entry on display (activeLink) is this link. */
+  private isMenuActive(link: string | null | undefined): boolean {
+    return this._activeLink != null && !!link && pathOf(this.router.parseUrl(link)) === this._activeLink;
+  }
+
   /**
    * How a child's link matches: with the pages under it, unless other pages of the group sit under it too (a link to
    * `/` or to the tenant's root), which would make it match every page.
    */
-  /** Whether a page of the group is the page on display. */
-  protected isChildActive(child: MenuItem): boolean {
-    if (this.activeLink === undefined) return this.isActive(child.routerLink, this.matching(child.routerLink));
-    return this.activeLink !== null && !!child.routerLink && pathOf(this.router.parseUrl(child.routerLink)) === this.activeLink;
-  }
-
   protected matching(link: string, links: readonly string[] = this.childLinks): IsActiveMatchOptions {
     return linkMatch(link, links);
   }
