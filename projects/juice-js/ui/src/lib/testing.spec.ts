@@ -1,54 +1,15 @@
 // Shared spec helpers (not shipped: spec files are excluded from the library build).
-// The token values below are a stand-in for @juice-js/design-tokens (built by another slice): they define the same
-// `--juice-*` names with light-dark() pairs, so axe checks real contrast per mode and accent.
+// The tokens are the real built @juice-js/design-tokens: the ui test target loads dist/juice-js/design-tokens/css/juice.css
+// and testing/bridge.scss as Karma styles, so axe checks the real contrast per mode and accent.
 import axe from 'axe-core';
 
-const TOKENS = `
-  :root { color-scheme: light; --a-l: #4338ca; --a-d: #a5b4fc; }
-  :root[data-accent='teal'] { --a-l: #0f766e; --a-d: #25b9a7; }
-  :root[data-accent='violet'] { --a-l: #6d28d9; --a-d: #c4b5fd; }
-  :root[data-theme='dark'] { color-scheme: dark; }
-  :root {
-    --juice-color-bg: light-dark(#ffffff, #0f1115);
-    --juice-color-surface: light-dark(#ffffff, #171a21);
-    --juice-color-surface-raised: light-dark(#ffffff, #1d212a);
-    --juice-color-surface-sunken: light-dark(#f1f3f6, #0b0d11);
-    --juice-color-border: light-dark(#d0d5dd, #2c323d);
-    --juice-color-border-strong: light-dark(#767b86, #8a909c);
-    --juice-color-text: light-dark(#14171f, #e8eaee);
-    --juice-color-text-muted: light-dark(#4a505c, #aab0bc);
-    --juice-color-text-subtle: light-dark(#5f6571, #9aa1ad);
-    --juice-color-text-on-accent: light-dark(#ffffff, #0b0d11);
-    --juice-color-accent: light-dark(var(--a-l), var(--a-d));
-    --juice-color-accent-hover: light-dark(var(--a-l), var(--a-d));
-    --juice-color-accent-active: light-dark(var(--a-l), var(--a-d));
-    --juice-color-accent-subtle: light-dark(#eef2ff, #23263a);
-    --juice-color-focus-ring: light-dark(#4338ca, #a5b4fc);
-    --juice-color-bad: light-dark(#b42318, #f97066);
-    --juice-color-ok-subtle: light-dark(#dcfae6, #12301f);
-    --juice-color-warn-subtle: light-dark(#fef0c7, #3a2c0a);
-    --juice-color-bad-subtle: light-dark(#fee4e2, #3a1512);
-    --juice-color-info-subtle: light-dark(#d1e9ff, #10263d);
-    --juice-color-disabled-bg: light-dark(#eceef2, #252a33);
-    --juice-color-disabled-text: light-dark(#6b717d, #8e95a1);
-    --juice-space-1: 4px; --juice-space-2: 8px; --juice-space-3: 12px; --juice-space-4: 16px; --juice-space-6: 24px; --juice-space-8: 32px;
-    --juice-radius-sm: 4px; --juice-radius-md: 6px; --juice-radius-full: 9999px;
-    --juice-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.2);
-    --juice-duration-fast: 100ms; --juice-duration-normal: 150ms; --juice-ease-standard: ease;
-    --juice-font-sans: sans-serif;
-    --juice-text-xs: 12px; --juice-text-sm: 14px; --juice-text-md: 16px; --juice-text-lg: 18px;
-    --juice-weight-medium: 500; --juice-weight-semibold: 600;
-    --juice-control-height-sm: 28px; --juice-control-height-md: 36px; --juice-control-height-lg: 44px;
-  }
-  body { background: var(--juice-color-bg); color: var(--juice-color-text); }
-`;
-
 let installed = false;
+/** Gives the page the body colours a real app has (the tokens CSS itself does not style body). */
 export function installTokens(): void {
   if (installed) return;
   installed = true;
   const style = document.createElement('style');
-  style.textContent = TOKENS;
+  style.textContent = 'body { background: var(--juice-color-bg); color: var(--juice-color-text); }';
   document.head.appendChild(style);
 }
 

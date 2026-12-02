@@ -279,7 +279,16 @@
             "include": [
               "**/*.spec.ts",
               "../theme/**/*.spec.ts"
-            ]
+            ],
+            "styles": [
+              "dist/juice-js/design-tokens/css/juice.css",
+              "projects/juice-js/ui/testing/bridge.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "dist/juice-js"
+              ]
+            }
           }
         }
       }
@@ -427,6 +436,48 @@
               "zone.js",
               "zone.js/testing"
             ]
+          }
+        }
+      }
+    },
+    "storybook": {
+      "projectType": "application",
+      "root": "projects/storybook",
+      "sourceRoot": "projects/storybook/src",
+      "prefix": "sb",
+      "architect": {
+        "storybook": {
+          "builder": "@storybook/angular:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "port": 6006,
+            "compodoc": false,
+            "tsConfig": "projects/storybook/tsconfig.json",
+            "styles": [
+              "projects/storybook/src/preview.css"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "dist/juice-js"
+              ]
+            }
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "outputDir": "dist/storybook",
+            "compodoc": false,
+            "tsConfig": "projects/storybook/tsconfig.json",
+            "styles": [
+              "projects/storybook/src/preview.css"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "dist/juice-js"
+              ]
+            }
           }
         }
       }
