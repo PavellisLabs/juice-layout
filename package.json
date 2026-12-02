@@ -24,7 +24,10 @@
     "lint": "nx run-many -t lint",
     "build:libs": "nx run-many -t build --exclude=app",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
-    "check:no-material": "node tools/check-no-material.mjs"
+    "check:no-material": "node tools/check-no-material.mjs",
+    "storybook": "node projects/juice-js/design-tokens/build.mjs && ng run storybook:storybook",
+    "build-storybook": "nx run storybook:build-storybook",
+    "test-storybook": "nx run storybook:test-storybook"
   },
   "private": true,
   "dependencies": {
@@ -55,6 +58,9 @@
     "@juice-js/semantic-release-npm": "2.0.3-next.2",
     "@nx/devkit": "^24.1.0",
     "@nx/eslint-plugin": "^24.1.0",
+    "@storybook/addon-a11y": "^11.0.1",
+    "@storybook/addon-docs": "^11.0.1",
+    "@storybook/angular": "^11.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/jasmine": "~4.3.0",
     "axe-core": "^4.14.1",
@@ -68,8 +74,10 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "ng-packagr": "^22.0.1",
     "nx": "^24.1.0",
+    "puppeteer-core": "^26.0.0",
     "run-script-os": "^1.1.6",
     "semantic-release": "^22.0.5",
+    "storybook": "^11.0.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"

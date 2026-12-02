@@ -5,7 +5,7 @@
   "tags": ["scope:shared", "type:ui"],
   "targets": {
     "build": { "executor": "nx:run-commands", "options": { "command": "ng build @juice-js/ui", "cwd": "{workspaceRoot}" }, "outputs": ["{workspaceRoot}/dist/juice-js/ui"] },
-    "test": { "executor": "nx:run-commands", "options": { "command": "ng test @juice-js/ui --watch=false --browsers=ChromeHeadless", "cwd": "{workspaceRoot}" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "ng test @juice-js/ui --watch=false --browsers=ChromeHeadless", "cwd": "{workspaceRoot}" }, "dependsOn": [{ "projects": ["@juice-js/design-tokens", "@juice-js/icons"], "target": "build" }] },
     "lint": { "executor": "nx:run-commands", "options": { "command": "eslint --max-warnings 0 projects/juice-js/ui", "cwd": "{workspaceRoot}" } }
   }
 }
