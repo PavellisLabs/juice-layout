@@ -67,7 +67,6 @@ const BUTTON_STYLES = `
     filter: none;
   }
   [juiceButton][data-loading] { cursor: progress; }
-  [juiceButton][data-loading] .juice-button__label { opacity: 0.6; }
   .juice-button__spinner {
     box-sizing: border-box;
     width: 1em;
