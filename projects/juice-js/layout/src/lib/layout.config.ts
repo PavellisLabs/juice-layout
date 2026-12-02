@@ -1,4 +1,6 @@
 import { InjectionToken, Type } from '@angular/core';
+import { JUICE_ACCENTS } from '@juice-js/ui/theme';
+
 export enum ThemeMode{
     Light = "light",
     Dark = "dark",
@@ -29,6 +31,7 @@ export interface ILayoutConfig{
     favicon?: string;
     brand: string;
     brandLogo?: string;
+    /** The theme mode before the viewer picks one (ThemeService's `defaultMode`). Default Auto (follows the system). */
     defaultThemeMode?: ThemeMode;
     defaultLanguage?: string;
     defaultMenuOpen?: boolean;
@@ -40,37 +43,31 @@ export interface ILayoutConfig{
      */
     pageSwitcher?: boolean;
     /**
-     * The colour palettes the viewer can switch between (the palette button beside the dark mode switch), by the names
-     * the stylesheet's `layout.theme()` emits. Default: teal and indigo. With one palette, no button.
+     * The accents the viewer can switch between (the palette button beside the dark mode switch). Each id must be an accent the
+     * stylesheet defines (`[data-accent=<id>]`; the tokens ship indigo, teal and violet). Default: those three. With one, no button.
      */
     palettes?: LayoutPalette[];
-    /**
-     * The palette before the viewer picks one. Without it, the stylesheet's `default` applies (teal unless
-     * `layout.theme((default: …))` changed it).
-     */
+    /** The accent before the viewer picks one. Default indigo. */
     defaultPalette?: string;
     /**
-     * Whether the shell marks its content area as the page's main landmark (`role="main"`). Set false when the pages
+     * Whether the shell marks its content area as the page's main landmark (`<main>`). Set false when the pages
      * bring their own `<main>`: a page has one. Default true.
      */
     mainLandmark?: boolean;
 }
 
-/** A colour palette, as `layout.theme()` names it and the palette menu shows it. */
+/** A colour palette (an accent of the design tokens), as the palette menu shows it. */
 export interface LayoutPalette {
-    /** The palette's name in the stylesheet: `data-juice-palette="<id>"`. */
+    /** The accent's id in the stylesheet: `data-accent="<id>"` (and `data-juice-palette` for 2.x pages). */
     id: string;
     /** Shown in the menu (translated). */
     name: string;
-    /** The swatch in the menu, a CSS colour; usually the palette's primary. */
+    /** The swatch in the menu, a CSS colour. */
     color: string;
 }
 
-/** The palettes `layout.theme()` ships. */
-export const LAYOUT_PALETTES: readonly LayoutPalette[] = [
-    { id: "teal", name: "Teal", color: "#0f766e" },
-    { id: "indigo", name: "Indigo", color: "#4f46e5" },
-];
+/** The accents the design tokens ship: indigo (the default), teal and violet. */
+export const LAYOUT_PALETTES: readonly LayoutPalette[] = JUICE_ACCENTS;
 
 export const IS_PRODUCTION = new InjectionToken<boolean>('production');
 

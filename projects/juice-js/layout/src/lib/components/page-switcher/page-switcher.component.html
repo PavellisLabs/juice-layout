@@ -1,8 +1,9 @@
 <div class="switcher" (keydown)="onKeydown($event)">
   <div class="field">
-    <mat-icon aria-hidden="true">search</mat-icon>
+    <juice-icon name="search" [size]="18" />
     <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
       aria-controls="juice-page-switcher-list" autocomplete="off" spellcheck="false"
+      [attr.aria-label]="'Go to page' | translate"
       [attr.aria-activedescendant]="results()[selected()] ? optionId(selected()) : null"
       [placeholder]="'Go to page…' | translate" [value]="query()"
       (input)="onInput($any($event.target).value)">
@@ -12,7 +13,7 @@
     @for (page of results(); track page.id + page.routerLink; let i = $index) {
       <li role="option" [id]="optionId(i)" [attr.aria-selected]="i === selected()" [class.selected]="i === selected()"
         (mousemove)="selected.set(i)" (mousedown)="$event.preventDefault()" (click)="service.go(page)">
-        <mat-icon aria-hidden="true">{{ page.icon }}</mat-icon>
+        <juice-icon [name]="page.icon" [size]="18" />
         <span class="label">{{ page.label }}</span>
         @if (page.group) {
           <span class="group">{{ page.group }}</span>

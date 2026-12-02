@@ -10,7 +10,6 @@ import { MenuBadge } from '../../services/menu-badge.service';
   template: '{{ text() }}',
   styleUrls: ['./menu-badge.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
   host: {
     '[class.folded]': 'folded()',
     '[hidden]': '!text()',

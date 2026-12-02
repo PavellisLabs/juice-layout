@@ -1,41 +1,58 @@
-import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, ViewEncapsulation, computed, inject, output, signal,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { MenuItem } from '@juice-js/core';
-import { IsActiveMatchOptions, NavigationEnd, Router } from '@angular/router';
-import { MatExpansionPanel } from '@angular/material/expansion';
+import { IsActiveMatchOptions, NavigationEnd, Router, RouterLink } from '@angular/router';
+import { JuiceIcon } from '@juice-js/icons';
 import { filter } from 'rxjs/operators';
 import { TooltipPosition } from '../tooltip/tooltip.directive';
 import { MenuBadgeService } from '../../services/menu-badge.service';
+import { MenuBadgeComponent } from '../menu-badge/menu-badge.component';
+import { NAV_STYLES } from '../nav-styles';
 
 import { ExactMatch as Exact, MenuActiveLink, SectionMatch as Section, isRoot, linkMatch, pathOf } from '../menu-match';
+
+let nextId = 0;
 
 /**
  * A menu item with children: a header that opens and closes them. The group opens itself whenever a navigation lands
  * on one of its pages (also one kept out of the menu, `inMenu: false`), even if it was closed by hand. A header with a
- * page of its own opens that page too; one without (`routerLink: ''`) only opens and closes.
+ * page of its own links to that page (and opens the group), with a separate button to open and close it; one without
+ * (`routerLink: ''`) is that button.
  */
 @Component({
     selector: 'juice-expandable-menu',
     templateUrl: './expandable-menu.component.html',
-    styleUrls: ['./expandable-menu.component.scss'],
+    styles: NAV_STYLES,
+    encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false,
-    host: { '[class.menu-expanded]': 'isExpanded' }
+    imports: [RouterLink, NgTemplateOutlet, JuiceIcon, MenuBadgeComponent],
+    host: { 'class': 'juice-nav-group', '[class.menu-expanded]': 'isExpanded', '[class.juice-nav--expanded]': 'isExpanded',
+      '[class.juice-nav-group--open]': 'expanded()' }
 })
 export class ExpandableMenuComponent {
   private readonly router = inject(Router);
   /** The side menu it is in, which knows the entry on display as soon as a navigation ends. */
   private readonly menu = inject(MenuActiveLink, { optional: true });
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly panel = viewChild(MatExpansionPanel);
   private _item: MenuItem = {} as MenuItem;
   protected readonly badges = inject(MenuBadgeService);
   private readonly itemId = signal('');
   private readonly childIds = signal<readonly string[]>([]);
+  private readonly _expanded = signal(false);
+  /** Whether the group's pages show (opened or closed by hand, or by a navigation). */
+  readonly expanded = this._expanded.asReadonly();
+  /** The group was opened (by hand or by a navigation). */
+  readonly opened = output<void>();
+  /** The id of the list of its pages (the header's `aria-controls`). */
+  readonly listId = `juice-nav-group-${++nextId}`;
   /** The header's own count, shown while the group is open. */
   protected readonly ownBadge = computed(() => this.badges.get(this.itemId()));
   /** While the group is closed: its own count and its pages' together. */
   protected readonly closedBadge = this.badges.total(computed(() => [this.itemId(), ...this.childIds()]));
 
+  /** Whether labels show (the menu is unfolded). */
   @Input()
   isExpanded = false;
 
@@ -49,7 +66,7 @@ export class ExpandableMenuComponent {
     this._activeLink = value;
     this.update();
     // Outside a side menu (no MenuActiveLink), the group opens when the mark arrives on it; in one, the navigation does it.
-    if (!this.menu && value !== before && this.open) this.panel()?.open();
+    if (!this.menu && value !== before && this.open) this.setExpanded(true);
   }
   get activeLink(): string | null | undefined { return this._activeLink; }
   private _activeLink?: string | null;
@@ -86,11 +103,23 @@ export class ExpandableMenuComponent {
       // Arriving on one of its pages opens the group, also after it was closed by hand on an earlier one; staying on
       // the same page (a filter writing the query string) leaves it as the user left it.
       const now = this.path();
-      if (this.open && now !== path) this.panel()?.open();
+      if (this.open && now !== path) this.setExpanded(true);
       path = now;
       this.cdr.markForCheck();
     });
     inject(DestroyRef).onDestroy(() => navigations.unsubscribe());
+  }
+
+  /** Opens or closes the group's pages. */
+  setExpanded(value: boolean): void {
+    if (this._expanded() === value) return;
+    this._expanded.set(value);
+    if (value) this.opened.emit();
+    this.cdr.markForCheck();
+  }
+
+  toggle(): void {
+    this.setExpanded(!this._expanded());
   }
 
   private update() {
@@ -103,9 +132,14 @@ export class ExpandableMenuComponent {
     this.headerActive = this.current !== undefined ? this.isMenuActive(this.headerLink) : this.isActive(this.headerLink, Exact);
     // The header's own page opens the group with the pages under it, unless it is the home page or the tenant's root.
     const headerSection = !!this.headerLink && !isRoot(item.rawRouterLink);
-    this.open = this.headerActive || (headerSection && this.isActive(this.headerLink, Section))
+    const open = this.headerActive || (headerSection && this.isActive(this.headerLink, Section))
       || all.some(c => this.isActive(c.routerLink, this.matching(c.routerLink, links)))
       || all.some(c => this.isMenuActive(c.routerLink));   // by the menu's mark: also by activePaths, also a page kept out of the menu
+    // The group follows a change of `open` (as a bound [expanded] did in 2.x); in between, the user's hand wins.
+    if (open !== this.open) {
+      this.open = open;
+      this.setExpanded(open);
+    }
   }
 
   /** The URL's path, without query string or fragment. */

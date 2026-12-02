@@ -1,5 +1,4 @@
-// The dialog brings the surface; colours here come from the theme's --jps-* (layout-component-themes), else Material's
-// system colours, else light ones.
+// The dialog panel brings the surface (layout's global styles, .juice-page-switcher-panel); colours come from the tokens.
 :host {
     display: block;
 }
@@ -8,16 +7,17 @@
     display: flex;
     flex-direction: column;
     max-height: 70vh;
-    color: var(--jps-text, var(--mat-sys-on-surface, rgba(0, 0, 0, .87)));
+    color: var(--juice-color-text);
+    font-family: var(--juice-font-sans);
 }
 
 .field {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    border-bottom: 1px solid var(--jps-line, var(--mat-sys-outline-variant, rgba(0, 0, 0, .12)));
-    mat-icon { color: var(--jps-muted, var(--mat-sys-on-surface-variant, rgba(0, 0, 0, .6))); }
+    gap: var(--juice-space-3);
+    padding: 0 var(--juice-space-4);
+    border-bottom: 1px solid var(--juice-color-border);
+    juice-icon { color: var(--juice-color-text-muted); }
     input {
         flex: 1;
         min-width: 0;
@@ -27,7 +27,7 @@
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 1rem;
+        font-size: var(--juice-text-md);
     }
 }
 
@@ -41,29 +41,29 @@ ul {
 li {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--juice-space-3);
     min-height: 40px;
     padding: 0 10px;
-    border-radius: 8px;
+    border-radius: var(--juice-radius-lg);
     cursor: pointer;
-    mat-icon { color: var(--jps-muted, var(--mat-sys-on-surface-variant, rgba(0, 0, 0, .6))); flex: none; }
+    juice-icon { color: var(--juice-color-text-muted); flex: none; }
     .label { flex: none; }
-    .group { color: var(--jps-muted, var(--mat-sys-on-surface-variant, rgba(0, 0, 0, .6))); font-size: .85em; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .group { color: var(--juice-color-text-muted); font-size: .85em; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .keys { margin-left: auto; display: flex; gap: 4px; flex: none; }
-    &.selected { background: var(--jps-selected, var(--mat-sys-secondary-container, rgba(0, 0, 0, .06))); }
-    &.empty { cursor: default; color: var(--jps-muted, var(--mat-sys-on-surface-variant, rgba(0, 0, 0, .6))); justify-content: center; }
+    &.selected { background: var(--juice-color-accent-subtle); }
+    &.empty { cursor: default; color: var(--juice-color-text-muted); justify-content: center; }
 }
 
 kbd {
     display: inline-block;
     min-width: 1.4em;
     padding: 1px 6px;
-    border: 1px solid var(--jps-line, var(--mat-sys-outline-variant, rgba(0, 0, 0, .12)));
+    border: 1px solid var(--juice-color-border);
     border-bottom-width: 2px;
-    border-radius: 4px;
-    font: 500 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    border-radius: var(--juice-radius-sm);
+    font: 500 var(--juice-text-xs) / 1.4 var(--juice-font-mono);
     text-align: center;
-    color: var(--jps-muted, var(--mat-sys-on-surface-variant, rgba(0, 0, 0, .6)));
+    color: var(--juice-color-text-muted);
 }
 
 .hint { flex: none; }

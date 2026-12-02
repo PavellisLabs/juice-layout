@@ -1,12 +1,14 @@
 /* You can add global styles to this file, and also import other style files */
 
-// Material 3 through juice-layout: Material, the layout, the palettes the viewer switches between (the palette button
-// beside the dark mode switch), and the --juice-* tokens the Juice pages read.
-@use '@angular/material' as mat;
-@use '../../../dist/juice-js/layout/styles/theming' as layout;
+// Layout 3: the design tokens and the layout's global styles. An app on npm writes `@use '@juice-js/layout';`; the playground
+// reads the packages from dist/juice-js (the test target has no includePaths), so it names the parts.
+@use '../../../dist/juice-js/design-tokens/scss' as tokens;
+@use '../../../dist/juice-js/layout/styles/shell';
+@use '../../../dist/juice-js/layout/styles/page-header';
+// Self-hosted fonts (no CDN): Inter and JetBrains Mono, the tokens' --juice-font-sans and --juice-font-mono.
+@use '@fontsource-variable/inter';
+@use '@fontsource-variable/jetbrains-mono';
 
-@include layout.theme((density: -1));
-
-.density-compact {
-  @include mat.theme((density: -2));
-}
+@include tokens.css();
+// The notifications pages still use Material (until M2): the bridge gives Material's --mat-sys-* the tokens' colours and type.
+@include tokens.material-bridge();

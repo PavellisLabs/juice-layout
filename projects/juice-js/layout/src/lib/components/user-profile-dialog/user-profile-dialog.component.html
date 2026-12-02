@@ -1,27 +1,21 @@
-@if (loggedin) {
-  <h3 mat-dialog-title>{{name}}</h3>
-}
-<div mat-dialog-content>
-  @if (loggedin) {
-    <div>
+<div class="juice-dialog">
+  <h2 class="juice-dialog__title" id="juice-profile-title">{{ loggedin ? name : ('Profile' | translate) }}</h2>
+  <div class="juice-dialog__content">
+    @if (loggedin) {
       @if (name) {
         <p>{{'Welcome' | translate}} {{name}}</p>
       }
       @if (email) {
         <p>{{ 'Email' | translate}}: {{email}}</p>
       }
-      <!-- Logout -->
-    </div>
-  }
-  @if (!loggedin) {
-    <div>
+    } @else {
       <p>{{ 'Please login to view your profile' | translate}}</p>
-    </div>
-  }
-</div>
-<div mat-dialog-actions>
-  @if (loggedin) {
-    <button mat-raised-button color="primary" (click)="logout()">{{ 'Logout' | translate}}</button>
-  }
-  <button mat-button mat-dialog-close cdkFocusInitial>{{ 'Close' | translate}}</button>
+    }
+  </div>
+  <div class="juice-dialog__actions">
+    <button type="button" juiceButton variant="ghost" (click)="close()">{{ 'Close' | translate}}</button>
+    @if (loggedin) {
+      <button type="button" juiceButton variant="primary" (click)="logout()">{{ 'Logout' | translate}}</button>
+    }
+  </div>
 </div>

@@ -1,0 +1,31 @@
+.juice-dialog {
+  box-sizing: border-box;
+  min-width: 16rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: var(--juice-space-5);
+  border: 1px solid var(--juice-panel-border);
+  border-radius: var(--juice-panel-radius);
+  background: var(--juice-panel-bg);
+  color: var(--juice-panel-fg);
+  box-shadow: var(--juice-shadow-overlay);
+  font-family: var(--juice-font-sans);
+}
+
+.juice-dialog__title {
+  margin: 0 0 var(--juice-space-3);
+  font-size: var(--juice-text-lg);
+  font-weight: var(--juice-weight-semibold);
+}
+
+.juice-dialog__content {
+  font-size: var(--juice-text-sm);
+  color: var(--juice-color-text-muted);
+  p { margin: 0 0 var(--juice-space-2); }
+}
+
+.juice-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--juice-space-2);
+  margin-top: var(--juice-space-4);
+}

@@ -3,15 +3,21 @@ import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Router, RouterLink, RouterModule, provideRouter } from '@angular/router';
 
-import { MatExpansionModule, MatExpansionPanel } from '@angular/material/expansion';
-import { MatListModule } from '@angular/material/list';
-import { MatIconModule } from '@angular/material/icon';
 import { ExpandableMenuComponent } from './expandable-menu.component';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MenuItem } from '@juice-js/core';
 import { MenuActiveLink } from '../menu-match';
-import { MenuBadgeComponent } from '../menu-badge/menu-badge.component';
 import { MenuBadgeService } from '../../services/menu-badge.service';
+
+/** The group's open state, as 2.x's expansion panel exposed it. */
+function panelOf(fixture: ComponentFixture<ExpandableMenuComponent>) {
+  const c = fixture.componentInstance;
+  return {
+    get expanded() { return c.expanded(); },
+    open: () => c.setExpanded(true),
+    close: () => c.setExpanded(false),
+    opened: c.opened,
+  };
+}
 
 @Component({ template: '', standalone: true })
 class BlankPage {}
@@ -31,8 +37,7 @@ describe('ExpandableMenuComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ExpandableMenuComponent, MenuBadgeComponent],
-      imports: [MatExpansionModule, MatListModule, MatIconModule, NoopAnimationsModule, RouterModule],
+      imports: [ExpandableMenuComponent, RouterModule],
       providers: [provideRouter([
         { path: '', component: BlankPage },
         { path: 'settings', component: BlankPage },
@@ -55,7 +60,8 @@ describe('ExpandableMenuComponent', () => {
   /** The header's link, as its RouterLink makes it (null: none). */
   function headerLink(): string | null {
     fixture.detectChanges();
-    const header = fixture.debugElement.query(By.css('mat-expansion-panel-header .mat-mdc-list-item'));
+    const header = fixture.debugElement.query(By.css('.juice-nav-group__header a.juice-nav__item'));
+    if (!header) return null;
     const tree = header.injector.get(RouterLink).urlTree;
     return tree ? router.serializeUrl(tree) : null;
   }
@@ -84,8 +90,8 @@ describe('ExpandableMenuComponent', () => {
     component.activeLink = '/go/rules';   // what the menu works out from the page's activePaths
     fixture.detectChanges();
     expect(component.open).toBeTrue();
-    expect(fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel).expanded).toBeTrue();
-    const marked = fixture.nativeElement.querySelectorAll('.mat-expansion-panel-body .mat-mdc-list-item.active');
+    expect(panelOf(fixture).expanded).toBeTrue();
+    const marked = fixture.nativeElement.querySelectorAll('.juice-nav-group__children a.active');
     expect(marked.length).toBe(1);
     expect(marked[0].getAttribute('aria-current')).toBe('page');
 
@@ -100,7 +106,7 @@ describe('ExpandableMenuComponent', () => {
     component.activeLink = '/settings';
     fixture.detectChanges();
     expect(component.headerActive).toBeTrue();
-    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header').getAttribute('aria-current')).toBe('page');
+    expect(fixture.nativeElement.querySelector('.juice-nav-group__header a').getAttribute('aria-current')).toBe('page');
 
     component.activeLink = '/settings/users';
     fixture.detectChanges();
@@ -148,7 +154,7 @@ describe('ExpandableMenuComponent', () => {
     component.item = group('', children);
     await router.navigateByUrl('/rules');
     fixture.detectChanges();
-    const panel = fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel);
+    const panel = panelOf(fixture);
     panel.close();
     await router.navigateByUrl('/silences');
     expect(panel.expanded).toBeTrue();
@@ -158,7 +164,7 @@ describe('ExpandableMenuComponent', () => {
     component.item = group('', children);
     await router.navigateByUrl('/rules');
     fixture.detectChanges();
-    const panel = fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel);
+    const panel = panelOf(fixture);
     panel.close();
     await router.navigateByUrl('/rules?environment=prod');
     expect(panel.expanded).toBeFalse();
@@ -179,7 +185,7 @@ describe('ExpandableMenuComponent', () => {
     fixture.detectChanges();
     const marked = () => {
       fixture.detectChanges();
-      return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-nav-list .mat-mdc-list-item.active'))
+      return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.juice-nav-group__children a.active'))
         .map(e => e.textContent?.trim());
     };
     await router.navigateByUrl('/rules/42?tab=history#top');
@@ -188,6 +194,34 @@ describe('ExpandableMenuComponent', () => {
     await router.navigateByUrl('/logs');
     await fixture.whenStable();
     expect(marked()).toEqual([]);
+  });
+
+  it('its header is a button that says whether the group is open and which list it controls', async () => {
+    component.item = group('', children);
+    component.isExpanded = true;
+    await router.navigateByUrl('/logs');
+    fixture.detectChanges();
+    const header = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.juice-nav-group__header button')!;
+    const list = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.juice-nav-group__children')!;
+    expect(header.getAttribute('aria-expanded')).toBe('false');
+    expect(header.getAttribute('aria-controls')).toBe(list.id);
+    expect(list.hidden).toBeTrue();
+    header.click();
+    fixture.detectChanges();
+    expect(header.getAttribute('aria-expanded')).toBe('true');
+    expect(list.hidden).toBeFalse();
+  });
+
+  it('a header with a page of its own has a separate open/close button beside its link', async () => {
+    component.item = group('/settings', children);
+    component.isExpanded = true;
+    await router.navigateByUrl('/logs');
+    fixture.detectChanges();
+    const toggle = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.juice-nav-group__toggle')!;
+    expect(toggle.getAttribute('aria-label')).toBe('Configure');
+    toggle.click();
+    fixture.detectChanges();
+    expect(component.expanded()).toBeTrue();
   });
 
   it('leaves out the pages marked inMenu: false', () => {
@@ -203,7 +237,7 @@ describe('ExpandableMenuComponent', () => {
     function drawn(): string[] {
       fixture.detectChanges();
       return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('juice-menu-badge:not([hidden])'))
-        .map(b => `${b.dataset['menuId']}=${b.textContent?.trim()}${b.closest('mat-expansion-panel-header') ? ' (header)' : ''}`);
+        .map(b => `${b.dataset['menuId']}=${b.textContent?.trim()}${b.closest('.juice-nav-group__header') ? ' (header)' : ''}`);
     }
 
     it('shows a page\'s count beside it while the group is open, never on the header too', async () => {
@@ -222,7 +256,7 @@ describe('ExpandableMenuComponent', () => {
       badges.set('silences', { count: 3, hint: '3 waiting' });
       expect(drawn()).toEqual(['configure=5 (header)', 'rules=2', 'silences=3']);
       // Those beside the pages are in the closed panel, out of sight; the header's tells what it adds up.
-      const header = (fixture.nativeElement as HTMLElement).querySelector('mat-expansion-panel-header juice-menu-badge')!;
+      const header = (fixture.nativeElement as HTMLElement).querySelector('.juice-nav-group__header juice-menu-badge')!;
       expect(header.getAttribute('title')).toBe('3 waiting');
     });
 
@@ -232,7 +266,7 @@ describe('ExpandableMenuComponent', () => {
       await router.navigateByUrl('/logs');
       badges.set('silences', 3);
       expect(drawn()).toContain('configure=3 (header)');
-      fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel).open();
+      panelOf(fixture).open();
       expect(drawn()).toEqual(['silences=3']);
     });
 
@@ -269,8 +303,7 @@ describe('ExpandableMenuComponent in a side menu', () => {
   beforeEach(() => {
     menu.activeLink = null;
     TestBed.configureTestingModule({
-      declarations: [ExpandableMenuComponent, MenuBadgeComponent],
-      imports: [MatExpansionModule, MatListModule, MatIconModule, NoopAnimationsModule, RouterModule],
+      imports: [ExpandableMenuComponent, RouterModule],
       providers: [
         provideRouter([{ path: '**', component: BlankPage }]),
         { provide: MenuActiveLink, useValue: menu },
@@ -280,12 +313,12 @@ describe('ExpandableMenuComponent in a side menu', () => {
     fixture = TestBed.createComponent(ExpandableMenuComponent);
   });
 
-  const expanded = () => fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel).expanded;
+  const expanded = () => panelOf(fixture).expanded;
 
   it('opens again, closed by hand, when its header is marked by its activePaths', async () => {
     fixture.componentInstance.item = group('/settings', [{ id: 'users', routerLink: '/settings/users' }]);
     fixture.detectChanges();
-    fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel).close();
+    panelOf(fixture).close();
     fixture.detectChanges();
 
     menu.activeLink = '/settings';           // the menu, on /x/1/detail, by the header's activePaths
@@ -309,7 +342,7 @@ describe('ExpandableMenuComponent in a side menu', () => {
     menu.activeLink = '/go/rules';
     await router.navigateByUrl('/n/tenants/a/rules');
     fixture.detectChanges();
-    const panel = fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel);
+    const panel = panelOf(fixture);
     panel.close();
     fixture.detectChanges();
     const opened = jasmine.createSpy('opened');

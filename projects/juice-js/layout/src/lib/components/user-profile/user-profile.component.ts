@@ -1,5 +1,8 @@
 import { Component, Optional, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, HostBinding } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { JuiceIcon } from '@juice-js/icons';
+import { JuiceButton } from '@juice-js/ui';
 import { ProfileDialogService } from './profile-dialog.service';
 import { OAuthService } from 'angular-oauth2-oidc';
 import { LayoutService } from '../../layout.service';
@@ -18,7 +21,7 @@ import { UserProfile } from './user-profile.model';
     templateUrl: './user-profile.component.html',
     styleUrls: ['./user-profile.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [TranslatePipe, JuiceIcon, JuiceButton],
 })
 export class UserProfileComponent implements OnInit{
   imageUrl: string = "";

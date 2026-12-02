@@ -1,28 +1,44 @@
-<mat-expansion-panel #panel [expanded]="open" [hideToggle]="!isExpanded" [class.active]="open">
-  <!-- The header is the button that opens the group (and its page): Material's list item sets its own aria-current, null outside a nav list. -->
-  <mat-expansion-panel-header [attr.aria-current]="headerActive ? 'page' : null">
-    <mat-list-item [routerLink]="headerLink" [class.active]="headerActive">
-      <mat-icon matListItemIcon color="accent">{{ item.icon }}</mat-icon>
-      <!-- Closed, the header carries its pages' counts: they are hidden with them. Open, they show beside their pages. -->
-      @if (isExpanded) {
-        <span matListItemTitle style="margin-left: 4px;"> {{ item.label }}<juice-menu-badge [badge]="panel.expanded ? ownBadge() : closedBadge()" [menuId]="item.id"></juice-menu-badge></span>
-      } @else {
-        <juice-menu-badge [badge]="panel.expanded ? ownBadge() : closedBadge()" [folded]="true" [menuId]="item.id"></juice-menu-badge>
-      }
-    </mat-list-item>
-  </mat-expansion-panel-header>
-  <!-- A navigation landmark of its own, inside the menu's: named after the group, so no two landmarks read the same (axe landmark-unique). -->
-  <mat-nav-list [attr.aria-label]="item.label">
-    @for (subitem of children; track subitem) {
-      <mat-list-item routerLink="{{ subitem.routerLink }}" [class.active]="isChildActive(subitem)"
-        [attr.aria-current]="isChildActive(subitem) ? 'page' : null">
-        <mat-icon matListItemIcon color="accent">{{ subitem.icon }}</mat-icon>
-        @if (isExpanded) {
-          <span matListItemTitle style="margin-left: 4px;"> {{ subitem.label }}<juice-menu-badge [badge]="badges.get(subitem.id)" [menuId]="subitem.id"></juice-menu-badge></span>
-        } @else {
+<div class="juice-nav-group__header">
+  @if (headerLink) {
+    <!-- A header with a page of its own: the link opens the page (and the group); the button beside it only opens and closes. -->
+    <a class="juice-nav__item" [routerLink]="headerLink" [class.active]="headerActive"
+      [attr.aria-current]="headerActive ? 'page' : null" [attr.title]="isExpanded ? null : item.label" (click)="setExpanded(true)">
+      <ng-container *ngTemplateOutlet="head" />
+    </a>
+    @if (isExpanded) {
+      <button type="button" class="juice-nav__item juice-nav-group__toggle" (click)="toggle()"
+        [attr.aria-expanded]="expanded()" [attr.aria-controls]="listId" [attr.aria-label]="item.label">
+        <juice-icon class="juice-nav__chevron" name="chevron-down" [size]="16" />
+      </button>
+    }
+  } @else {
+    <button type="button" class="juice-nav__item" (click)="toggle()" [attr.aria-expanded]="expanded()" [attr.aria-controls]="listId"
+      [attr.title]="isExpanded ? null : item.label">
+      <ng-container *ngTemplateOutlet="head" />
+      @if (isExpanded) { <juice-icon class="juice-nav__chevron" name="chevron-down" [size]="16" /> }
+    </button>
+  }
+</div>
+<ng-template #head>
+  <juice-icon [name]="item.icon" [size]="20" />
+  <!-- Closed, the header carries its pages' counts: they are hidden with them. Open, they show beside their pages. -->
+  <span class="juice-nav__label" [class.juice-sr-only]="!isExpanded">{{ item.label }}@if (isExpanded) {<juice-menu-badge [badge]="expanded() ? ownBadge() : closedBadge()" [menuId]="item.id"></juice-menu-badge>}</span>
+  @if (!isExpanded) {
+    <juice-menu-badge [badge]="expanded() ? ownBadge() : closedBadge()" [folded]="true" [menuId]="item.id"></juice-menu-badge>
+  }
+</ng-template>
+<!-- Named after the group, so a screen reader announces where its pages belong. -->
+<ul class="juice-nav-group__children" [id]="listId" [hidden]="!expanded()" [attr.aria-label]="item.label">
+  @for (subitem of children; track subitem) {
+    <li>
+      <a class="juice-nav__item" [routerLink]="subitem.routerLink" [class.active]="isChildActive(subitem)"
+        [attr.aria-current]="isChildActive(subitem) ? 'page' : null" [attr.title]="isExpanded ? null : subitem.label">
+        <juice-icon [name]="subitem.icon" [size]="18" />
+        <span class="juice-nav__label" [class.juice-sr-only]="!isExpanded">{{ subitem.label }}@if (isExpanded) {<juice-menu-badge [badge]="badges.get(subitem.id)" [menuId]="subitem.id"></juice-menu-badge>}</span>
+        @if (!isExpanded) {
           <juice-menu-badge [badge]="badges.get(subitem.id)" [folded]="true" [menuId]="subitem.id"></juice-menu-badge>
         }
-      </mat-list-item>
-    }
-  </mat-nav-list>
-</mat-expansion-panel>
+      </a>
+    </li>
+  }
+</ul>

@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatIconModule } from '@angular/material/icon';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { SearchBarComponent } from './search-bar.component';
 import { SearchService } from '../../services/search.service';
@@ -17,8 +16,8 @@ describe('SearchBarComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SearchBarComponent],
-      imports: [NoopAnimationsModule, MatIconModule],
+      imports: [SearchBarComponent],
+      providers: [provideTranslateService()],
     });
     fixture = TestBed.createComponent(SearchBarComponent);
     component = fixture.componentInstance;
@@ -49,8 +48,6 @@ describe('SearchBarComponent', () => {
     expect(input()).toBeNull();
   });
 
-  // fakeAsync/flush: the box has a :leave fade, so it lingers in the DOM until the
-  // animation finishes. Without flushing we would assert before it is actually gone.
   it('removes the box when the page is unbound', fakeAsync(() => {
     service.bindPage(page);
     fixture.detectChanges();
@@ -89,7 +86,7 @@ describe('SearchBarComponent', () => {
     service.submit('abc');
     fixture.detectChanges();
 
-    fixture.nativeElement.querySelector('mat-icon').click();
+    fixture.nativeElement.querySelector('.clear').click();
     fixture.detectChanges();
 
     expect(page.onSearch).toHaveBeenCalledWith('', jasmine.any(Event));
@@ -100,7 +97,7 @@ describe('SearchBarComponent', () => {
     service.bindPage(page);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('mat-icon')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.clear')).toBeNull();
   });
 
   // The bar is mounted once by the shell and outlives every page — the exact reason a

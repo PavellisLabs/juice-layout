@@ -1,29 +1,28 @@
 :host {
     display: inline-block;
     min-width: 1.25rem;
-    margin-left: .5rem;
+    margin-left: var(--juice-space-2);
     padding: 0 .375rem;
     box-sizing: border-box;
-    border-radius: 999px;
-    font-size: .75rem;
-    font-weight: 600;
+    border-radius: var(--juice-radius-full);
+    font-size: var(--juice-text-xs);
+    font-weight: var(--juice-weight-semibold);
     line-height: 1.25rem;
     text-align: center;
     vertical-align: middle;
-    background: var(--mat-sys-error, #b3261e);
-    color: var(--mat-sys-on-error, #fff);
+    background: var(--juice-color-bad);
+    color: var(--juice-color-text-on-accent);
 }
 
 :host([hidden]) {
     display: none;
 }
 
-// Folded to icons: small, on the top right corner of the entry's icon (24px, 16px in from the row's start, centred
-// vertically), inside the row, which clips.
+// Folded to icons: small, on the top right corner of the entry's icon, inside the row.
 :host(.folded) {
     position: absolute;
-    left: 30px;
-    top: calc(50% - 18px);
+    left: 1.75rem;
+    top: .25rem;
     margin: 0;
     transform: scale(.75);
     transform-origin: top left;

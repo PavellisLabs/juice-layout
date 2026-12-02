@@ -1,10 +1,12 @@
 @if (service.isEnabled()) {
-  <div @enableTrigger class="search-container">
+  <div class="search-container">
+    <juice-icon class="search-icon" name="search" [size]="16" />
     <input type="search" [value]="service.query()"
-      (input)="onSearchTextChange($event)" placeholder="Search" aria-label="Search">
+      (input)="onSearchTextChange($event)" [placeholder]="'Search' | translate" [attr.aria-label]="'Search' | translate">
     @if (service.query()) {
-      <mat-icon (click)="clear($event)" color="primary">
-      close</mat-icon>
+      <button type="button" class="clear" (click)="clear($event)" [attr.aria-label]="'Clear search' | translate">
+        <juice-icon name="x" [size]="16" />
+      </button>
     }
   </div>
 }
