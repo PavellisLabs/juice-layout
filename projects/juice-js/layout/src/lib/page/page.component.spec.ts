@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { NEVER } from 'rxjs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatIconModule} from '@angular/material/icon';
@@ -111,5 +113,30 @@ describe('PageComponent', () => {
       search.submit('abc');
       expect(page.onSearch).toHaveBeenCalledWith('abc', undefined);
     });
+  });
+});
+
+// The mode is known before the first render: drawn as desktop and then switched to a phone's, the shell shifted the page
+// on a cold load at 390px (the observer's first answer arriving after first paint).
+describe('PageComponent on a phone', () => {
+  it('starts in the phone mode, with the menu closed, before its first render', () => {
+    TestBed.configureTestingModule({
+      declarations: [SearchBarComponent, DarkModeComponent, PaletteSwitchComponent, UserProfileComponent, NavMenuComponent,
+        PageSwitcherComponent, PageComponent],
+      imports: [MatToolbarModule, MatMenuModule, MatSidenavModule, MatIconModule, MatListModule, MatTooltipModule,
+        OAuthModule.forRoot(), TranslatePipe, TranslateDirective, BrowserAnimationsModule, RouterTestingModule],
+      providers: [
+        { provide: IS_PRODUCTION, useValue: true },
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
+        provideTranslateService(),
+        // A phone whose observer hasn't answered yet.
+        { provide: BreakpointObserver, useValue: { isMatched: () => true, observe: () => NEVER } },
+      ],
+    });
+    const fixture = TestBed.createComponent(PageComponent);
+    expect(fixture.componentInstance.isMobile).toBeTrue();
+    expect(fixture.componentInstance.isSnavOpenned).toBeFalse();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.container')!.classList).toContain('mobile');
   });
 });
