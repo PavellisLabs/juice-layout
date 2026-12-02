@@ -1,23 +1,49 @@
-// The swatch takes the place of a menu item's icon; the palette in use gets a ring and a bold name. (A check mark
-// would be a mat-icon, which mat-menu-item moves to the front, out of line with the others.)
+// The menu is drawn in the CDK overlay, still inside this component's view: emulated styles reach it.
+.juice-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+  padding: var(--juice-space-1);
+  border: 1px solid var(--juice-color-border);
+  border-radius: var(--juice-radius-lg);
+  background: var(--juice-color-surface-raised);
+  color: var(--juice-color-text);
+  box-shadow: var(--juice-shadow-overlay);
+  font-family: var(--juice-font-sans);
+}
+
+.juice-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--juice-space-3);
+  min-height: var(--juice-control-height-md);
+  padding: 0 var(--juice-space-3);
+  border: 0;
+  border-radius: var(--juice-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--juice-text-sm);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover, &:focus { background: var(--juice-color-accent-subtle); outline: none; }
+  &:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: -2px; }
+}
+
+// The accent in use gets a ring and a bold name.
 .swatch {
   display: inline-block;
   width: 18px;
   height: 18px;
-  margin-right: 16px;
   border-radius: 50%;
-  vertical-align: middle;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
 
   &.current {
-    box-shadow: 0 0 0 2px var(--mat-sys-surface-container, #fff), 0 0 0 4px currentColor;
+    box-shadow: 0 0 0 2px var(--juice-color-surface-raised), 0 0 0 4px currentColor;
   }
 }
 
-.name {
-  vertical-align: middle;
-
-  &.current {
-    font-weight: 600;
-  }
+.name.current {
+  font-weight: var(--juice-weight-semibold);
 }

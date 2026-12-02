@@ -5,8 +5,8 @@ import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { MaterialModule } from './material.module';
-import { LAYOUT_TOOLBAR_ITEMS, LayoutModule, UserProfileDialogModule } from '@juice-js/layout';
+import { LAYOUT_TOOLBAR_ITEMS, LayoutModule, MATERIAL_ICON_ALIASES, UserProfileDialogModule } from '@juice-js/layout';
+import { provideJuiceIcons } from '@juice-js/icons';
 import { NotificationBellComponent, NotificationsModule } from '@juice-js/notifications';
 
 import { environment } from '../environments/environment';
@@ -29,7 +29,7 @@ const { localize, auth, production, layout, tenants, notificationsApi } = enviro
     BrowserModule,
     BrowserAnimationsModule,
     CommonModule,
-    MaterialModule,
+    // Layout 3: the shell on CDK and @juice-js/ui. The notifications pages below still use Material (until M2).
     LayoutModule.forRoot(production, layout),
     TenantModule.forRoot(tenants),
     IdempotencyModule,
@@ -45,6 +45,8 @@ const { localize, auth, production, layout, tenants, notificationsApi } = enviro
     TranslateDirective
   ],
   providers: [
+    // The menu's icons, by the Material names the routes use (menuIcon: 'home').
+    provideJuiceIcons(MATERIAL_ICON_ALIASES),
     ...(notificationsApi ? [{ provide: LAYOUT_TOOLBAR_ITEMS, useValue: NotificationBellComponent, multi: true }] : []),
     provideTranslateService({
       missingTranslationHandler: {

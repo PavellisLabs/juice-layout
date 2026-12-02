@@ -1,13 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { JuiceIcon } from '@juice-js/icons';
 import { SearchService } from '../../services/search.service';
-import {
-  trigger,
-  state,
-  style,
-  animate,
-  transition,
-  // ...
-} from '@angular/animations';
 
 /**
  * The shell's single search box. Mounted once by the toolbar and shared by every page,
@@ -19,19 +13,8 @@ import {
     selector: 'juice-search-bar',
     templateUrl: './search-bar.component.html',
     styleUrls: ['./search-bar.component.scss'],
-    animations: [
-        trigger('enableTrigger', [
-            transition(':enter', [
-                style({ opacity: 0 }),
-                animate('100ms', style({ opacity: 1 })),
-            ]),
-            transition(':leave', [
-                animate('100ms', style({ opacity: 0 }))
-            ])
-        ]),
-    ],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [TranslatePipe, JuiceIcon],
 })
 export class SearchBarComponent {
   constructor(public service: SearchService) {

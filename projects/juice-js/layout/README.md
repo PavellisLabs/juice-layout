@@ -1,123 +1,105 @@
-# Layout
+# @juice-js/layout
 
-This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.1.0.
+The Juice app shell, Material-free since 3.0: a header, a side menu, a page switcher, the routed page, and layout primitives. It is
+built on the Angular CDK, `@juice-js/ui`, `@juice-js/icons` (lucide) and the `@juice-js/design-tokens` CSS variables. Moving from
+2.x? See [MIGRATION.md](./MIGRATION.md). 2.x stays on the `2.x` release line.
 
-## Theme and palettes
+## Setup
 
-The layout owns the app's colours, so the shell and every Juice page package (notifications, audit, observability…)
-show the same palette, light and dark. With Material 3, include the theme once in the app's global styles:
+```sh
+npm i @juice-js/layout @juice-js/ui @juice-js/icons @juice-js/design-tokens @juice-js/core lucide @angular/cdk
+npm i @fontsource-variable/inter @fontsource-variable/jetbrains-mono
+```
+
+Global styles: the tokens and the layout's styles, plus the self-hosted fonts.
 
 ```scss
-@use '@juice-js/layout' as layout;
-
-@include layout.theme();                                   // teal (default) and indigo
-@include layout.theme((default: indigo, density: -1));     // another default, denser
-@include layout.theme((palettes: (brand: $brand)));        // add your own, beside the built-in ones
+@use '@juice-js/layout';
+@use '@fontsource-variable/inter';
+@use '@fontsource-variable/jetbrains-mono';
 ```
 
-`theme()` emits:
-- **Material 3:** `mat.theme()` for the default palette, and again under `[data-juice-palette="<name>"]` for each one. The colours are `light-dark()` pairs; the dark mode switch puts `.dark` (`color-scheme: dark`) on `body`.
-- **The layout's components:** toolbar, sidenav, menus and scrollbars, from Material's system colours.
-- **Shared tokens** for the page packages, on the same elements: `--juice-bg`, `--juice-surface`, `--juice-border`, `--juice-text`, `--juice-muted`, `--juice-accent`, `--juice-on-accent`, `--juice-select`, and the tones `--juice-ok`, `--juice-warn`, `--juice-bad`, `--juice-info`, `--juice-none`, each with a `-bg` tint. A package reads them with its own fallback: `var(--juice-accent, …)`.
+`@use '@juice-js/layout/shell'` gives the layout's global styles without the tokens, and `@use '@juice-js/layout/page-header'` gives
+the page header classes alone. An app with Material pages adds the bridge: `@use '@juice-js/design-tokens' as tokens; @include tokens.material-bridge();`.
 
-- **The type and radius scale** of the Juice Consoles (since 2.4.3), under a zero-specificity `:where(:root)`: `--jc-font-xs` 11px, `-sm` 12, `-md` 13, `-lg` 14, `-xl` 16, `-2xl` 20, `-fig` 24; `--jc-radius-sm` 4px, `--jc-radius` 8, `--jc-radius-pill` 999. An app's own values win.
-- **A keyboard focus ring** on the shell's toolbar, menu and skip link: 2px of `--juice-focus` (the primary colour) on `:focus-visible`.
-
-Options: `default` (the palette before the viewer picks one), `palettes` (name → `(primary: …, tertiary: …)` M3 palettes, as `ng generate @angular/material:theme-color` writes them; a built-in name replaces that palette), `typography` (Roboto) and `density` (0).
-
-At runtime the viewer picks a palette with the palette button beside the dark mode switch. `LayoutService.setPalette(id)` sets `data-juice-palette` on `<html>` and remembers it in the browser; `palette()` is the current one. Configure what the button offers in `LayoutModule.forRoot`:
+Providers:
 
 ```ts
-LayoutModule.forRoot(production, {
-  brand: 'Acme',
-  defaultPalette: 'indigo',     // match layout.theme((default: …)), so the menu marks the right one
-  palettes: [...LAYOUT_PALETTES, { id: 'brand', name: 'Brand', color: '#c2410c' }],
-}),
+// NgModule apps
+LayoutModule.forRoot(production, { brand: 'Acme', defaultPalette: 'indigo' }),
+UserProfileDialogModule,
+// standalone apps
+provideJuiceLayout(production, { brand: 'Acme' }), provideUserProfileDialog(),
+// the icons your menu names (menuIcon: 'home'), as lucide icons
+provideJuiceIcons(MATERIAL_ICON_ALIASES), provideJuiceIcons({ launches: Rocket }),
 ```
 
-With one palette there is no button. The Material 2 mixins of 1.x (`layout-component-themes`, `layout-component-colors`) still work for apps not on Material 3 yet; they get no palettes and no `--juice-*` tokens.
+Routes use the standard workspace as their component: `{ path: '', component: PageComponent, children: [...] }`. Its host is
+`<juice-standard-workspace>`.
 
-## Page header: `jc-page-header`
+## Theme
 
-The header the Juice Consoles share, for a page that isn't about one environment or time range: the way back, the title as the
-page's `h1`, a line under it, and the page's actions (and filters) projected in on the right.
+`ThemeService` (`@juice-js/ui/theme`) owns the theme. It writes `data-theme`, `data-accent` and `data-density` on `<html>`, and it
+remembers the choice under `juice.theme`. In legacy mode (the default) it also mirrors `body.dark` and `data-juice-palette`, and reads
+and writes `IS_DARK_MODE` and `JUICE_PALETTE`, so a 2.x app on the same origin agrees. `LayoutModule.forRoot()` configures it from
+`LayoutConfig`:
 
-```ts
-import { PageHeader } from '@juice-js/layout';
-// <jc-page-header title="Routes" subtitle="Who gets what" [crumbs]="[{ label: 'Alerts', link: ['/alerts'] }, { label: 'Notifications' }]">
-//   <button mat-flat-button>New route</button>
-// </jc-page-header>
-```
+- `defaultThemeMode` (Auto follows the system)
+- `defaultPalette` (indigo by default)
+- `palettes`: the accents the palette button offers, by default `LAYOUT_PALETTES` (indigo, teal and violet)
 
-Its styles are plain CSS, with or without `theme()`: `@use '@juice-js/layout/page-header';` once in the global styles. Classes:
-`.jc-page-header`, `.jc-page-title`, `.jc-page-subtitle`, `.jc-crumb`, `.jc-crumb-sep`, `.jc-spacer`, and `.jc-sr-only` (visually
-hidden, for a screen reader only). It reads `--jc-border` and `--jc-muted` (else `--juice-border` and `--juice-muted`), and the scale's
-`--jc-font-2xl` and `--jc-font-md`, each with a fallback.
+`LayoutService.setPalette(id)`, `palette()`, `getThemeMode()` and `toggleDarkMode()` are the 2.x API over it.
+
+## The shell's parts
+
+| Part | Use |
+|---|---|
+| `<juice-shell>` | skip link (first tab stop, focuses the content), `[juiceShellHeader]`, `[juiceShellSidebar]`, main content (`#main-content`, `role=main` unless `mainLandmark` is false) |
+| `<juice-header>` | the top bar; `.juice-header__spacer` pushes the rest to the end |
+| `<juice-sidebar [(collapsed)]>` | the menu column; the fold toggle at its foot has `aria-expanded`; `[juiceSidebarFooter]` content goes beside it |
+| `<juice-content>` | padded page area |
+| `<juice-side-panel [(open)] side="start\|end" label (closed)>` | a modal panel over the page: focus trap, Escape and backdrop close, focus returns |
+| `<juice-split-panel orientation [(sizes)] storageKey min step>` | two panes (`[juiceSplitStart]`, `[juiceSplitEnd]`) with a `role=separator` resized by drag or arrow keys, Home and End, bounded by `min`, remembered under `storageKey` (an invalid stored value is ignored) |
+| `<juice-stack gap>`, `<juice-cluster gap>` | column and wrapping row, `gap` a step of the spacing scale |
+| `<juice-page-header title subtitle [crumbs]>` | the page's h1 and actions (also `jc-page-header`) |
+| `<juice-standard-workspace>` | the preset: all of the above wired to the menu, search, page switcher, accent, theme and profile (`PageComponent`) |
+
+Styling: each part reads the tier 3 tokens, such as `--juice-header-height`, `--juice-header-bg`, `--juice-sidebar-width`,
+`--juice-sidebar-collapsed-width`, `--juice-sidebar-item-active-bg` and `--juice-panel-*`. Override them on `:root`.
+
+## Side menu
+
+The menu comes from `MenuService` (`@juice-js/core`). Groups open on their pages, also pages kept out of the menu (`inMenu: false`),
+and the most specific entry gets `aria-current="page"`. `MenuBadgeService.set(id, count)` puts a count on an entry: beside the label
+when unfolded, on the icon when folded, and summed on a closed group's header. Folded, entries show their icon and keep the label
+as a tooltip and for screen readers. The fold state is remembered under `IS_MENU_OPEN`. On a phone the menu opens in a side panel.
+
+## Page switcher
+
+Ctrl+K or ⌘K (or the header button) opens a CDK dialog over the menu's pages, with a focus trap. Escape closes it and gives the focus
+back. Go-to keys (`shortcut: 'g s'` on a menu item) jump straight to a page. `LayoutConfig.pageSwitcher: false` turns both off.
 
 ## Toolbar search: `SearchablePage`
 
-The shell's toolbar hosts one search box, shared by every page. It appears only while the
-displayed page implements `SearchablePage`, and disappears otherwise.
+The header hosts one search box, shared by every page. It appears only while the page on display implements `SearchablePage`:
 
 ```ts
-import { SearchablePage } from '@juice-js/layout';
-
-@Component({ /* ... */ })
 export class OrdersComponent implements SearchablePage {
-  onSearch(query: string): void {
-    this.filter = query;   // '' means the box was cleared — show everything
-  }
+  onSearch(query: string): void { this.filter = query; }   // '' means cleared
 }
 ```
 
-That is the whole opt-in: no service to inject, no constructor wiring, no route config.
-A page that supports no search implements nothing — the box is absent by default.
+`onSearch` fires on every keystroke. Clearing the box calls `onSearch('')`. `SearchService.enable()` and `disable()` are deprecated.
 
-Implementing `onSearch` *is* the declaration, so a page cannot claim search without
-serving it. The shell binds the active page from its own router outlet, which means the
-box survives a cancelled navigation and a tenant switch that reuses the page component.
+## Toolbar items
 
-Notes:
+`{ provide: LAYOUT_TOOLBAR_ITEMS, useValue: NotificationBellComponent, multi: true }` adds a component to the header, before the
+accent and theme buttons.
 
-- `onSearch` fires on every keystroke. The shell does not debounce, impose a minimum
-  length, or wait for Enter — a page that wants any of those owns them.
-- Clearing the box calls `onSearch('')`, which is different from the box being absent
-  (which calls nothing).
+## Build and test
 
-### Migrating from `SearchService.enable()`
-
-`enable()` and `disable()` are deprecated but still functional; they will be removed in
-the next major.
-
-```ts
-// Before
-constructor(searchService: SearchService) {
-  searchService.enable((text: string, event: Event) => { /* ... */ });
-}
-
-// After
-export class DashboardComponent implements SearchablePage {
-  onSearch(query: string): void { /* ... */ }
-}
+```sh
+npx ng build @juice-js/layout     # needs core, design-tokens, icons and ui built first
+npx ng test @juice-js/layout --watch=false --browsers=ChromeHeadless
+node tools/check-no-material.mjs   # layout and everything it imports stay Material-free
 ```
-
-## Code scaffolding
-
-Run `ng generate component component-name --project layout` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module --project layout`.
-> Note: Don't forget to add `--project layout` or else it will be added to the default project in your `angular.json` file. 
-
-## Build
-
-Run `ng build layout` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Publishing
-
-After building your library with `ng build layout`, go to the dist folder `cd dist/layout` and run `npm publish`.
-
-## Running unit tests
-
-Run `ng test layout` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.

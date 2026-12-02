@@ -1,16 +1,16 @@
 @if (authenticated) {
-    <button class="user-image" (click)="onClick()">
+    <button type="button" class="user-image" (click)="onClick()" [attr.aria-label]="'Profile' | translate">
         @if (imageUrl && !imageFailed) {
-            <img [src]="imageUrl" (error)="onImageError()"/>
+            <img [src]="imageUrl" alt="" (error)="onImageError()"/>
         } @else if (initials) {
             <span class="user-image-initials">{{ initials }}</span>
         } @else {
-            <mat-icon class="user-image-fallback">account_circle</mat-icon>
+            <juice-icon class="user-image-fallback" name="circle-user" size="100%" />
         }
     </button>
 } @else {
-    <button mat-button class="login-button" (click)="login()">
-        <mat-icon>login</mat-icon>
+    <button type="button" juiceButton variant="ghost" class="login-button" (click)="login()">
+        <juice-icon name="log-in" [size]="16" />
         {{ 'Login' | translate }}
     </button>
 }
