@@ -20,6 +20,10 @@ export class MenuItem {
     wrapper: boolean = false;
     /** Go-to keys, such as `g s`. */
     shortcut?: string;
+    /** Other paths whose pages are this entry's, as written (`:tenant` not yet replaced): see {@link Menu.activePaths}. */
+    rawActivePaths: string[];
+    /** {@link rawActivePaths} for the tenant on display. */
+    activePaths: string[];
     /**
      * Whether it was made as a group (it had children, or children to load), even if none is left for this user: a
      * group without a link has no page of its own, also once empty.
@@ -40,6 +44,8 @@ export class MenuItem {
         this.canDisplay = menu.canDisplay??[];
         this.inMenu = menu.inMenu ?? true;
         this.shortcut = menu.shortcut;
+        this.rawActivePaths = [...(menu.activePaths ?? [])];
+        this.activePaths = [...this.rawActivePaths];
         this.grouping = this.children.length > 0 || !!menu.loadChildren;
     }
 
@@ -55,7 +61,8 @@ export class MenuItem {
             replaceChildRouterLink: true,
             canDisplay: (route.data!['menuDisplay'] as boolean | any[]),
             inMenu: route.data!['menuInMenu'],
-            shortcut: route.data!['menuShortcut']
+            shortcut: route.data!['menuShortcut'],
+            activePaths: route.data!['menuActivePaths']
         });
         menu.wrapper = !!route.data!['menuWrapper'];
         return menu;
@@ -89,8 +96,10 @@ export class MenuItem {
                 item.injectTenant(tenant);
             }else{
                 item.routerLink = item.rawRouterLink.injectTenant(tenant);
+                item.activePaths = item.rawActivePaths.map(p => p.injectTenant(tenant));
             }
         });
+        this.activePaths = this.rawActivePaths.map(p => p.injectTenant(tenant));
         // A group without a link stays without one ('' would otherwise become '/', the home page); '/' is a link.
         this.routerLink = this.grouping && !this.rawRouterLink
             ? '' : this.rawRouterLink.injectTenant(tenant);
@@ -113,7 +122,13 @@ export interface Menu {
      */
     inMenu?: boolean,
     /** Go-to keys the shell binds to the item: `g` then one letter, such as `g s`. Shown in the page switcher. */
-    shortcut?: string
+    shortcut?: string,
+    /**
+     * Other paths whose pages are this entry's: the menu marks it (and opens its group) on them and the pages under them, as on its
+     * own link. For a link that redirects, such as `/notifications/go/routes` leading to `/notifications/tenants/{id}/routes`.
+     * A `*` segment matches any one segment; `:tenant` is the tenant, as in links. Route data: `menuActivePaths`.
+     */
+    activePaths?: string[]
 }
 
 export type Menus = Menu[];

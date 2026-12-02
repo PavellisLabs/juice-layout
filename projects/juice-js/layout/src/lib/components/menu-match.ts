@@ -38,15 +38,31 @@ export function pathOf(url: UrlTree): string {
  * longest prefix of the URL. A page under another one (`/alerts/rules` beside `/alerts`) takes the mark from it; the
  * home page and the tenant's root only match themselves. Null when no entry matches.
  */
-export function mostSpecificLink(router: Router, entries: readonly { link: string | null | undefined, rawLink?: string | null }[]): string | null {
+export function mostSpecificLink(router: Router,
+    entries: readonly { link: string | null | undefined, rawLink?: string | null, activePaths?: readonly string[] }[]): string | null {
   const current = pathOf(router.parseUrl(router.url));
   let best: string | null = null;
+  let bestScore = -1;
   for (const entry of entries) {
     if (!entry.link) continue;
     const path = pathOf(router.parseUrl(entry.link));
     const exactOnly = path === '/' || isRoot(entry.rawLink);
     const matches = current === path || (!exactOnly && current.startsWith(path + '/'));
-    if (matches && (best === null || path.length > best.length)) best = path;
+    // An entry's other paths (MenuItem.activePaths) mark it as its own link does; the longest match wins either way.
+    const score = Math.max(matches ? path.length : -1, ...(entry.activePaths ?? []).map(p => patternMatch(current, p)));
+    if (score > bestScore) { best = path; bestScore = score; }
   }
   return best;
+}
+
+/**
+ * How specific a match of `pattern` (an entry's other path: `*` is any one segment) is on the path `current`: the pattern's length when
+ * `current` is the pattern or a page under it, -1 otherwise. A pattern of no segment (`/`, ``) matches nothing.
+ */
+export function patternMatch(current: string, pattern: string): number {
+  const want = pattern.replace(/[?#].*$/, '').split('/').filter(s => !!s);
+  if (want.length === 0) return -1;
+  const have = current.split('/').filter(s => !!s);
+  if (have.length < want.length) return -1;
+  return want.every((s, i) => s === '*' || s === have[i]) ? want.join('/').length + 1 : -1;
 }
