@@ -7,6 +7,10 @@ on:
       - '*.md'
   workflow_dispatch:
 
+env:
+  NX_DAEMON: 'false'
+  NX_NO_CLOUD: 'true'
+
 jobs:
   build:
 
@@ -18,6 +22,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
@@ -26,8 +32,13 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: '@juice-js'
       - run: npm ci
+      - run: npm run test:tools
+      - run: npm run lint
       - run: npm run build @juice-js/core --if-present
       - run: npm run build @juice-js/localize --if-present
+      - run: node tools/run-if-exists.mjs run projects/juice-js/design-tokens/build.mjs
+      - run: npm run build @juice-js/icons --if-present
+      - run: npm run build @juice-js/ui --if-present
       - run: npm run build @juice-js/layout --if-present
       - run: npm run build @juice-js/auth --if-present
       - run: npm run build @juice-js/tenant --if-present

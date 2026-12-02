@@ -1,0 +1,28 @@
+{
+  "name": "@juice-js/icons",
+  "version": "1.0.0",
+  "description": "Juice icons: an inline SVG icon component over the lucide data package",
+  "author": "jack@creatorflow.io",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/PavellisLabs/juice-layout/issues"
+  },
+  "homepage": "https://github.com/PavellisLabs/juice-layout#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PavellisLabs/juice-layout.git"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "lucide": "^1.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

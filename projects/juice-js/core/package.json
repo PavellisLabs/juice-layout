@@ -17,7 +17,12 @@
     "url": "git+https://github.com/PavellisLabs/juice-layout.git"
   },
   "peerDependencies": {
-
+    "@angular/material": "^22.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/material": {
+      "optional": true
+    }
   },
   "dependencies": {
     "tslib": "^2.3.0"

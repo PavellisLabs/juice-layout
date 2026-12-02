@@ -12,6 +12,15 @@
       "@juice-js/layout": [
         "dist/juice-js/layout"
       ],
+      "@juice-js/icons": [
+        "dist/juice-js/icons"
+      ],
+      "@juice-js/ui": [
+        "dist/juice-js/ui"
+      ],
+      "@juice-js/ui/theme": [
+        "dist/juice-js/ui/theme"
+      ],
       "@juice-js/notifications": [
         "dist/juice-js/notifications"
       ],
