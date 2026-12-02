@@ -75,10 +75,12 @@ export class PageComponent {
     public switcher: PageSwitcherService,
     private breakpointObserver: BreakpointObserver,
     cdr: ChangeDetectorRef) {
-    breakpointObserver.observe([
-      Breakpoints.HandsetLandscape,
-      Breakpoints.HandsetPortrait
-    ]).subscribe(result => {
+    const handset = [Breakpoints.HandsetLandscape, Breakpoints.HandsetPortrait];
+    // The mode before the first render, from the media queries as they are now: drawn as desktop and then switched to a
+    // phone's (the observer's answer arriving after first paint) shifted the whole page on a cold load at 390px.
+    this.isMobile = breakpointObserver.isMatched(handset);
+    this.isSnavOpenned = !this.isMobile;
+    breakpointObserver.observe(handset).subscribe(result => {
       this.isMobile = result.matches;
       this.isSnavOpenned = !this.isMobile;
       cdr.markForCheck();
