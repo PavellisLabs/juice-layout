@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "@juice-js/layout",
+  "root": "projects/juice-js/layout",
+  "tags": ["scope:shared", "type:layout"],
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "ng build @juice-js/layout", "cwd": "{workspaceRoot}" }, "outputs": ["{workspaceRoot}/dist/juice-js/layout"] },
+    "test": { "executor": "nx:run-commands", "options": { "command": "ng test @juice-js/layout --watch=false --browsers=ChromeHeadless", "cwd": "{workspaceRoot}" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "eslint --max-warnings 0 projects/juice-js/layout", "cwd": "{workspaceRoot}" } }
+  }
+}

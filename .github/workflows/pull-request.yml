@@ -1,0 +1,29 @@
+name: Pull request
+
+on:
+  pull_request:
+    branches: [ alpha, beta, master, main, "2.x" ]
+    paths-ignore:
+      - '*.md'
+
+env:
+  NX_DAEMON: 'false'
+  NX_NO_CLOUD: 'true'
+
+jobs:
+  affected:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      # Module boundaries, the Material-free checks and the tools' own tests.
+      - run: npm run test:tools
+      # Lint, build and test only what the PR touches, plus its dependants.
+      - run: npx nx affected -t lint build test --base=origin/${{ github.base_ref }} --head=HEAD
+        env:
+          CI: true

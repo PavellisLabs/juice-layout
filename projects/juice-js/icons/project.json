@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "@juice-js/icons",
+  "root": "projects/juice-js/icons",
+  "tags": ["scope:shared", "type:icons"],
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "ng build @juice-js/icons", "cwd": "{workspaceRoot}" }, "outputs": ["{workspaceRoot}/dist/juice-js/icons"] },
+    "test": { "executor": "nx:run-commands", "options": { "command": "ng test @juice-js/icons --watch=false --browsers=ChromeHeadless", "cwd": "{workspaceRoot}" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "eslint --max-warnings 0 projects/juice-js/icons", "cwd": "{workspaceRoot}" } }
+  }
+}

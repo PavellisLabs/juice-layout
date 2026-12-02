@@ -1,0 +1,31 @@
+{
+  "name": "@juice-js/ui",
+  "version": "1.0.0",
+  "description": "Juice UI primitives and theme service, Material-free",
+  "author": "jack@creatorflow.io",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/PavellisLabs/juice-layout/issues"
+  },
+  "homepage": "https://github.com/PavellisLabs/juice-layout#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PavellisLabs/juice-layout.git"
+  },
+  "peerDependencies": {
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@juice-js/design-tokens": "^1.0.0",
+    "@juice-js/icons": "^1.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}
