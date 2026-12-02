@@ -11,7 +11,7 @@ export interface PageCrumb { label: string; link?: readonly unknown[] | string }
  * .jc-spacer, .jc-sr-only), which read only CSS variables, each with a fallback.
  */
 @Component({
-  selector: 'jc-page-header',
+  selector: 'jc-page-header, juice-page-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
@@ -32,3 +32,6 @@ export class PageHeader {
   readonly subtitle = input<string | null>(null);
   readonly crumbs = input<readonly PageCrumb[]>([]);
 }
+
+/** `<juice-page-header title>`: the same component as {@link PageHeader} (`jc-page-header`). */
+export const JuicePageHeader = PageHeader;

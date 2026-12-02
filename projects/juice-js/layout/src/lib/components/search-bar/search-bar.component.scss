@@ -1,35 +1,35 @@
-@use '@angular/material' as mat;
-
-.search-container{
+.search-container {
     width: 200px;
     min-width: 150px;
     height: 100%;
-    margin-left: 2rem;
-    margin-right: 2rem;
+    margin: 0 var(--juice-space-6);
     position: relative;
     display: flex;
     align-items: center;
-    transition: width 0.2s ease-in-out;
+    transition: width var(--juice-duration-normal) var(--juice-ease-standard);
+    animation: juice-search-in var(--juice-duration-fast) var(--juice-ease-standard);
 
-    input{
-        border: none;
-        border-radius: 100px;
-        padding: 5px 3em 5px 16px;
-        line-height: normal;
-        font-size: 1rem;
+    input {
+        box-sizing: border-box;
         width: 100%;
         max-width: 240px;
-        &:focus{
-            border: 0;
+        height: var(--juice-control-height-sm);
+        padding: 0 2.25em 0 2.25em;
+        border: 1px solid var(--juice-color-border);
+        border-radius: var(--juice-radius-full);
+        background: var(--juice-color-surface-sunken);
+        color: var(--juice-color-text);
+        font: inherit;
+        font-size: var(--juice-text-sm);
+        &:focus {
             outline: none;
         }
-        // The keyboard ring the shell's other controls have (layout.theme()'s --juice-focus).
-        &:focus-visible{
-            outline: 2px solid var(--juice-focus, currentcolor);
+        &:focus-visible {
+            outline: 2px solid var(--juice-color-focus-ring);
             outline-offset: 2px;
         }
         // A 40px touch target on a phone.
-        @media (max-width: 599.98px){
+        @media (max-width: 599.98px) {
             min-height: 40px;
         }
     }
@@ -37,23 +37,40 @@
     input[type="search"]::-webkit-search-cancel-button,
     input[type="search"]::-webkit-search-results-button,
     input[type="search"]::-webkit-search-results-decoration {
-        -webkit-appearance:none;
+        -webkit-appearance: none;
     }
 
-    &:focus-within, &:has(.mat-icon){
+    &:focus-within, &:has(.clear) {
         width: 240px;
     }
 
-    .mat-icon{
+    .search-icon {
         position: absolute;
-        right: 0.7rem;
-        font-size: 1.4rem;
+        left: .75em;
+        color: var(--juice-color-text-muted);
+        pointer-events: none;
+    }
+
+    .clear {
+        position: absolute;
+        right: .25rem;
+        display: inline-flex;
+        padding: .25rem;
+        border: 0;
+        border-radius: var(--juice-radius-full);
+        background: transparent;
+        color: var(--juice-color-text-muted);
         cursor: pointer;
+        &:hover { color: var(--juice-color-text); }
+        &:focus-visible { outline: 2px solid var(--juice-color-focus-ring); }
     }
 
     @media screen and (max-width: 600px) {
-        margin-left: 0.5rem;
-        margin-right: 0.5rem;
+        margin: 0 var(--juice-space-2);
     }
 }
 
+@keyframes juice-search-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

@@ -1,12 +1,11 @@
-import { Component, NO_ERRORS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
+import { provideRouter, Router } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { MenuItem, MenuService, TenantService } from '@juice-js/core';
 import { Subject } from 'rxjs';
 import { NavMenuComponent } from './nav-menu.component';
 import { LayoutService } from '../../layout.service';
-import { MenuBadgeComponent } from '../menu-badge/menu-badge.component';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
 @Component({ template: '', standalone: true })
@@ -23,8 +22,7 @@ describe('NavMenuComponent (zoneless)', () => {
   beforeEach(() => {
     menu = new Subject<MenuItem[]>();
     TestBed.configureTestingModule({
-      declarations: [NavMenuComponent, MenuBadgeComponent],
-      imports: [TranslatePipe, RouterLink, RouterLinkActive],
+      imports: [NavMenuComponent],
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
@@ -33,7 +31,6 @@ describe('NavMenuComponent (zoneless)', () => {
         { provide: TenantService, useValue: { getTenantIdentifier: () => Promise.resolve('') } },
         { provide: LayoutService, useValue: { settingUrl: () => undefined, isMenuOpen: () => false } },
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     });
     fixture = TestBed.createComponent(NavMenuComponent);
     fixture.autoDetectChanges();
@@ -64,8 +61,8 @@ describe('NavMenuComponent (zoneless)', () => {
       new MenuItem({ id: 'i', label: 'Inbox', routerLink: '/inbox', icon: 'inbox', order: 2, children: [] }),
     ]);
     await fixture.whenStable();
-    const active = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-list-item.active'))
-      .map(e => e.querySelector('[matListItemTitle]')?.textContent?.trim());
+    const active = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a.juice-nav__item.active'))
+      .map(e => e.querySelector('.juice-nav__label')?.textContent?.trim());
     for (const url of ['/dashboard', '/dashboard/42?tab=2#top', '/go/dashboard']) {
       await router.navigateByUrl(url);
       await fixture.whenStable();
@@ -91,8 +88,8 @@ describe('NavMenuComponent (zoneless)', () => {
         activePaths: ['/n/tenants/*/mutes'] }),
     ]);
     await fixture.whenStable();
-    const active = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-list-item.active'))
-      .map(e => e.querySelector('[matListItemTitle]')?.textContent?.trim());
+    const active = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a.juice-nav__item.active'))
+      .map(e => e.querySelector('.juice-nav__label')?.textContent?.trim());
     for (const [url, marked] of [['/n/go/routes', 'Routes'], ['/n/tenants/9/routes/ops', 'Routes'], ['/n/tenants/9/mutes', 'Mutes']]) {
       await router.navigateByUrl(url);
       await fixture.whenStable();
@@ -128,12 +125,20 @@ describe('NavMenuComponent (zoneless)', () => {
     expect(marked()).toEqual(['alerts']);
   });
 
-  it('names the collapse button', async () => {
-    fixture.componentInstance.isMobile = false;
+  it('folded, keeps each entry\'s name for a screen reader and as a tooltip', async () => {
+    menu.next([new MenuItem({ id: 'inbox', label: 'Inbox', routerLink: '/inbox', icon: 'inbox', order: 1, children: [] })]);
+    fixture.componentInstance.isExpanded = false;
     fixture.changeDetectorRef.markForCheck();
     await fixture.whenStable();
-    const button = (fixture.nativeElement as HTMLElement).querySelector('.bottom-menu button')!;
-    expect(button.getAttribute('aria-label')).toMatch(/^(Collapse|Expand) menu$/);
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('a.juice-nav__item')!;
+    expect(link.textContent?.trim()).toBe('Inbox');
+    expect(link.querySelector('.juice-nav__label')!.classList).toContain('juice-sr-only');
+    expect(link.getAttribute('title')).toBe('Inbox');
+  });
+
+  it('is a navigation landmark named Menu', async () => {
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('nav')!.getAttribute('aria-label')).toBe('Menu');
   });
 
   it('draws a count set for an entry, and follows it without a DOM event', async () => {
@@ -157,7 +162,7 @@ describe('NavMenuComponent (zoneless)', () => {
       fixture.changeDetectorRef.markForCheck();
       await fixture.whenStable();
       expect(badge()?.classList.contains('folded')).withContext(`expanded: ${expanded}`).toBe(!expanded);
-      expect(!!badge()?.closest('[matListItemTitle]')).withContext(`expanded: ${expanded}`).toBe(expanded);
+      expect(!!badge()?.closest('.juice-nav__label')).withContext(`expanded: ${expanded}`).toBe(expanded);
     }
   });
 });

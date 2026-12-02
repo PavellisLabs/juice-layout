@@ -1,53 +1,31 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { JuiceIcon } from '@juice-js/icons';
+import { JuiceIconButton } from '@juice-js/ui';
+import { ThemeService } from '@juice-js/ui/theme';
 import { LayoutService } from '../../layout.service';
 import { ThemeMode } from '../../layout.config';
 
+const ICONS: Record<ThemeMode, string> = { [ThemeMode.Light]: 'sun', [ThemeMode.Dark]: 'moon', [ThemeMode.Auto]: 'sun-moon' };
+const NAMES: Record<ThemeMode, string> = { [ThemeMode.Light]: 'Light', [ThemeMode.Dark]: 'Dark', [ThemeMode.Auto]: 'Adaptive' };
+
+/** The theme button: Adaptive (follows the system), Light, Dark, in turn. ThemeService applies it to the page. */
 @Component({
     selector: 'juice-dark-mode',
     templateUrl: './dark-mode.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [TranslatePipe, JuiceIcon, JuiceIconButton],
 })
 export class DarkModeComponent{
+  private readonly service = inject(LayoutService);
+  private readonly theme = inject(ThemeService);
   ThemeMode: typeof ThemeMode = ThemeMode;
-  prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-  constructor(private service: LayoutService) { 
-    this.prefersDark.addEventListener("change", e => {
-      this.initTheme(e.matches);
-    });
-    this.initTheme(this.prefersDark.matches);
-  }
-  icons = new Map<ThemeMode, string>([
-    [ThemeMode.Light, "light_mode"],
-    [ThemeMode.Dark, "dark_mode"],
-    [ThemeMode.Auto, "adjust"]
-  ]);
-  names = new Map<ThemeMode, string>([
-    [ThemeMode.Light, "Light"],
-    [ThemeMode.Dark, "Dark"],
-    [ThemeMode.Auto, "Adaptive"]
-  ]);
 
-  name: string = "";
-
-  icon: string = "light_mode";
+  readonly mode = computed(() => { this.theme.mode(); return this.service.getThemeMode(); });
+  readonly icon = computed(() => ICONS[this.mode()] ?? 'sun-moon');
+  readonly name = computed(() => NAMES[this.mode()] ?? '');
 
   toggleDarkMode(){
     this.service.toggleDarkMode();
-    this.initTheme(this.prefersDark.matches);
-  }
-
-  initTheme(prefersDark: boolean = false){
-    var mode = this.service.getThemeMode();
-    var scheme = mode == ThemeMode.Auto ? prefersDark ? ThemeMode.Dark : ThemeMode.Light
-       : mode;
-
-    document.body.classList.remove("dark");
-
-    if(scheme == ThemeMode.Dark){
-      document.body.classList.add(scheme);
-    }
-    this.icon = this.icons.get(mode)??"";
-    this.name = this.names.get(mode)??"";
   }
 }

@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { ProfileDialogService } from '@juice-js/layout';
 import { UserProfileComponent } from './user-profile.component';
 
+/** The playground's own profile dialog, in place of the layout's: layout 3 opens it with the CDK Dialog. */
 @Injectable()
 export class CustomUserProfileDialogService extends ProfileDialogService {
-    constructor(matDialog: MatDialog) {
-        super(matDialog);
+    constructor(dialog: Dialog) {
+        super(dialog);
     }
-    async open(data: string): Promise<any> {
-        return this.matDialog.open(UserProfileComponent, {position: { top: '50px', right: '10px'}});
+    async open(_data: string): Promise<DialogRef<unknown, unknown>> {
+        return this.matDialog.open(UserProfileComponent, { ariaLabelledBy: 'app-profile-title', ariaModal: true }) as DialogRef<unknown, unknown>;
     }
 }

@@ -1,7 +1,7 @@
 {
   "name": "@juice-js/layout",
   "version": "1.0.0",
-  "description": "Juice layout",
+  "description": "Juice layout: the Material-free app shell (CDK and @juice-js/ui), side menu, page switcher and layout primitives",
   "author": "jack@creatorflow.io",
   "license": "MIT",
   "bugs": {
@@ -17,15 +17,28 @@
     "url": "git+https://github.com/PavellisLabs/juice-layout.git"
   },
   "peerDependencies": {
-    "tslib": "^2.3.0",
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "@ngx-translate/core": "^18.0.0",
+    "angular-oauth2-oidc": "^22.0.0",
+    "lucide": "^1.0.0",
     "@juice-js/core": "^1.0.0",
-    "@juice-js/localize": "^1.0.0"
+    "@juice-js/design-tokens": "^1.0.0",
+    "@juice-js/icons": "^1.0.0",
+    "@juice-js/ui": "^1.0.0"
   },
-  "dependencies": {},
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
   "sideEffects": false,
   "exports": {
     ".": {
-      "sass": "./styles/_theming.scss"
+      "sass": "./styles/_index.scss"
+    },
+    "./shell": {
+      "sass": "./styles/_shell.scss"
     },
     "./page-header": {
       "sass": "./styles/_page-header.scss"

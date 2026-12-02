@@ -1,0 +1,30 @@
+// The layout's global styles without the tokens: the page frame, the dialog panels (page switcher, profile) and scrollbars. Plain
+// CSS reading only --juice-* variables. `@use '@juice-js/layout'` includes it with the tokens; use it alone
+// (`@use '@juice-js/layout/shell'`) when the app emits the tokens itself.
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html, body, app-root, juice-standard-workspace, app-page { height: 100%; margin: 0; }
+app-root, juice-standard-workspace, app-page { display: block; }
+body {
+  background: var(--juice-color-bg);
+  color: var(--juice-color-text);
+  font-family: var(--juice-font-sans);
+  font-size: var(--juice-text-md);
+  line-height: var(--juice-leading-md, 1.5);
+}
+
+// The CDK dialogs the shell opens (the page switcher, the profile): the panel brings the surface.
+.juice-dialog-panel { max-height: calc(100vh - 2rem); }
+.juice-page-switcher-panel .cdk-dialog-container {
+  overflow: hidden;
+  border: 1px solid var(--juice-panel-border);
+  border-radius: var(--juice-panel-radius);
+  background: var(--juice-panel-bg);
+  color: var(--juice-panel-fg);
+  box-shadow: var(--juice-shadow-overlay);
+}
+.cdk-overlay-dark-backdrop { background: color-mix(in srgb, var(--juice-color-overlay, #000) 40%, transparent); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--juice-color-border-strong); border-radius: 10px; }
+::-webkit-scrollbar-track { background: transparent; }

@@ -1,35 +1,22 @@
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * The content below * * * * * * * * * * * -->
-<!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * -->
-<!-- * * * * * * * * * * and can be replaced. * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * Delete the template below * * * * * * * * * * -->
-<!-- * * * * * * * to get started with your project! * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<div class="container" [class.mobile]="isMobile" [class.settling]="settling">
-  <a class="skip-link" href="#main-content" (click)="skipToContent($event)">{{ 'Skip to content' | translate }}</a>
-  <!-- Toolbar -->
-  <mat-toolbar color="primary" [style.height]="toolbarHeight()">
+<juice-shell [skipLabel]="'Skip to content' | translate" [mainLandmark]="service.mainLandmark()" [class.mobile]="isMobile">
+  <juice-header juiceShellHeader>
     @if (isMobile) {
-      <button mat-icon-button (click)="toggleSidenav()" class="m-r" [attr.aria-label]="'Menu' | translate"
+      <button type="button" juiceIconButton (click)="toggleSidenav()" [attr.aria-label]="'Menu' | translate"
         [attr.aria-expanded]="isSnavOpenned">
-        <mat-icon aria-hidden="true" fontIcon="menu"></mat-icon>
+        <juice-icon name="menu" [size]="20" />
       </button>
-    }
-    @if (!isMobile) {
-      <a [routerLink]="['/',service.tenantIdentifier]" class="nav-link home" [attr.aria-label]="service.brandName() || ('Home' | translate)">
-        <img height="40" alt="" [src]="service.brandLogo()" class="p-r" />
+    } @else {
+      <a [routerLink]="['/', service.tenantIdentifier]" class="home" [attr.aria-label]="service.brandName() || ('Home' | translate)">
+        <img height="32" alt="" [src]="service.brandLogo()" />
       </a>
-    }
-    @if (!isMobile) {
-      <span>{{service.brandName()}}</span>
+      <span class="brand">{{ service.brandName() }}</span>
     }
     <juice-search-bar></juice-search-bar>
-    <span class="toolbar-spacer "></span>
+    <span class="juice-header__spacer"></span>
     @if (switcher.isEnabled) {
-      <button mat-icon-button (click)="switcher.open()" data-testid="page-switcher-open"
-        matTooltip="{{ 'Go to page' | translate }} (Ctrl+K)" [attr.aria-label]="'Go to page' | translate">
-        <mat-icon>manage_search</mat-icon>
+      <button type="button" juiceIconButton (click)="switcher.open()" data-testid="page-switcher-open"
+        [attr.title]="('Go to page' | translate) + ' (Ctrl+K)'" [attr.aria-label]="'Go to page' | translate">
+        <juice-icon name="text-search" [size]="18" />
       </button>
     }
     @for (item of toolbarItems; track $index) {
@@ -38,28 +25,30 @@
     <juice-palette-switch></juice-palette-switch>
     <juice-dark-mode></juice-dark-mode>
     <juice-user-profile></juice-user-profile>
-  </mat-toolbar>
+  </juice-header>
 
-  <mat-sidenav-container>
-    <mat-sidenav [@.disabled]="settling" [opened]="isSnavOpenned" (closed)="isSnavOpenned = false" #snav
-      (navigate)="hideSidenavOnMobile" (click)="hideSidenavOnMobile" (swipeRight)="hideSidenavOnMobile"
-      [mode]="isMobile ? 'over': 'side' "
-      [@menuTransition]=" menu.isExpanded ? 'expand' : 'collapsed' " [fixedInViewport]="true"
-      [style.top]="isMobile ? toolbarHeight():0">
-      <juice-nav-menu #menu [class.menu-expanded]="isSnavOpenned"
-      [class.menu-collapsed]="!isSnavOpenned"></juice-nav-menu>
-    </mat-sidenav>
+  @if (!isMobile) {
+    <juice-sidebar juiceShellSidebar [collapsed]="!service.menuOpen()" (collapsedChange)="onCollapsedChange($event)"
+      [collapseLabel]="'Collapse menu' | translate" [expandLabel]="'Expand menu' | translate">
+      <juice-nav-menu #menu [isExpanded]="service.menuOpen()"></juice-nav-menu>
+      @if (menu.settingUrl) {
+        <a juiceSidebarFooter [href]="menu.settingUrl" [attr.aria-label]="'Settings' | translate" [attr.title]="'Settings' | translate">
+          <juice-icon name="settings" [size]="18" />
+        </a>
+      }
+    </juice-sidebar>
+  }
 
-    <mat-sidenav-content id="main-content" [attr.role]="service.mainLandmark() ? 'main' : null" tabindex="-1" style="margin-left: 0;">
-      <router-outlet (activate)="onPageActivate($event)" (deactivate)="onPageDeactivate()"></router-outlet>
-    </mat-sidenav-content>
+  <router-outlet (activate)="onPageActivate($event)" (deactivate)="onPageDeactivate()"></router-outlet>
+</juice-shell>
 
-  </mat-sidenav-container>
-</div>
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * The content above * * * * * * * * * * * -->
-<!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * -->
-<!-- * * * * * * * * * * and can be replaced. * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * End of Placeholder * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
+@if (isMobile) {
+  <juice-side-panel [(open)]="isSnavOpenned" [label]="'Menu' | translate">
+    <juice-nav-menu #mobileMenu [isExpanded]="true" (click)="hideSidenavOnMobile()"></juice-nav-menu>
+    @if (mobileMenu.settingUrl) {
+      <a class="mobile-settings" [href]="mobileMenu.settingUrl">
+        <juice-icon name="settings" [size]="18" /> {{ 'Settings' | translate }}
+      </a>
+    }
+  </juice-side-panel>
+}

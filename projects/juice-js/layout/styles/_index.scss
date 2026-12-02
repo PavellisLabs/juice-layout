@@ -1,0 +1,12 @@
+// juice-layout 3: the design tokens and the layout's global styles, once, in the app's global styles:
+//
+//   @use '@juice-js/layout';
+//
+// No Material. A 2.x page still on Material follows the tokens with the bridge:
+//   @use '@juice-js/design-tokens' as tokens;
+//   @include tokens.material-bridge();
+@use '@juice-js/design-tokens' as tokens;
+@use 'shell';
+@use 'page-header';
+
+@include tokens.css();

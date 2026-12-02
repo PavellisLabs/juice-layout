@@ -1,144 +1,103 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, Type, afterNextRender, effect, inject, untracked } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { LAYOUT_TOOLBAR_ITEMS } from '../layout.config';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, Type, effect, inject, untracked } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
+import { Overlay } from '@angular/cdk/overlay';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { TranslatePipe } from '@ngx-translate/core';
+import { JuiceIcon } from '@juice-js/icons';
+import { JuiceIconButton } from '@juice-js/ui';
+import { LAYOUT_TOOLBAR_ITEMS } from '../layout.config';
 import { LayoutService } from '../layout.service';
 import { SearchService } from '../services/search.service';
 import { PageSwitcherService } from '../services/page-switcher.service';
 import { PageSwitcherComponent } from '../components/page-switcher/page-switcher.component';
-import {
-  trigger,
-  state,
-  style,
-  animate,
-  transition,
-  // ...
-} from '@angular/animations';
+import { NavMenuComponent } from '../components/nav-menu/nav-menu.component';
+import { SearchBarComponent } from '../components/search-bar/search-bar.component';
+import { PaletteSwitchComponent } from '../components/palette-switch/palette-switch.component';
+import { DarkModeComponent } from '../components/dark-mode/dark-mode.component';
+import { UserProfileComponent } from '../components/user-profile/user-profile.component';
+import { JuiceShell } from '../shell/shell';
+import { JuiceHeader, JuiceSidebar } from '../shell/regions';
+import { JuiceSidePanel } from '../shell/side-panel';
 
-/** How long after the first render the shell stays without animations: the menu and the first page arrive in it. */
-const SettleMs = 600;
-
+/**
+ * The standard workspace: the route shell of a Juice app. The header (brand, search, page switcher, the app's toolbar items,
+ * accent, theme, profile), the side menu (folded or not, remembered under `IS_MENU_OPEN`; a panel over the page on a phone) and the
+ * routed page. Use it as a route's component: `{ path: '', component: PageComponent, children: [...] }`.
+ */
 @Component({
-    selector: 'app-page',
+    selector: 'juice-standard-workspace, app-page',
     templateUrl: './page.component.html',
     styleUrls: ['./page.component.scss'],
-    animations: [
-        trigger('menuTransition', [
-            state('expand', style({
-                width: '220px'
-            })),
-            state('collapsed', style({
-                width: '60px'
-            })),
-            transition('* => collapsed', [
-                animate('0.15s')
-            ]),
-            transition('* => expand', [
-                animate('0.15s')
-            ])
-        ]),
-        trigger('contentTransition', [
-            state('expand', style({
-                "margin-left": "60px"
-            })),
-            state('collapsed', style({
-                "margin-left": "220px"
-            })),
-            state("full", style({
-                "margin-left": "0"
-            })),
-            transition('* => collapsed', [
-                animate('0.15s')
-            ]),
-            transition('* => expand', [
-                animate('0.15s')
-            ])
-        ])
-    ],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterOutlet, RouterLink, NgComponentOutlet, TranslatePipe, JuiceIcon, JuiceIconButton, JuiceShell, JuiceHeader,
+      JuiceSidebar, JuiceSidePanel, NavMenuComponent, SearchBarComponent, PaletteSwitchComponent, DarkModeComponent,
+      UserProfileComponent],
 })
 export class PageComponent {
   /** The app's own toolbar items ({@link LAYOUT_TOOLBAR_ITEMS}). */
   readonly toolbarItems: Type<unknown>[] = inject(LAYOUT_TOOLBAR_ITEMS, { optional: true }) ?? [];
+  readonly service = inject(LayoutService);
+  /** The page switcher: its keys are live while the shell is, and the shell shows it (see the constructor). */
+  readonly switcher = inject(PageSwitcherService);
+  private readonly search = inject(SearchService);
   isMobile: boolean = false;
+  /** On a phone: whether the menu panel is open. */
   isSnavOpenned: boolean = false;
-  /**
-   * True while the shell is first drawn: the sidenav's width, its mode and the menu's open groups settle with no
-   * animation (an animated settle on load shifts the page under the reader).
-   */
-  settling = true;
 
-  constructor(public service: LayoutService,
-    private search: SearchService,
-    /** The page switcher: its keys are live while the shell is, and the shell shows it (see the constructor). */
-    public switcher: PageSwitcherService,
-    private breakpointObserver: BreakpointObserver,
-    cdr: ChangeDetectorRef) {
+  constructor() {
+    const breakpointObserver = inject(BreakpointObserver);
+    const cdr = inject(ChangeDetectorRef);
     const handset = [Breakpoints.HandsetLandscape, Breakpoints.HandsetPortrait];
     // The mode before the first render, from the media queries as they are now: drawn as desktop and then switched to a
     // phone's (the observer's answer arriving after first paint) shifted the whole page on a cold load at 390px.
     this.isMobile = breakpointObserver.isMatched(handset);
-    this.isSnavOpenned = !this.isMobile;
-    breakpointObserver.observe(handset).subscribe(result => {
+    const sub = breakpointObserver.observe(handset).subscribe(result => {
+      if (result.matches !== this.isMobile) this.isSnavOpenned = false;
       this.isMobile = result.matches;
-      this.isSnavOpenned = !this.isMobile;
       cdr.markForCheck();
     });
+    inject(DestroyRef).onDestroy(() => sub.unsubscribe());
     this.hostPageSwitcher();
-    let settleTimer: ReturnType<typeof setTimeout> | undefined;
-    afterNextRender(() => {
-      settleTimer = setTimeout(() => {
-        this.settling = false;
-        cdr.markForCheck();
-      }, SettleMs);
-    });
-    inject(DestroyRef).onDestroy(() => clearTimeout(settleTimer));
-  }
-
-  /** The skip link: moves the focus to the page, without touching the URL (the router owns it). */
-  public skipToContent(event: Event): void {
-    event.preventDefault();
-    const main = document.getElementById('main-content');
-    main?.focus();
-    main?.scrollIntoView?.();
   }
 
   /**
-   * Shows the page switcher in a dialog while it is open (the dialog brings the focus trap, Escape, the backdrop and
+   * Shows the page switcher in a CDK dialog while it is open (the dialog brings the focus trap, Escape, the backdrop and
    * gives focus back), and its keys while the shell is on screen.
    */
   private hostPageSwitcher(): void {
-    const dialog = inject(MatDialog);
+    const dialog = inject(Dialog);
+    const overlay = inject(Overlay);
     /** The dialog on display; `closing` once the switcher closed it (not Escape or the backdrop). */
-    let current: { ref: MatDialogRef<PageSwitcherComponent>, closing: boolean } | null = null;
+    let current: { ref: DialogRef<unknown, PageSwitcherComponent>, closing: boolean } | null = null;
     const show = () => {
       const shown = {
         ref: dialog.open(PageSwitcherComponent, {
-          panelClass: 'juice-page-switcher-panel',
+          panelClass: ['juice-dialog-panel', 'juice-page-switcher-panel'],
           width: '560px',
           maxWidth: 'calc(100vw - 32px)',
-          position: { top: '12vh' },
+          positionStrategy: overlay.position().global().top('12vh').centerHorizontally(),
           autoFocus: 'first-tabbable',
           restoreFocus: true,
-          // Gone at once: no closing dialog left to take the keys meant for the next one (Ctrl+K again, Escape).
-          exitAnimationDuration: 0,
+          ariaModal: true,
           ariaLabel: 'Go to page',
         }),
         closing: false,
       };
       current = shown;
-      shown.ref.afterClosed().subscribe(() => {
+      shown.ref.closed.subscribe(() => {
         if (current !== shown) return;                     // a newer one is on display
         current = null;
         if (!shown.closing) this.switcher.close();         // Escape or the backdrop
       });
     };
     inject(DestroyRef).onDestroy(this.switcher.attach());
+    inject(DestroyRef).onDestroy(() => current?.ref.close());
     effect(() => {
       const open = this.switcher.isOpen();
       if (open && (!current || current.closing)) {
-        untracked(show);                                   // only isOpen drives this effect                                            // also while the last one is still closing: at once
+        untracked(show);                                   // only isOpen drives this effect; also while the last one is closing
       } else if (!open && current && !current.closing) {
         current.closing = true;
         const closing = current.ref;
@@ -157,8 +116,9 @@ export class PageComponent {
     this.isSnavOpenned = !this.isSnavOpenned;
   }
 
-  public toolbarHeight(): string {
-    return "48px"; // this.isMobile ? "42px" : "48px";
+  /** The side menu's fold toggle: remembered under `IS_MENU_OPEN`. */
+  public onCollapsedChange(collapsed: boolean): void {
+    this.service.setMenuOpen(!collapsed);
   }
 
   /**
@@ -177,3 +137,6 @@ export class PageComponent {
     this.search.unbindPage();
   }
 }
+
+/** The standard workspace preset (`<juice-standard-workspace>`): the same class as {@link PageComponent}. */
+export const JuiceStandardWorkspace = PageComponent;

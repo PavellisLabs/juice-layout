@@ -1,8 +1,8 @@
-<h1 mat-dialog-title>Setting your profile</h1>
-<div mat-dialog-content>
-  Some settings here
-</div>
-<div mat-dialog-actions>
-  <button mat-button mat-dialog-close>Cancel</button>
-  <button mat-button mat-dialog-close cdkFocusInitial>Ok</button>
+<div class="profile">
+  <h1 id="app-profile-title">Setting your profile</h1>
+  <p>Some settings here</p>
+  <div class="actions">
+    <button type="button" juiceButton variant="ghost" (click)="close()">Cancel</button>
+    <button type="button" juiceButton variant="primary" (click)="close()">Ok</button>
+  </div>
 </div>
