@@ -34,6 +34,21 @@ describe('menu-match', () => {
       ])).toBe('/n/go/routes');
     });
 
+    it('measures a pattern on the URL, so a * standing for a long id counts as that id', async () => {
+      const id = '0193f0aa-0000-7000-8000-0000000000a1';
+      const router = await at(`/n/tenants/${id}/routes`);
+      expect(mostSpecificLink(router, [
+        { link: `/n/tenants/${id}` },
+        { link: '/n/go/routes', activePaths: ['/n/tenants/*/routes'] },
+      ])).toBe('/n/go/routes');
+    });
+
+    it('counts a page kept out of the menu by its other paths only', async () => {
+      const router = await at('/n/edit/3');
+      expect(mostSpecificLink(router, [{ link: '/n', rawLink: '/n' }, { link: '/n/edit', rawLink: '/n/edit', pathsOnly: true }])).toBe('/n');
+      expect(mostSpecificLink(router, [{ link: '/n', rawLink: '/n' }, { link: '/n/go/edit', rawLink: '/n/go/edit', activePaths: ['/n/edit'], pathsOnly: true }])).toBe('/n/go/edit');
+    });
+
     it('lets the longest match win, own link or other path', async () => {
       const router = await at('/n/tenants/7/routes');
       expect(mostSpecificLink(router, [

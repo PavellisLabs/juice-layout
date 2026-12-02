@@ -44,7 +44,10 @@ export class MenuItem {
         this.canDisplay = menu.canDisplay??[];
         this.inMenu = menu.inMenu ?? true;
         this.shortcut = menu.shortcut;
-        this.rawActivePaths = [...(menu.activePaths ?? [])];
+        // Route data is untyped: one path written as a string is a list of one; anything else is none.
+        const paths: unknown = menu.activePaths;
+        this.rawActivePaths = typeof paths === 'string' ? [paths]
+            : Array.isArray(paths) ? paths.filter((p): p is string => typeof p === 'string') : [];
         this.activePaths = [...this.rawActivePaths];
         this.grouping = this.children.length > 0 || !!menu.loadChildren;
     }
@@ -126,7 +129,9 @@ export interface Menu {
     /**
      * Other paths whose pages are this entry's: the menu marks it (and opens its group) on them and the pages under them, as on its
      * own link. For a link that redirects, such as `/notifications/go/routes` leading to `/notifications/tenants/{id}/routes`.
-     * A `*` segment matches any one segment; `:tenant` is the tenant, as in links. Route data: `menuActivePaths`.
+     * Absolute paths (from the app's root, not relative to a parent route); a `*` segment matches any one segment; `:tenant` is the
+     * tenant, as in links. Route data: `menuActivePaths`. On a page, in or out of the side menu (`inMenu: false` opens its group); a
+     * group header without a page of its own has none.
      */
     activePaths?: string[]
 }

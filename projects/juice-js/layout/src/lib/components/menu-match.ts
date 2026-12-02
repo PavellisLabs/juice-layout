@@ -38,8 +38,7 @@ export function pathOf(url: UrlTree): string {
  * longest prefix of the URL. A page under another one (`/alerts/rules` beside `/alerts`) takes the mark from it; the
  * home page and the tenant's root only match themselves. Null when no entry matches.
  */
-export function mostSpecificLink(router: Router,
-    entries: readonly { link: string | null | undefined, rawLink?: string | null, activePaths?: readonly string[] }[]): string | null {
+export function mostSpecificLink(router: Router, entries: readonly MenuEntry[]): string | null {
   const current = pathOf(router.parseUrl(router.url));
   let best: string | null = null;
   let bestScore = -1;
@@ -47,22 +46,43 @@ export function mostSpecificLink(router: Router,
     if (!entry.link) continue;
     const path = pathOf(router.parseUrl(entry.link));
     const exactOnly = path === '/' || isRoot(entry.rawLink);
-    const matches = current === path || (!exactOnly && current.startsWith(path + '/'));
-    // An entry's other paths (MenuItem.activePaths) mark it as its own link does; the longest match wins either way.
+    const matches = !entry.pathsOnly && (current === path || (!exactOnly && current.startsWith(path + '/')));
+    // An entry's other paths (MenuItem.activePaths) mark it as its own link does; the longest match wins either way, both
+    // measured on the URL (a '*' counts as the segment it stands for).
     const score = Math.max(matches ? path.length : -1, ...(entry.activePaths ?? []).map(p => patternMatch(current, p)));
     if (score > bestScore) { best = path; bestScore = score; }
   }
   return best;
 }
 
+/** An entry of the menu, for {@link mostSpecificLink}. */
+export interface MenuEntry {
+  link: string | null | undefined;
+  /** The link as written, when known (`:tenant` not yet replaced). */
+  rawLink?: string | null;
+  /** Its other paths (MenuItem.activePaths). */
+  activePaths?: readonly string[];
+  /** Only its other paths count, not its link: a page kept out of the menu, whose group opens on them. */
+  pathsOnly?: boolean;
+}
+
 /**
- * How specific a match of `pattern` (an entry's other path: `*` is any one segment) is on the path `current`: the pattern's length when
- * `current` is the pattern or a page under it, -1 otherwise. A pattern of no segment (`/`, ``) matches nothing.
+ * How specific a match of `pattern` (an absolute path, `*` being any one segment) is on the path `current`: the length of the part of
+ * `current` it matched (as a link's match is measured), when `current` is the pattern or a page under it; -1 otherwise. A pattern of no
+ * segment (`/`, ``) matches nothing.
  */
 export function patternMatch(current: string, pattern: string): number {
   const want = pattern.replace(/[?#].*$/, '').split('/').filter(s => !!s);
   if (want.length === 0) return -1;
   const have = current.split('/').filter(s => !!s);
   if (have.length < want.length) return -1;
-  return want.every((s, i) => s === '*' || s === have[i]) ? want.join('/').length + 1 : -1;
+  return want.every((s, i) => s === '*' || s === have[i]) ? have.slice(0, want.length).join('/').length + 1 : -1;
+}
+
+/**
+ * The side menu's entry on display ({@link mostSpecificLink}), provided by the menu to its groups: up to date as soon as a navigation
+ * ends, while their `activeLink` input waits for the next change detection.
+ */
+export abstract class MenuActiveLink {
+  abstract readonly activeLink: string | null;
 }

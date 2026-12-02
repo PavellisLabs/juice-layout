@@ -38,6 +38,9 @@ describe('MenuItem', () => {
 
     expect(MenuItem.fromRoute({ path: 'x', data: { menuActivePaths: ['/n/*/x'] } }).activePaths).toEqual(['/n/*/x']);
     expect(new MenuItem({ id: 'y', label: 'Y', icon: 'y', routerLink: '/y' }).activePaths).toEqual([]);
+    // Route data is untyped: a single path written as a string is one path, not one per character.
+    expect(MenuItem.fromRoute({ path: 'x', data: { menuActivePaths: '/n/*/x' } }).activePaths).toEqual(['/n/*/x']);
+    expect(MenuItem.fromRoute({ path: 'x', data: { menuActivePaths: 42 } }).activePaths).toEqual([]);
   });
 
   it('reads them from route data', () => {
