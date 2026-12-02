@@ -65,8 +65,7 @@ async function check(id, mode, accent, inject) {
 }
 
 // Findings owned by another slice, reported as warnings until fixed (remove the entry with the fix).
-//  ui-button--loading: `[juiceButton][data-loading] .juice-button__label { opacity: .6 }` drops white-on-accent below 4.5:1 (slice D).
-const KNOWN = { 'ui-button--loading': 'color-contrast' };
+const KNOWN = {};
 
 let failures = 0;
 let known = 0;
