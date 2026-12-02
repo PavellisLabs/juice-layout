@@ -1,11 +1,11 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, forwardRef, inject } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { MenuItem, MenuService, TenantService } from '@juice-js/core';
 import { LayoutService } from '../../layout.service';
 import { TooltipPosition } from '../tooltip/tooltip.directive';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { mostSpecificLink, pathOf } from '../menu-match';
+import { MenuActiveLink, MenuEntry, mostSpecificLink, pathOf } from '../menu-match';
 import { PageSwitcherService } from '../../services/page-switcher.service';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
@@ -14,9 +14,11 @@ import { MenuBadgeService } from '../../services/menu-badge.service';
     templateUrl: './nav-menu.component.html',
     styleUrls: ['./nav-menu.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    standalone: false,
+    // Its groups read the entry on display from it as soon as a navigation ends, before their activeLink input catches up.
+    providers: [{ provide: MenuActiveLink, useExisting: forwardRef(() => NavMenuComponent) }]
 })
-export class NavMenuComponent {
+export class NavMenuComponent implements MenuActiveLink {
   isExpanded = false;
   isMobile = false;
   items: MenuItem[] = [];
@@ -84,12 +86,18 @@ export class NavMenuComponent {
   activeLink: string | null = null;
 
   private refreshActive() {
-    const entries: { link: string | null | undefined, rawLink?: string | null, activePaths?: readonly string[] }[] = [];
+    const entries: MenuEntry[] = [];
     for (const item of this.menuItems) {
       if (!this.groups.has(item)) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink, activePaths: item.activePaths });
       else {
         if (item.hasOwnPage()) entries.push({ link: item.routerLink, rawLink: item.rawRouterLink, activePaths: item.activePaths });
-        for (const child of item.menuChildren()) entries.push({ link: child.routerLink, rawLink: child.rawRouterLink, activePaths: child.activePaths });
+        for (const child of item.children ?? []) {
+          // A page kept out of the menu counts by its other paths only (its group opens on them); by its link, as before, it
+          // leaves the mark to the entry it is under.
+          const hidden = child.inMenu === false;
+          if (hidden && !child.activePaths?.length) continue;
+          entries.push({ link: child.routerLink, rawLink: child.rawRouterLink, activePaths: child.activePaths, pathsOnly: hidden });
+        }
       }
     }
     this.activeLink = mostSpecificLink(this.router, entries);

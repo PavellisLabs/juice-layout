@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ExpandableMenuComponent } from './expandable-menu.component';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MenuItem } from '@juice-js/core';
+import { MenuActiveLink } from '../menu-match';
 import { MenuBadgeComponent } from '../menu-badge/menu-badge.component';
 import { MenuBadgeService } from '../../services/menu-badge.service';
 
@@ -255,5 +256,69 @@ describe('ExpandableMenuComponent', () => {
       badges.set('silences', 0);
       expect(drawn()).toEqual([]);
     });
+  });
+});
+
+// In the side menu, a group reads the entry on display from the menu (MenuActiveLink), which is current as soon as a navigation
+// ends: its activeLink input only catches up at the next change detection.
+describe('ExpandableMenuComponent in a side menu', () => {
+  let fixture: ComponentFixture<ExpandableMenuComponent>;
+  let router: Router;
+  const menu = { activeLink: null as string | null };
+
+  beforeEach(() => {
+    menu.activeLink = null;
+    TestBed.configureTestingModule({
+      declarations: [ExpandableMenuComponent, MenuBadgeComponent],
+      imports: [MatExpansionModule, MatListModule, MatIconModule, NoopAnimationsModule, RouterModule],
+      providers: [
+        provideRouter([{ path: '**', component: BlankPage }]),
+        { provide: MenuActiveLink, useValue: menu },
+      ],
+    });
+    router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(ExpandableMenuComponent);
+  });
+
+  const expanded = () => fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel).expanded;
+
+  it('opens again, closed by hand, when its header is marked by its activePaths', async () => {
+    fixture.componentInstance.item = group('/settings', [{ id: 'users', routerLink: '/settings/users' }]);
+    fixture.detectChanges();
+    fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel).close();
+    fixture.detectChanges();
+
+    menu.activeLink = '/settings';           // the menu, on /x/1/detail, by the header's activePaths
+    await router.navigateByUrl('/x/1/detail');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.headerActive).toBeTrue();
+    expect(expanded()).toBeTrue();
+  });
+
+  it('opens a group whose page kept out of the menu is marked by its activePaths', async () => {
+    fixture.componentInstance.item = group('', [{ id: 'rules', routerLink: '/rules' }, { id: 'edit', routerLink: '/go/edit', inMenu: false }]);
+    fixture.detectChanges();
+    menu.activeLink = '/go/edit';
+    await router.navigateByUrl('/n/tenants/a/edit');
+    fixture.detectChanges();
+    expect(expanded()).toBeTrue();
+  });
+
+  it('doesn\'t open again for a moment when leaving a page it was marked on, after it was closed by hand', async () => {
+    fixture.componentInstance.item = group('', [{ id: 'rules', routerLink: '/go/rules' }]);
+    menu.activeLink = '/go/rules';
+    await router.navigateByUrl('/n/tenants/a/rules');
+    fixture.detectChanges();
+    const panel = fixture.debugElement.query(By.directive(MatExpansionPanel)).injector.get(MatExpansionPanel);
+    panel.close();
+    fixture.detectChanges();
+    const opened = jasmine.createSpy('opened');
+    panel.opened.subscribe(opened);
+
+    menu.activeLink = '/logs';               // another group's page
+    await router.navigateByUrl('/logs');
+    fixture.detectChanges();
+    expect(opened).not.toHaveBeenCalled();
+    expect(expanded()).toBeFalse();
   });
 });
