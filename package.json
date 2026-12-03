@@ -1,6 +1,7 @@
 {
   "name": "juice-layout",
   "version": "1.0.0",
+  "author": "Pavellis Labs <dev@pavellis.com>",
   "scripts": {
     "ng": "ng",
     "start": "run-script-os",
