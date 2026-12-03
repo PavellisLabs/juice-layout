@@ -32,6 +32,7 @@ describe('JuiceShell', () => {
   it('puts the header and sidebar in their slots and the rest in the main content', () => {
     const shell = el().querySelector('juice-shell')!;
     expect(shell.querySelector(':scope > juice-header')).toBeTruthy();
+    expect(shell.querySelector(':scope > juice-header')!.getAttribute('role')).toBe('banner');
     const content = shell.querySelector('#main-content')!;
     expect(content.getAttribute('role')).toBe('main');
     expect(content.querySelector('juice-content p')!.textContent).toBe('Page');
