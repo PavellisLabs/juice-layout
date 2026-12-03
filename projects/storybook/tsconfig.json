@@ -7,7 +7,9 @@
     "paths": {
       "@juice-js/icons": ["projects/juice-js/icons/src/public-api.ts"],
       "@juice-js/ui": ["projects/juice-js/ui/src/public-api.ts"],
-      "@juice-js/ui/theme": ["projects/juice-js/ui/theme/src/public-api.ts"]
+      "@juice-js/ui/theme": ["projects/juice-js/ui/theme/src/public-api.ts"],
+      "@juice-js/layout": ["projects/juice-js/layout/src/public-api.ts"],
+      "@juice-js/core": ["projects/juice-js/core/src/public-api.ts"]
     }
   },
   "include": ["src/**/*.ts", "../../.storybook/*.ts"],
