@@ -26,7 +26,7 @@ describe('InboxPanelComponent', () => {
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(Array.from(element.querySelectorAll('mat-button-toggle')).map((t) => t.textContent!.replace(/\s+/g, ' ').trim()))
+    expect(Array.from(element.querySelectorAll('[juiceSegment]')).map((t) => t.textContent!.replace(/\s+/g, ' ').trim()))
       .toEqual(['All1', 'Approval1', 'General']); // the count is its own badge
     const rows = element.querySelectorAll('.inbox-item');
     expect(rows.length).toBe(2);
@@ -100,17 +100,17 @@ describe('InboxPanelComponent', () => {
       expect(items.scrollHeight).toBeGreaterThan(items.clientHeight);
       expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(Math.min(600, innerHeight * 0.8) + 1);
 
-      const toggles = Array.from(element.querySelectorAll<HTMLElement>('.inbox-groups mat-button-toggle'));
+      const toggles = Array.from(element.querySelectorAll<HTMLButtonElement>('.inbox-groups [juiceSegment]'));
       expect(toggles.length).toBe(4);
       for (const toggle of toggles) {
-        (toggle.querySelector('button') as HTMLButtonElement).focus();
-        (toggle.querySelector('button') as HTMLButtonElement).click();
+        toggle.focus();
+        toggle.click();
         fixture.detectChanges();
         // Whichever group was asked for, the service reloads the items: answer it so the list is as full as before.
         http.match((r) => r.url === `${ME}/inbox`).forEach((r) => r.flush(many));
         await fixture.whenStable();
         const tallest = Math.max(...toggles.map((t) => t.offsetHeight));
-        const label = toggle.querySelector('.mat-button-toggle-label-content') as HTMLElement;
+        const label = toggle;
         expect(bar.clientHeight).withContext(`bar height after ${toggle.textContent!.trim()}`).toBeGreaterThanOrEqual(tallest);
         expect(bar.scrollTop).withContext('bar scrollTop').toBe(0);
         const b = bar.getBoundingClientRect();

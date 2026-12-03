@@ -1,29 +1,35 @@
-<section class="inbox" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+<section class="inbox" [class.inbox--fullscreen]="closable()" [attr.aria-labelledby]="titleId">
   <header class="inbox-header">
-    <h2 class="inbox-title">{{ 'Notifications' | translate }}</h2>
-    <mat-slide-toggle class="inbox-actionable" [checked]="inbox.actionableOnly()" (change)="inbox.showActionableOnly($event.checked)">
+    <h2 class="inbox-title" [id]="titleId">{{ 'Notifications' | translate }}</h2>
+    <label class="inbox-actionable">
+      <input type="checkbox" juiceSwitch [checked]="inbox.actionableOnly()" (change)="inbox.showActionableOnly($any($event.target).checked)" />
       {{ 'Needs action' | translate }} ({{ inbox.actionableOpen() }})
-    </mat-slide-toggle>
-    <button mat-icon-button type="button" (click)="inbox.readAll()" [disabled]="!inbox.unread()"
-      [matTooltip]="'Mark all as read' | translate" [attr.aria-label]="'Mark all as read' | translate">
-      <mat-icon>done_all</mat-icon>
+    </label>
+    <button juiceIconButton type="button" (click)="inbox.readAll()" [disabled]="!inbox.unread()"
+      [juiceTooltip]="'Mark all as read' | translate" [attr.aria-label]="'Mark all as read' | translate">
+      <juice-icon name="done_all" [size]="18" />
     </button>
+    @if (closable()) {
+      <button juiceIconButton type="button" class="inbox-close" data-testid="inbox-close" (click)="closed.emit()" [attr.aria-label]="'Close' | translate">
+        <juice-icon name="close" [size]="18" />
+      </button>
+    }
   </header>
 
-  <mat-button-toggle-group class="inbox-groups" hideSingleSelectionIndicator [value]="inbox.group()" (change)="inbox.showGroup($event.value)"
+  <juice-segmented class="inbox-groups" [value]="inbox.group() ?? ALL" (valueChange)="inbox.showGroup($event === ALL ? null : $event)"
     [attr.aria-label]="'Groups' | translate">
-    <mat-button-toggle [value]="null">{{ 'All' | translate }}@if (inbox.unread()) { <span class="unread-count">{{ inbox.unread() }}</span> }</mat-button-toggle>
+    <button juiceSegment [value]="ALL">{{ 'All' | translate }}@if (inbox.unread()) { <span class="unread-count">{{ inbox.unread() }}</span> }</button>
     @for (group of inbox.counts()?.groups ?? []; track group.key) {
-      <mat-button-toggle [value]="group.key">{{ group.name }}@if (group.unread) { <span class="unread-count">{{ group.unread }}</span> }</mat-button-toggle>
+      <button juiceSegment [value]="group.key">{{ group.name }}@if (group.unread) { <span class="unread-count">{{ group.unread }}</span> }</button>
     }
-  </mat-button-toggle-group>
+  </juice-segmented>
 
   @if (inbox.loading()) {
-    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <juice-progress class="inbox-progress" [label]="'Loading' | translate" />
   }
   @if (inbox.error()) {
     <p class="inbox-error" role="alert">{{ 'Notifications could not be loaded.' | translate }}
-      <button mat-button type="button" (click)="inbox.reload()">{{ 'Try again' | translate }}</button></p>
+      <button juiceButton variant="ghost" size="sm" type="button" (click)="inbox.reload()">{{ 'Try again' | translate }}</button></p>
   }
 
   <ul class="inbox-items" role="list">
@@ -40,22 +46,22 @@
           <span class="inbox-item-actions">
             @for (action of item.actions; track action.id) {
               @if (chosen(item) === action.id) {
-                <span class="inbox-item-chosen" [matTooltip]="'Your choice' | translate"><mat-icon>check</mat-icon>{{ action.label }}</span>
+                <span class="inbox-item-chosen"><juice-icon name="check" [size]="16" /><span class="inbox-visually-hidden">{{ 'Your choice' | translate }}: </span>{{ action.label }}</span>
               } @else {
-                <button mat-stroked-button type="button" class="inbox-item-action" [disabled]="inbox.pending(item.id)"
+                <button juiceButton size="sm" type="button" class="inbox-item-action" [disabled]="inbox.pending(item.id)"
                   (click)="act(item, action.id, $event)">{{ action.label }}</button>
               }
             }
           </span>
         } @else if (inbox.acknowledgeEnabled && canAcknowledge(item)) {
           <span class="inbox-item-actions">
-            <button mat-stroked-button type="button" class="inbox-item-action inbox-item-acknowledge" [disabled]="inbox.pending(item.id)"
+            <button juiceButton size="sm" type="button" class="inbox-item-action inbox-item-acknowledge" [disabled]="inbox.pending(item.id)"
               (click)="acknowledge(item, $event)">{{ 'Acknowledge' | translate }}</button>
           </span>
         } @else if (item.correlation?.state === 'resolved' || item.correlation?.state === 'cancelled') {
           <span class="inbox-item-actions">
             <span class="inbox-item-outcome" [class.cancelled]="item.correlation!.state === 'cancelled'">
-              <mat-icon>{{ item.correlation!.state === 'resolved' ? 'check_circle' : 'block' }}</mat-icon>
+              <juice-icon [name]="item.correlation!.state === 'resolved' ? 'check_circle' : 'block'" [size]="16" />
               {{ item.correlation!.outcome || (item.correlation!.state === 'resolved' ? 'Done' : 'Cancelled') | translate }}
             </span>
           </span>
@@ -64,13 +70,13 @@
           <p class="inbox-item-error" role="alert">{{ problem | translate }}</p>
         }
         <span class="inbox-item-tools">
-          <button mat-icon-button type="button" (click)="toggleRead(item, $event)"
-            [matTooltip]="(item.readAt ? 'Mark as unread' : 'Mark as read') | translate"
+          <button juiceIconButton type="button" (click)="toggleRead(item, $event)"
+            [juiceTooltip]="(item.readAt ? 'Mark as unread' : 'Mark as read') | translate"
             [attr.aria-label]="(item.readAt ? 'Mark as unread' : 'Mark as read') | translate">
-            <mat-icon>{{ item.readAt ? 'mark_email_unread' : 'drafts' }}</mat-icon>
+            <juice-icon [name]="item.readAt ? 'mark_email_unread' : 'drafts'" [size]="18" />
           </button>
-          <button mat-icon-button type="button" (click)="archive(item, $event)" [matTooltip]="'Archive' | translate" [attr.aria-label]="'Archive' | translate">
-            <mat-icon>archive</mat-icon>
+          <button juiceIconButton type="button" (click)="archive(item, $event)" [juiceTooltip]="'Archive' | translate" [attr.aria-label]="'Archive' | translate">
+            <juice-icon name="archive" [size]="18" />
           </button>
         </span>
       </li>
@@ -82,6 +88,6 @@
   </ul>
 
   @if (inbox.hasMore()) {
-    <button mat-button type="button" class="inbox-more" (click)="inbox.loadMore()" [disabled]="inbox.loading()">{{ 'Show more' | translate }}</button>
+    <button juiceButton variant="ghost" type="button" class="inbox-more" (click)="inbox.loadMore()" [disabled]="inbox.loading()">{{ 'Show more' | translate }}</button>
   }
 </section>
