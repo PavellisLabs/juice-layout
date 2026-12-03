@@ -188,7 +188,18 @@ export const DENSITY = {
 
 const c = (name) => `var(--juice-color-${name})`;
 
-/** Tier 3: component tokens. Every value is a Tier 2 (or Tier 1/density) var; components read these and nothing else. */
+/** The selection tokens a selection control's own group points at: `--juice-<control>-<name>: var(--juice-selection-<name>)`. */
+const SELECTION_NAMES = [
+  'bg', 'border', 'hover-border', 'active-bg', 'checked-bg', 'checked-hover-bg', 'checked-active-bg', 'checked-fg', 'disabled-bg', 'disabled-border',
+  'disabled-checked-bg', 'disabled-checked-fg', 'focus-ring', 'label-fg', 'label-disabled-fg', 'label-gap', 'label-font-size',
+  'label-font-weight', 'label-line-height', 'duration', 'ease',
+];
+const selectionRefs = () => Object.fromEntries(SELECTION_NAMES.map((n) => [n, `var(--juice-selection-${n})`]));
+
+/**
+ * Tier 3: component tokens. Every value is a Tier 2 (or Tier 1/density) var; components read these and nothing else. Selection
+ * controls (checkbox, switch, radio, segmented) point their shared states at the selection group (selectionRefs()).
+ */
 export const COMPONENTS = {
   button: {
     bg: c('accent'), fg: c('text-on-accent'), 'hover-bg': c('accent-hover'), 'active-bg': c('accent-active'),
@@ -226,8 +237,9 @@ export const COMPONENTS = {
     'option-height': 'var(--juice-control-height-md)', 'option-padding-x': 'var(--juice-space-2)', 'option-radius': 'var(--juice-radius-sm)',
     'option-gap': 'var(--juice-space-2)', chevron: c('text-subtle'), z: 'var(--juice-z-dropdown)',
   },
-  checkbox: {
-    size: 'var(--juice-space-4)', radius: 'var(--juice-radius-sm)',
+  // Selection controls (checkbox, switch, radio, segmented control) share one set: the same edge, checked fill, hover, press,
+  // disabled and focus, and the same label type, so the four never drift apart. Each control's own tokens read these.
+  selection: {
     bg: c('surface'), border: c('control-border'), 'hover-border': c('control-border-hover'), 'active-bg': c('control-active-bg'),
     'checked-bg': c('accent'), 'checked-hover-bg': c('accent-hover-subtle'), 'checked-active-bg': c('accent-active'), 'checked-fg': c('text-on-accent'),
     'disabled-bg': c('disabled-bg'), 'disabled-border': c('border'), 'disabled-checked-bg': c('disabled-fill'), 'disabled-checked-fg': c('disabled-on-fill'),
@@ -235,6 +247,10 @@ export const COMPONENTS = {
     'label-fg': c('text'), 'label-disabled-fg': c('disabled-text'), 'label-gap': 'var(--juice-space-2)',
     'label-font-size': 'var(--juice-text-md)', 'label-font-weight': 'var(--juice-weight-regular)', 'label-line-height': 'var(--juice-leading-normal)',
     duration: 'var(--juice-duration-fast)', ease: 'var(--juice-ease-standard)',
+  },
+  checkbox: {
+    size: 'var(--juice-space-4)', radius: 'var(--juice-radius-sm)',
+    ...selectionRefs(),
   },
   badge: {
     radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
