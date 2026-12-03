@@ -84,9 +84,11 @@ for (const accent of ACCENTS) {
       for (const bg of ['bg', 'surface', 'surface-raised']) {
         aa('accent', bg);
         aa('border-strong', bg, 3);
+        aa('control-border', bg, 3);
         aa('focus-ring', bg, 3);
         aa('text-subtle', bg);
       }
+      aa('disabled-on-fill', 'disabled-fill', 1.5);
       aa('text', 'accent-subtle');
       aa('accent-active', 'accent-subtle');
       for (const t of ['ok', 'warn', 'bad', 'info']) {
