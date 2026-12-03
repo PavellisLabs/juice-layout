@@ -136,6 +136,31 @@ export const LEADING = { tight: '1.25', snug: '1.375', normal: '1.5', relaxed: '
 export const WEIGHTS = { regular: '400', medium: '500', semibold: '600' };
 export const Z = { dropdown: '1000', overlay: '1100', modal: '1200', toast: '1300' };
 
+/**
+ * Breakpoints: the one source. The minimum width of each viewport range, in px. Every other form is generated from these
+ * (SCSS maps and mixins, TypeScript and JS constants, Tailwind variants); queries are written in em (px / 16) so they agree with
+ * each other and switch earlier when the reader enlarges the browser font. No CSS custom property: var() is invalid in @media.
+ */
+export const BREAKPOINTS = { tablet: 768, desktop: 1024, wide: 1440 };
+/** Container-query steps (px): a component reads its own container, not the viewport. */
+export const CONTAINER_BREAKPOINTS = { sm: 480, md: 768 };
+/** The narrowest width the layouts are designed for, and the one they must not break at. */
+export const MOBILE_MIN = 360;
+export const MOBILE_FLOOR = 320;
+export const em = (px) => `${px / 16}em`;
+
+/**
+ * Pointer layers. `fine` (a mouse) is the default; `touch` applies under (pointer: coarse) unless data-pointer="fine", and on
+ * any element with data-pointer="touch". Touch sets its own control heights over every density: 44px is a floor, not a style.
+ */
+export const POINTER = {
+  fine: { 'target-size': '24px', 'input-font-size': '0.875rem', 'field-line-height': '1.25rem' },
+  touch: {
+    'target-size': '44px', 'input-font-size': '1rem', 'field-line-height': '1.5rem',
+    'control-height-sm': '2.5rem', 'control-height-md': '2.75rem', 'control-height-lg': '3rem', 'control-padding-x': '0.875rem', 'density-gap': '0.75rem',
+  },
+};
+
 /** Density: control heights and the gap/padding components use. */
 export const DENSITY = {
   compact: { 'control-height-sm': '1.5rem', 'control-height-md': '1.75rem', 'control-height-lg': '2.25rem', 'control-padding-x': '0.5rem', 'density-gap': '0.25rem' },
@@ -168,7 +193,7 @@ export const COMPONENTS = {
     'counter-fg': c('text-subtle'),
     radius: 'var(--juice-radius-md)', height: 'var(--juice-control-height-md)', 'padding-x': 'var(--juice-control-padding-x)',
     'textarea-padding-y': '6px', 'textarea-min-height': '5rem',
-    'font-size': 'var(--juice-text-md)', 'line-height': '1.25rem',
+    'font-size': 'var(--juice-input-font-size)', 'line-height': '1.25rem',
     'label-font-size': 'var(--juice-text-sm)', 'label-font-weight': 'var(--juice-weight-medium)',
     'message-font-size': 'var(--juice-text-xs)', 'message-line-height': '1rem',
     'label-gap': 'var(--juice-space-2)', 'message-gap': 'var(--juice-space-2)', gap: 'var(--juice-density-gap)',
