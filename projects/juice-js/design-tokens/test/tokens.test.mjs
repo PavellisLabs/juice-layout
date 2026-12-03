@@ -89,6 +89,7 @@ for (const accent of ACCENTS) {
         aa('text-subtle', bg);
       }
       aa('disabled-on-fill', 'disabled-fill', 1.5);
+      aa('text', 'item-hover');
       aa('text', 'accent-subtle');
       aa('accent-active', 'accent-subtle');
       for (const t of ['ok', 'warn', 'bad', 'info']) {
