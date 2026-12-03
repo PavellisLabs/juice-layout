@@ -19,19 +19,20 @@ const STYLES = `
     align-items: center;
     padding: 0 var(--juice-space-2);
     border-radius: var(--juice-radius-full);
-    background: var(--juice-color-surface-sunken);
-    color: var(--juice-color-text);
+    background: var(--juice-badge-neutral-bg);
+    color: var(--juice-badge-neutral-fg);
     font-family: var(--juice-font-sans);
     font-size: var(--juice-text-xs);
     font-weight: var(--juice-weight-medium);
     line-height: 1.5rem;
     white-space: nowrap;
   }
-  juice-badge[data-tone='accent'] { background: var(--juice-color-accent-subtle); color: var(--juice-color-text); }
-  juice-badge[data-tone='ok'] { background: var(--juice-color-ok-subtle); color: var(--juice-color-text); }
-  juice-badge[data-tone='warn'] { background: var(--juice-color-warn-subtle); color: var(--juice-color-text); }
-  juice-badge[data-tone='bad'] { background: var(--juice-color-bad-subtle); color: var(--juice-color-text); }
-  juice-badge[data-tone='info'] { background: var(--juice-color-info-subtle); color: var(--juice-color-text); }
+  /* Each tone is a semantic foreground/background pair (the badge component tokens), readable at 4.5:1 in both themes. */
+  juice-badge[data-tone='accent'] { background: var(--juice-badge-accent-bg); color: var(--juice-badge-accent-fg); }
+  juice-badge[data-tone='ok'] { background: var(--juice-badge-ok-bg); color: var(--juice-badge-ok-fg); }
+  juice-badge[data-tone='warn'] { background: var(--juice-badge-warn-bg); color: var(--juice-badge-warn-fg); }
+  juice-badge[data-tone='bad'] { background: var(--juice-badge-bad-bg); color: var(--juice-badge-bad-fg); }
+  juice-badge[data-tone='info'] { background: var(--juice-badge-info-bg); color: var(--juice-badge-info-fg); }
 
   juice-progress { display: block; height: 0.5rem; overflow: hidden; border-radius: var(--juice-radius-full); background: var(--juice-color-surface-sunken); }
   .juice-progress__bar { height: 100%; border-radius: inherit; background: var(--juice-color-accent); transition: width var(--juice-duration-normal) var(--juice-ease-standard); }

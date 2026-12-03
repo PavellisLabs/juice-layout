@@ -13,6 +13,46 @@ const meta: Meta = {
 export default meta;
 type S = StoryObj;
 
+const TONES: [string, string, string][] = [
+  ['', 'Neutral', 'No specific meaning'],
+  ['accent', 'Accent', 'Classification, emphasis (follows the accent)'],
+  ['ok', 'Healthy', 'Operationally healthy, successful'],
+  ['warn', 'Degraded', 'Warning, degraded condition'],
+  ['bad', 'Failing', 'Critical failure'],
+  ['info', 'Info', 'Informational, non-critical'],
+];
+const SURFACES: [string, string][] = [['bg', 'Page'], ['surface', 'Surface'], ['surface-raised', 'Raised']];
+const badgeRow = () => TONES.map(([t, name]) => `<juice-badge${t ? ` tone="${t}"` : ''}>${name}</juice-badge>`).join('');
+const badgePanel = (theme: 'light' | 'dark') => {
+  const name = theme === 'light' ? 'Light' : 'Dark';
+  const rows = SURFACES.map(([s, label]) =>
+    `<div class="bs-row" style="background: var(--juice-color-${s})"><span class="bs-label">${label}</span><div class="bs-badges">${badgeRow()}</div></div>`,
+  ).join('');
+  return `<section class="bs-panel" data-theme="${theme}" aria-label="${name} theme"><h3 class="bs-title">${name}</h3>${rows}</section>`;
+};
+
+/**
+ * The six semantic tones side by side in both themes, on the three surfaces a badge sits on (page, surface, raised). Each tone
+ * is a foreground/background pair (--juice-badge-<tone>-fg / -bg) at 4.5:1 or better. The semantic tones stay the same with
+ * every accent; only Accent follows the Accent toolbar.
+ */
+export const BadgeSemantics: S = {
+  parameters: { layout: 'padded' },
+  render: () => ({
+    template: `<div class="bs">${badgePanel('light')}${badgePanel('dark')}</div>
+      <ul class="bs-legend">${TONES.map(([, n, d]) => `<li><b>${n}</b>: ${d}</li>`).join('')}</ul>
+      <style>
+        .bs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; font-family: var(--juice-font-sans); }
+        .bs-panel { color: var(--juice-color-text); background: var(--juice-color-bg); border: 1px solid var(--juice-color-border); border-radius: var(--juice-radius-lg); overflow: hidden; }
+        .bs-title { margin: 0; padding: 12px 16px 8px; font-size: 14px; font-weight: 600; }
+        .bs-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--juice-color-border); }
+        .bs-label { width: 56px; flex: none; font-size: 12px; color: var(--juice-color-text-muted); }
+        .bs-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .bs-legend { margin: 16px 0 0; padding-left: 18px; font: 13px/1.6 var(--juice-font-sans); color: var(--juice-color-text-muted); }
+      </style>`,
+  }),
+};
+
 export const Badges: S = {
   render: () => ({
     template: `<div style="display:flex;flex-wrap:wrap;gap:8px"><juice-badge>Neutral</juice-badge><juice-badge tone="accent">Accent</juice-badge>
