@@ -86,6 +86,9 @@ for (const accent of ACCENTS) {
       for (const fill of ['accent', 'accent-hover', 'accent-active', 'accent-hover-subtle']) for (const bg of ['bg', 'surface']) aa(fill, bg, 3);
       // Outlined and ghost controls keep their text readable on the hover and press surfaces.
       for (const bg of ['control-hover-bg', 'control-active-bg']) aa('text', bg);
+      // Hover and press stay visible steps on every surface they can sit on (inside dropdowns and dialogs too).
+      for (const s of ['bg', 'surface', 'surface-raised']) for (const st of ['control-hover-bg', 'control-active-bg']) aa(st, s, 1.05);
+      aa('control-active-bg', 'control-hover-bg', 1.05);
       for (const bg of ['bg', 'surface']) aa('control-border-hover', bg, 3);
       for (const bg of ['bg', 'surface', 'surface-raised']) {
         aa('accent', bg);
