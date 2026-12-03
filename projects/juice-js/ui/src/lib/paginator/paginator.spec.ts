@@ -79,6 +79,17 @@ describe('JuicePaginator', () => {
     expect(f.componentInstance.events.at(-1)).toEqual({ pageIndex: 1, pageSize: 20 });
   });
 
+  it('a length of 0 (data still loading) keeps a restored page, and reports nothing', () => {
+    f.componentInstance.length.set(0);
+    f.componentInstance.page.set(5); // restored from the URL
+    f.detectChanges();
+    f.componentInstance.length.set(134);
+    f.detectChanges();
+    expect(f.componentInstance.page()).toBe(5);
+    expect(range('counted')).toBe('101–120 of 134');
+    expect(f.componentInstance.events).toEqual([]);
+  });
+
   it('when the pressed button becomes disabled (last page), the focus stays in the paginator', async () => {
     const last = button('counted', 'Last page');
     last.focus();

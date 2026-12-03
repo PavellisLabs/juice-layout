@@ -116,9 +116,10 @@ export class JuicePaginator {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
-    // A shrinking length (a filter) can leave the page past the end ("41–20 of 20"): move to the last page and report it.
+    // A shrinking length (a filter) can leave the page past the end ("41–20 of 20"): move to the last page and report it. A length
+    // of 0 is left alone: it is usually data still loading, and a page restored from the URL must survive until it arrives.
     effect(() => {
-      if (!this.counted()) return;
+      if (!this.counted() || this.length() === 0) return;
       const last = this.lastPage();
       const index = this.pageIndex();
       if (index > last) untracked(() => {
