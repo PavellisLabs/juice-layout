@@ -4,7 +4,7 @@
       <li>
         @if (!groups.has(item)) {
           <a class="juice-nav__item" [routerLink]="item.routerLink" [class.active]="isCurrent(item)"
-            [attr.aria-current]="isCurrent(item) ? 'page' : null" [attr.title]="isExpanded ? null : item.label">
+            [attr.aria-current]="isCurrent(item) ? 'page' : null" [juiceRailTip]="isExpanded ? null : item.label">
             <juice-icon [name]="item.icon" [size]="20" />
             <span class="juice-nav__label" [class.juice-sr-only]="!isExpanded">{{ item.label }}@if (isExpanded) {<juice-menu-badge [badge]="badges.get(item.id)" [menuId]="item.id"></juice-menu-badge>}</span>
             @if (!isExpanded) {

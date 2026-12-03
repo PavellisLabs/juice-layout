@@ -1,0 +1,38 @@
+<button type="button" juiceIconButton [cdkMenuTriggerFor]="menu" [attr.aria-label]="'More' | translate" [attr.title]="'More' | translate"
+  data-testid="header-more">
+  <juice-icon name="ellipsis" [size]="18" />
+</button>
+<ng-template #menu>
+  <div class="juice-menu juice-menu--more" cdkMenu>
+    @if (goToPage()) {
+      <button type="button" class="juice-menu__item" cdkMenuItem (cdkMenuItemTriggered)="openSwitcher.emit()" data-testid="more-go-to-page">
+        <juice-icon name="text-search" [size]="18" />
+        <span class="name">{{ 'Go to page' | translate }}</span>
+      </button>
+      <div class="juice-menu__separator" role="separator"></div>
+    }
+    <div cdkMenuGroup role="group" [attr.aria-label]="'Theme' | translate">
+      <div class="juice-menu__heading" aria-hidden="true">{{ 'Theme' | translate }}</div>
+      @for (m of modes; track m.mode) {
+        <button type="button" class="juice-menu__item" cdkMenuItemRadio [cdkMenuItemChecked]="m.mode === mode()"
+          (cdkMenuItemTriggered)="setMode(m.mode)">
+          <juice-icon [name]="m.icon" [size]="18" />
+          <span class="name" [class.current]="m.mode === mode()">{{ m.name | translate }}</span>
+        </button>
+      }
+    </div>
+    @if (palettes.length > 1) {
+      <div class="juice-menu__separator" role="separator"></div>
+      <div cdkMenuGroup role="group" [attr.aria-label]="'Colours' | translate">
+        <div class="juice-menu__heading" aria-hidden="true">{{ 'Colours' | translate }}</div>
+        @for (p of palettes; track p.id) {
+          <button type="button" class="juice-menu__item" cdkMenuItemRadio [cdkMenuItemChecked]="p.id === palette()"
+            (cdkMenuItemTriggered)="setPalette(p.id)">
+            <span class="swatch" [class.current]="p.id === palette()" [style.background]="p.color"></span>
+            <span class="name" [class.current]="p.id === palette()">{{ p.name | translate }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</ng-template>

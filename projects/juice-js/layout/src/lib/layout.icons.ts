@@ -1,6 +1,6 @@
 import {
   AtSign, Bell, Check, ChevronDown, ChevronRight, CircleUser, House, Inbox, LayoutDashboard, LogIn, Menu, Moon, NotebookPen, Palette,
-  PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, SlidersHorizontal, Sun, SunMoon, TextSearch, X,
+  PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, SlidersHorizontal, Sun, SunMoon, TextSearch, X, Ellipsis,
 } from 'lucide';
 import type { JuiceIconSet } from '@juice-js/icons';
 
@@ -22,6 +22,7 @@ export const LAYOUT_ICONS: JuiceIconSet = {
   'log-in': LogIn,
   'x': X,
   'check': Check,
+  'ellipsis': Ellipsis,
 };
 
 /**

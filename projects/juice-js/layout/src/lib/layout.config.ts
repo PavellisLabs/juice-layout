@@ -19,6 +19,8 @@ export class LayoutConfig{
     palettes: LayoutPalette[] = [...LAYOUT_PALETTES];
     defaultPalette: string | undefined;
     mainLandmark: boolean = true;
+    mobileNav: LayoutMobileNav = 'drawer';
+    railMinContent: number = 640;
 
     constructor(options?: ILayoutConfig){
         if(options){
@@ -26,6 +28,9 @@ export class LayoutConfig{
         }
     }
 }
+
+/** How a phone reaches the menu: the drawer (default), or a bottom bar for a product with five or fewer top-level sections. */
+export type LayoutMobileNav = 'drawer' | 'bottom-bar';
 
 export interface ILayoutConfig{
     favicon?: string;
@@ -54,6 +59,17 @@ export interface ILayoutConfig{
      * bring their own `<main>`: a page has one. Default true.
      */
     mainLandmark?: boolean;
+    /**
+     * How a phone reaches the menu. 'drawer' (default): the menu button opens it. 'bottom-bar': the top-level sections also sit
+     * in a bar at the bottom of the screen, for a product with five or fewer of them (more, and the drawer alone is used); the
+     * drawer stays one tap away for everything else. Set per product layout, never globally.
+     */
+    mobileNav?: LayoutMobileNav;
+    /**
+     * The narrowest content area (px) the tablet rail may leave beside it. Below it the tablet uses the drawer instead.
+     * Default 640.
+     */
+    railMinContent?: number;
 }
 
 /** A colour palette (an accent of the design tokens), as the palette menu shows it. */

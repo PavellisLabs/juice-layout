@@ -1,6 +1,8 @@
 :host {
     display: block;
     height: 100%;
+    // The visible viewport on a phone: 100% of a body can sit under the browser's own bars.
+    height: 100dvh;
 }
 
 .home {
@@ -16,12 +18,9 @@
     white-space: nowrap;
 }
 
-// Touch targets of at least 40px on a phone: the shell's own header.
-@media (max-width: 599.98px) {
-    juice-header [juiceIconButton] {
-        width: 40px;
-        height: 40px;
-    }
+.home--mark {
+    flex: none;
+    margin-right: 0;
 }
 
 .mobile-settings {

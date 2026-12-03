@@ -2,7 +2,7 @@
   @if (headerLink) {
     <!-- A header with a page of its own: the link opens the page (and the group); the button beside it only opens and closes. -->
     <a class="juice-nav__item" [routerLink]="headerLink" [class.active]="headerActive"
-      [attr.aria-current]="headerActive ? 'page' : null" [attr.title]="isExpanded ? null : item.label" (click)="setExpanded(true)">
+      [attr.aria-current]="headerActive ? 'page' : null" [juiceRailTip]="isExpanded ? null : item.label" (click)="setExpanded(true)">
       <ng-container *ngTemplateOutlet="head" />
     </a>
     @if (isExpanded) {
@@ -13,7 +13,7 @@
     }
   } @else {
     <button type="button" class="juice-nav__item" (click)="toggle()" [attr.aria-expanded]="expanded()" [attr.aria-controls]="listId"
-      [attr.title]="isExpanded ? null : item.label">
+      [juiceRailTip]="isExpanded ? null : item.label">
       <ng-container *ngTemplateOutlet="head" />
       @if (isExpanded) { <juice-icon class="juice-nav__chevron" name="chevron-down" [size]="16" /> }
     </button>
@@ -32,7 +32,7 @@
   @for (subitem of children; track subitem) {
     <li>
       <a class="juice-nav__item" [routerLink]="subitem.routerLink" [class.active]="isChildActive(subitem)"
-        [attr.aria-current]="isChildActive(subitem) ? 'page' : null" [attr.title]="isExpanded ? null : subitem.label">
+        [attr.aria-current]="isChildActive(subitem) ? 'page' : null" [juiceRailTip]="isExpanded ? null : subitem.label">
         <juice-icon [name]="subitem.icon" [size]="18" />
         <span class="juice-nav__label" [class.juice-sr-only]="!isExpanded">{{ subitem.label }}@if (isExpanded) {<juice-menu-badge [badge]="badges.get(subitem.id)" [menuId]="subitem.id"></juice-menu-badge>}</span>
         @if (!isExpanded) {
