@@ -7,7 +7,7 @@
 
   <table class="preferences">
     <thead>
-      <tr><th>{{ 'Category' | translate }}</th><th>{{ 'Channel' | translate }}</th><th>{{ 'Mode' | translate }}</th><th><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ 'Actions' | translate }}</span></th></tr>
+      <tr><th>{{ 'Category' | translate }}</th><th>{{ 'Channel' | translate }}</th><th>{{ 'Mode' | translate }}</th><th><span juiceVisuallyHidden>{{ 'Actions' | translate }}</span></th></tr>
     </thead>
     <tbody>
       @for (row of rows(); track $index; let i = $index) {

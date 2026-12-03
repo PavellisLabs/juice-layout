@@ -3,7 +3,6 @@
 :host {
   display: block;
   --_accent: var(--juice-inbox-accent, var(--juice-color-accent, currentColor));
-  --_on-accent: var(--juice-inbox-on-accent, var(--juice-color-text-on-accent, Canvas));
   --_unread-bg: var(--juice-inbox-unread-bg, color-mix(in srgb, var(--_accent) 7%, transparent));
   --_hover-bg: var(--juice-inbox-hover-bg, color-mix(in srgb, currentColor 4%, transparent));
   --_chosen: var(--juice-inbox-chosen, var(--juice-badge-accent-fg, currentColor));
@@ -17,18 +16,9 @@
   font-family: var(--juice-font-sans, inherit);
 }
 
-.inbox-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
 
 .inbox {
-  outline: none; // focused as a whole (the bell moves the focus to it), not a control
+  outline: none; // focused as a region by the bell, not a control
   display: flex;
   flex-direction: column;
   gap: 8px;
