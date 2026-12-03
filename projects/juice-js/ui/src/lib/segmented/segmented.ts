@@ -119,7 +119,7 @@ export class JuiceSegment {
   host: {
     role: 'radiogroup',
     '[attr.aria-disabled]': 'isDisabled() || null',
-    '(focusout)': 'onTouched()',
+    '(focusout)': 'onFocusOut($event)',
   },
   template: '<ng-content />',
 })
@@ -152,6 +152,13 @@ export class JuiceSegmented implements ControlValueAccessor {
     if (this.value() === value) return;
     this.value.set(value);
     this.onChangeFn(value);
+  }
+
+  /** Touched once the focus leaves the group, not when it moves between the group's own items. */
+  protected onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && (event.currentTarget as HTMLElement).contains(next)) return;
+    this.onTouched();
   }
 
   writeValue(value: string | null): void {

@@ -83,6 +83,14 @@ describe('JuiceSegmented', () => {
     expect(f.componentInstance.range.value).toBe('1h');
   });
 
+  it('the form control is touched only when the focus leaves the group, not between its segments', () => {
+    segs('b')[0].focus();
+    segs('b')[1].focus();
+    expect(f.componentInstance.range.touched).toBeFalse();
+    segs('b')[1].blur();
+    expect(f.componentInstance.range.touched).toBeTrue();
+  });
+
   it('wraps on a narrow container instead of overflowing it', () => {
     group('a').style.maxWidth = '120px';
     f.detectChanges();
