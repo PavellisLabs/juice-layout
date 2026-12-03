@@ -57,7 +57,7 @@
 </juice-shell>
 
 @if (isMobile) {
-  <juice-side-panel [(open)]="isSnavOpenned" [label]="'Menu' | translate" mobile="drawer">
+  <juice-side-panel [(open)]="isSnavOpenned" [label]="'Menu' | translate" mobile="drawer" [width]="256">
     <juice-nav-menu #mobileMenu [isExpanded]="true" (click)="hideSidenavOnMobile()"></juice-nav-menu>
     @if (mobileMenu.settingUrl) {
       <a class="mobile-settings" [href]="mobileMenu.settingUrl">
