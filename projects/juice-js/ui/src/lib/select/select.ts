@@ -83,6 +83,7 @@ const SELECT_STYLES = `
     cursor: not-allowed;
   }
   .juice-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .juice-select__spoken { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .juice-select__placeholder { color: var(--juice-field-placeholder); }
   .juice-select__trigger:disabled .juice-select__placeholder { color: inherit; }
   .juice-select__chevron {
@@ -242,7 +243,8 @@ const POSITIONS: ConnectedPosition[] = [
       (keydown)="onKeydown($event)"
       (blur)="onTouched()"
     >
-      <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()" [attr.title]="hasValue() ? fullLabel() : null">{{ displayLabel() }}</span>
+      <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()" [attr.title]="hasValue() ? fullLabel() : null" aria-hidden="true">{{ displayLabel() }}</span>
+      <span class="juice-select__spoken">{{ spokenLabel() }}</span>
       <svg class="juice-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="m6 9 6 6 6-6" />
       </svg>
@@ -289,6 +291,8 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
   readonly value = model<unknown>(undefined);
   /** Several values: `value` is an array, and choosing an option adds or removes it without closing the list. */
   readonly multiple = input(false, { transform: booleanAttribute });
+  /** With `multiple` and more than one choice, the count after the spoken list (translate it). */
+  readonly selectedFormat = input('{count} selected');
   readonly isMultiple = computed(() => this.multiple());
 
   protected readonly field = inject(JuiceField, { optional: true });
@@ -306,6 +310,8 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
   protected readonly hasValue = signal(false);
   /** Every chosen label (the trigger's title when several are cut to "+N"). */
   protected readonly fullLabel = signal('');
+  /** What a screen reader hears as the value: every choice, and with several the count ("A, B, C (3 selected)"). */
+  protected readonly spokenLabel = signal('');
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
 
@@ -343,6 +349,8 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
     if (this.displayLabel() !== text) this.displayLabel.set(text);
     const full = chosen.join(', ');
     if (this.fullLabel() !== full) this.fullLabel.set(full);
+    const spoken = chosen.length > 1 ? `${full} (${this.selectedFormat().replace('{count}', String(chosen.length))})` : text;
+    if (this.spokenLabel() !== spoken) this.spokenLabel.set(spoken);
     if (this.hasValue() !== chosen.length > 0) this.hasValue.set(chosen.length > 0);
   }
 
@@ -365,8 +373,11 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
     if (this.multiple()) {
       const current = Array.isArray(this.value()) ? (this.value() as unknown[]) : [];
       const v = option.value();
-      // Keep the options' order, so the value reads the same however it was picked.
-      const next = current.includes(v) ? current.filter((x) => x !== v) : this.options().map((o) => o.value()).filter((x) => x === v || current.includes(x));
+      // Keep the options' order, so the value reads the same however it was picked. Values with no option (options still loading,
+      // or filtered out) are kept, after the known ones.
+      const known = this.options().map((o) => o.value());
+      const unknown = current.filter((x) => !known.includes(x));
+      const next = current.includes(v) ? current.filter((x) => x !== v) : [...known.filter((x) => x === v || current.includes(x)), ...unknown];
       this.value.set(next);
       this.onChange(next);
       this.keys.setActiveItem(option);
