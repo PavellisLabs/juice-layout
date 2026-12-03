@@ -1,20 +1,30 @@
-// Colours come from the app (the notifications-colors mixin writes --juice-inbox-*: styles/_notifications.scss); else from juice-layout's
-// layout.theme() (Material 3's system colours and the --juice-* tokens), so the panel follows the app's palette; else neutral, from the text
-// colour. The library fixes no hue.
+// Colours come from the app (the notifications-colors mixin writes --juice-inbox-*: styles/_notifications.scss); else from the Juice
+// design tokens (--juice-color-*, so the panel follows the theme and the accent); else neutral, from the text colour.
 :host {
   display: block;
-  --_accent: var(--juice-inbox-accent, var(--mat-sys-primary, currentColor));
-  --_on-accent: var(--juice-inbox-on-accent, var(--mat-sys-on-primary, Canvas));
+  --_accent: var(--juice-inbox-accent, var(--juice-color-accent, currentColor));
+  --_on-accent: var(--juice-inbox-on-accent, var(--juice-color-text-on-accent, Canvas));
   --_unread-bg: var(--juice-inbox-unread-bg, color-mix(in srgb, var(--_accent) 7%, transparent));
   --_hover-bg: var(--juice-inbox-hover-bg, color-mix(in srgb, currentColor 4%, transparent));
-  --_chosen: var(--juice-inbox-chosen, var(--mat-sys-on-secondary-container, currentColor));
-  --_chosen-bg: var(--juice-inbox-chosen-bg, var(--mat-sys-secondary-container, color-mix(in srgb, currentColor 10%, transparent)));
-  --_ok: var(--juice-inbox-ok, var(--juice-ok, currentColor));
-  --_ok-bg: var(--juice-inbox-ok-bg, var(--juice-ok-bg, color-mix(in srgb, currentColor 10%, transparent)));
-  --_urgent: var(--juice-inbox-urgent, var(--mat-sys-error, currentColor));
-  --_muted: var(--juice-inbox-muted, var(--mat-sys-on-surface-variant, color-mix(in srgb, currentColor 65%, transparent)));
-  --_divider: var(--juice-inbox-divider, var(--mat-sys-outline-variant, color-mix(in srgb, currentColor 12%, transparent)));
-  --_off-bg: var(--juice-inbox-off-bg, var(--mat-sys-surface-container-highest, color-mix(in srgb, currentColor 8%, transparent)));
+  --_chosen: var(--juice-inbox-chosen, var(--juice-badge-accent-fg, currentColor));
+  --_chosen-bg: var(--juice-inbox-chosen-bg, var(--juice-badge-accent-bg, color-mix(in srgb, currentColor 10%, transparent)));
+  --_ok: var(--juice-inbox-ok, var(--juice-badge-ok-fg, currentColor));
+  --_ok-bg: var(--juice-inbox-ok-bg, var(--juice-badge-ok-bg, color-mix(in srgb, currentColor 10%, transparent)));
+  --_urgent: var(--juice-inbox-urgent, var(--juice-color-bad, currentColor));
+  --_muted: var(--juice-inbox-muted, var(--juice-color-text-muted, color-mix(in srgb, currentColor 65%, transparent)));
+  --_divider: var(--juice-inbox-divider, var(--juice-color-border, color-mix(in srgb, currentColor 12%, transparent)));
+  --_off-bg: var(--juice-inbox-off-bg, var(--juice-badge-neutral-bg, color-mix(in srgb, currentColor 8%, transparent)));
+  font-family: var(--juice-font-sans, inherit);
+}
+
+.inbox-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .inbox {
@@ -27,6 +37,15 @@
   box-sizing: border-box;
 }
 
+// Full screen on a phone (a long list with actions: JuiceDialog's fullscreen form): the whole height, the items scroll.
+.inbox.inbox--fullscreen {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  padding-block-start: max(8px, env(safe-area-inset-top));
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
 // Only the items shrink (and scroll) when the panel reaches its max-height: the rows above and below them keep their height. A shrunk group
 // bar (overflow hidden) is scrolled by the browser to its focused toggle on a click, and its labels leave the strip that is left.
 .inbox > :not(.inbox-items) {
@@ -35,8 +54,16 @@
 
 .inbox-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.inbox-actionable {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
 }
 
 .inbox-title {
@@ -47,17 +74,18 @@
 }
 
 .inbox-groups {
-  flex-wrap: wrap;
-  font-size: 0.85rem;
+  align-self: flex-start;
+  max-width: 100%;
 }
 
 .unread-count {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   padding: 0 6px;
   border-radius: 10px;
-  background: var(--_accent);
-  color: var(--_on-accent);
+  background: var(--juice-count-neutral-bg, var(--_off-bg));
+  color: var(--juice-count-neutral-fg, inherit);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .inbox-items {
@@ -174,12 +202,6 @@
   padding: 0 12px 12px 24px;
 }
 
-.inbox-item-action {
-  --mat-button-outlined-container-height: 32px;
-  height: 32px;
-  font-size: 0.85rem;
-}
-
 .inbox-item-error {
   margin: 0;
   padding: 0 12px 12px 24px;
@@ -197,12 +219,6 @@
   border-radius: 14px;
   font-size: 0.8rem;
   font-weight: 500;
-
-  mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
-  }
 }
 
 .inbox-item-chosen {
@@ -229,17 +245,7 @@
   transition: opacity 120ms;
 
   button {
-    --mat-icon-button-state-layer-size: 32px;
-    width: 32px;
-    height: 32px;
-    padding: 6px;
     color: var(--_muted);
-  }
-
-  mat-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
   }
 
   @media (hover: none) {

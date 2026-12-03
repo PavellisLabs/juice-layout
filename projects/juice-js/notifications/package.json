@@ -17,6 +17,7 @@
     "url": "git+https://github.com/PavellisLabs/juice-layout.git"
   },
   "peerDependencies": {
+    "@angular/cdk": "^22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
     "@angular/forms": "^22.0.0",
@@ -24,7 +25,10 @@
     "@angular/router": "^22.0.0",
     "@microsoft/signalr": "^10.0.0",
     "@ngx-translate/core": "^18.0.0",
-    "angular-oauth2-oidc": "^22.0.0"
+    "angular-oauth2-oidc": "^22.0.0",
+    "lucide": "^1.0.0",
+    "@juice-js/icons": "^1.0.0",
+    "@juice-js/ui": "^1.0.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"

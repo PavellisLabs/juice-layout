@@ -52,4 +52,4 @@ jobs:
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize,@juice-js/design-tokens,@juice-js/icons,@juice-js/ui
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications
+      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications --localPackages=@juice-js/ui,@juice-js/icons

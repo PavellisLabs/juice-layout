@@ -1,14 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { ChangeDetectionStrategy, Component, booleanAttribute, inject, input, output } from '@angular/core';
+import { JuiceIcon } from '@juice-js/icons';
+import { JuiceButton, JuiceIconButton, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSwitch, JuiceTooltip } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InboxService } from '../../inbox.service';
 import { InboxItem, canAcknowledge, canAct, chosenAction } from '../../models';
+import { NOTIFICATIONS_ICON_PROVIDERS } from '../../notifications.icons';
+
+let nextTitle = 0;
 
 /**
  * The person's inbox: a tab per display group with its unread count, an "actionable and open" filter, the items newest first (unread ones
@@ -18,7 +17,8 @@ import { InboxItem, canAcknowledge, canAct, chosenAction } from '../../models';
 @Component({
   selector: 'juice-inbox-panel',
   standalone: true,
-  imports: [DatePipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatProgressBarModule, MatSlideToggleModule, MatTooltipModule, TranslatePipe],
+  imports: [DatePipe, JuiceButton, JuiceIconButton, JuiceIcon, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSwitch, JuiceTooltip, TranslatePipe],
+  providers: NOTIFICATIONS_ICON_PROVIDERS,
   templateUrl: './inbox-panel.component.html',
   styleUrl: './inbox-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +30,13 @@ export class InboxPanelComponent {
   readonly followLinks = input(true);
   /** An item was opened (after it was marked read). */
   readonly opened = output<InboxItem>();
+  /** Shows a close button in the header (the full-screen inbox on a phone); it emits {@link closed}. */
+  readonly closable = input(false, { transform: booleanAttribute });
+  readonly closed = output<void>();
+
+  protected readonly titleId = `juice-inbox-title-${nextTitle++}`;
+  /** The "All" segment's value (a segment needs a string; the inbox's "all" group is null). */
+  protected readonly ALL = '';
 
   open(item: InboxItem): void {
     void this.inbox.markRead(item);
