@@ -71,12 +71,14 @@ export function tokensCss() {
   // Selecting the default explicitly must also win over an earlier non-default block.
   parts.push(block(`:root[data-accent="${DEFAULT_ACCENT}"],\n:root[data-juice-palette="${DEFAULT_ACCENT}"]`, accentRefs(DEFAULT_ACCENT)));
   // Pointer and density apply on <html> or on any region (a kiosk panel in a desktop page). Order matters: fine, then density
-  // (on one element, a density beats fine's heights), then touch (beats density: 44px is a floor).
+  // (on one element, a density beats fine's heights), then touch (beats density: 44px is a floor). Every layer selector stays at
+  // specificity (0,1,0), the same as :root (:where() wraps the rest), so an app's own :root overrides, loaded after these tokens,
+  // still win on a touch device.
   parts.push(block('[data-pointer="fine"]', layer({ ...DENSITY[DEFAULT_DENSITY], ...POINTER.fine })));
   for (const d of DENSITIES.filter((x) => x !== DEFAULT_DENSITY)) parts.push(block(`[data-density="${d}"]`, layer(DENSITY[d])));
   parts.push(block('[data-density="default"]', layer(DENSITY.default)));
-  parts.push(`@media (pointer: coarse) {\n${block('  :root:not([data-pointer="fine"]),\n  :root:not([data-pointer="fine"]) [data-density]', layer(POINTER.touch, '    '))}\n}`);
-  parts.push(block('[data-pointer="touch"],\n[data-pointer="touch"] [data-density]', layer(POINTER.touch)));
+  parts.push(`@media (pointer: coarse) {\n${block('  :root:where(:not([data-pointer="fine"])),\n  :where(:root:not([data-pointer="fine"])) [data-density]', layer(POINTER.touch, '    '))}\n}`);
+  parts.push(block('[data-pointer="touch"],\n:where([data-pointer="touch"]) [data-density]', layer(POINTER.touch)));
   parts.push(`@media (prefers-reduced-motion: reduce) {\n${block('  :root', Object.keys(DURATIONS).map((k) => decl(`juice-duration-${k}`, '0ms', '    ')))}\n}`);
   parts.push(
     '/* Console scale of layout 2.4.3; zero specificity so an app\'s own values win. */\n' +
@@ -281,7 +283,7 @@ export function mappingMd() {
   out.push('', '### Density', '', row('Token', ...DENSITIES), row('---', ...DENSITIES.map(() => '---')));
   for (const k of Object.keys(DENSITY.default)) out.push(row(code(`--juice-${k}`), ...DENSITIES.map((d) => DENSITY[d][k])));
   out.push('', '`[data-density]` works on `<html>` or on any element (a region); it re-declares the component tokens that read it.');
-  out.push('', '### Pointer', '', 'Touch applies under `(pointer: coarse)` unless `data-pointer="fine"`, and wherever `data-pointer="touch"` is set (`<html>` or a region). Touch heights win over every density.', '');
+  out.push('', '### Pointer', '', 'Touch applies under `(pointer: coarse)` unless `data-pointer="fine"`, and wherever `data-pointer="touch"` is set (`<html>` or a region). Touch heights win over every density. Every density and pointer selector has specificity (0,1,0), like `:root`: an app that overrides a token on `:root` in a stylesheet loaded after the tokens wins on every device.', '');
   out.push(row('Token', 'fine (mouse)', 'touch'), row('---', '---', '---'));
   for (const k of new Set([...Object.keys(POINTER.fine), ...Object.keys(POINTER.touch)])) out.push(row(code(`--juice-${k}`), POINTER.fine[k] ?? DENSITY.default[k] ?? '', POINTER.touch[k] ?? POINTER.fine[k]));
   out.push('', '## Breakpoints', '', `One source: \`BREAKPOINTS\` in tokens.mjs. Mobile is below tablet (designed from ${MOBILE_MIN}px, unbroken at ${MOBILE_FLOOR}px). No CSS custom property: var() is invalid in a media query. Use the SCSS mixins, \`JUICE_MEDIA\` (\`@juice-js/design-tokens/breakpoints\`, or \`@juice-js/ui\`), or the Tailwind variants.`, '');
