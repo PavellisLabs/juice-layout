@@ -13,6 +13,8 @@ export const RAMPS = {
   amber: ['#fffbeb', '#fef3c7', '#fde68a', '#fcd34d', '#fbbf24', '#f59e0b', '#d97706', '#b45309', '#92400e', '#78350f', '#451a03'],
   red: ['#fef2f2', '#fee2e2', '#fecaca', '#fca5a5', '#f87171', '#ef4444', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d', '#450a0a'],
   blue: ['#eff6ff', '#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a', '#172554'],
+  // Sky: the informational tint, kept apart from the indigo accent (an Info badge must never read as an Accent one).
+  sky: ['#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#0ea5e9', '#0284c7', '#0369a1', '#075985', '#0c4a6e', '#082f49'],
 };
 
 /** The accents a viewer can pick; the first is the default (Q5). */
@@ -74,6 +76,22 @@ export const COLORS = [
   ['warn-subtle', ref('amber', 50), ref('amber', 950)],
   ['bad-subtle', ref('red', 50), ref('red', 950)],
   ['info-subtle', ref('blue', 50), ref('blue', 950)],
+  // Tints: small solid chips (badges) that must stand out from bg, surface and surface-raised, with an emphasis text pair
+  // that keeps 4.5:1 on them. Unlike the -subtle washes (wide areas that recede: 50 / 950), a tint sits at 100 in light and
+  // 800-900 in dark, so dark chips are visible tints, not near-black. Semantic tints never follow the accent; neutral is grey
+  // and info is sky, so neither reads as the other or as the accent. Amber sits at 800 and red at 900 in dark so Degraded
+  // and Failing differ in lightness as well as hue.
+  ['neutral-tint', n(200), n(700)],
+  ['neutral-emphasis', n(700), n(200)],
+  ['accent-tint', a(100), a(900)],
+  ['ok-tint', ref('green', 100), ref('green', 900)],
+  ['ok-emphasis', ref('green', 800), ref('green', 300)],
+  ['warn-tint', ref('amber', 100), ref('amber', 800)],
+  ['warn-emphasis', ref('amber', 800), ref('amber', 200)],
+  ['bad-tint', ref('red', 100), ref('red', 900)],
+  ['bad-emphasis', ref('red', 800), ref('red', 300)],
+  ['info-tint', ref('sky', 100), ref('sky', 900)],
+  ['info-emphasis', ref('sky', 800), ref('sky', 300)],
   ['disabled-bg', n(100), n(800)],
   ['disabled-text', n(500), n(500)],
   // The edge of an unfilled control (checkbox, radio): the lightest grey that keeps 3:1 (WCAG 1.4.11) on bg, surface and
@@ -220,10 +238,10 @@ export const COMPONENTS = {
   },
   badge: {
     radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
-    'neutral-bg': c('surface-sunken'), 'neutral-fg': c('text-muted'),
-    'accent-bg': c('accent-subtle'), 'accent-fg': c('accent-emphasis'),
-    'ok-bg': c('ok-subtle'), 'ok-fg': c('ok'), 'warn-bg': c('warn-subtle'), 'warn-fg': c('warn'),
-    'bad-bg': c('bad-subtle'), 'bad-fg': c('bad'), 'info-bg': c('info-subtle'), 'info-fg': c('info'),
+    'neutral-bg': c('neutral-tint'), 'neutral-fg': c('neutral-emphasis'),
+    'accent-bg': c('accent-tint'), 'accent-fg': c('accent-emphasis'),
+    'ok-bg': c('ok-tint'), 'ok-fg': c('ok-emphasis'), 'warn-bg': c('warn-tint'), 'warn-fg': c('warn-emphasis'),
+    'bad-bg': c('bad-tint'), 'bad-fg': c('bad-emphasis'), 'info-bg': c('info-tint'), 'info-fg': c('info-emphasis'),
   },
   progress: {
     track: c('surface-sunken'), bar: c('accent'), height: 'var(--juice-space-2)', radius: 'var(--juice-radius-full)', duration: 'var(--juice-duration-slow)',
