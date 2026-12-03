@@ -3,7 +3,9 @@ import {
   Component,
   Directive,
   DoCheck,
+  ElementRef,
   ViewEncapsulation,
+  booleanAttribute,
   computed,
   inject,
   input,
@@ -12,38 +14,85 @@ import {
 import { NgControl } from '@angular/forms';
 import { loadStyles, nextId } from '../core/style-loader';
 
+// One rulebook for every text control (input, textarea, and the select trigger, which reads the same tokens):
+// content 14/20, label 13/20 medium, assistance 12/16; one edge; focus = accent edge + soft halo, never a second outline.
 const FIELD_STYLES = `
-  juice-field { display: flex; flex-direction: column; gap: var(--juice-space-1); font-family: var(--juice-font-sans); }
-  .juice-field__label { color: var(--juice-color-text); font-size: var(--juice-text-sm); font-weight: var(--juice-weight-medium); }
-  .juice-field__hint { color: var(--juice-color-text-muted); font-size: var(--juice-text-xs); }
-  .juice-field__error { color: var(--juice-color-bad); font-size: var(--juice-text-xs); }
-  input[juiceInput], textarea[juiceInput] {
+  juice-field { display: flex; flex-direction: column; font-family: var(--juice-font-sans); }
+  .juice-field__label {
+    margin-bottom: var(--juice-field-label-gap);
+    color: var(--juice-field-label);
+    font-size: var(--juice-field-label-font-size);
+    font-weight: var(--juice-field-label-font-weight);
+    line-height: 1.25rem;
+  }
+  .juice-field__message {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    margin-top: var(--juice-field-message-gap);
+    color: var(--juice-field-hint);
+    font-size: var(--juice-field-message-font-size);
+    line-height: var(--juice-field-message-line-height);
+  }
+  .juice-field__message[data-status='error'] { color: var(--juice-field-error); }
+  .juice-field__message[data-status='warning'] { color: var(--juice-field-warning); }
+  .juice-field__message[data-status='success'] { color: var(--juice-field-success); }
+  .juice-field__icon { flex: none; width: 0.875rem; height: 0.875rem; margin-top: 1px; }
+  .juice-field__counter { margin-left: auto; padding-left: var(--juice-space-2); color: var(--juice-field-counter-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .juice-field__counter[data-level='near'] { color: var(--juice-field-warning); }
+  .juice-field__counter[data-level='limit'] { color: var(--juice-field-error); }
+  .juice-field__live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  :is(input, textarea)[juiceInput] {
     box-sizing: border-box;
     width: 100%;
-    min-height: var(--juice-control-height-md);
-    padding: 0 var(--juice-space-3);
-    border: 1px solid var(--juice-color-border-strong);
-    border-radius: var(--juice-radius-md);
-    background: var(--juice-color-surface);
-    color: var(--juice-color-text);
+    min-height: var(--juice-field-height);
+    margin: 0;
+    padding: 0 var(--juice-field-padding-x);
+    border: 1px solid var(--juice-field-border);
+    border-radius: var(--juice-field-radius);
+    background: var(--juice-field-bg);
+    color: var(--juice-field-fg);
     font-family: var(--juice-font-sans);
-    font-size: var(--juice-text-sm);
-    transition: border-color var(--juice-duration-fast) var(--juice-ease-standard);
+    font-size: var(--juice-field-font-size);
+    line-height: var(--juice-field-line-height);
+    transition:
+      border-color var(--juice-field-duration) var(--juice-field-ease),
+      box-shadow var(--juice-field-duration) var(--juice-field-ease);
   }
-  textarea[juiceInput] { padding-top: var(--juice-space-2); padding-bottom: var(--juice-space-2); line-height: 1.5; resize: vertical; }
-  input[juiceInput]::placeholder, textarea[juiceInput]::placeholder { color: var(--juice-color-text-subtle); }
-  input[juiceInput]:hover, textarea[juiceInput]:hover { border-color: var(--juice-color-text-muted); }
-  input[juiceInput]:focus-visible, textarea[juiceInput]:focus-visible {
-    outline: 2px solid var(--juice-color-focus-ring);
-    outline-offset: 1px;
+  textarea[juiceInput] {
+    display: block;
+    min-height: var(--juice-field-textarea-min-height);
+    padding-block: var(--juice-field-textarea-padding-y);
+    resize: vertical;
   }
-  input[juiceInput][aria-invalid='true'], textarea[juiceInput][aria-invalid='true'] { border-color: var(--juice-color-bad); }
-  input[juiceInput]:disabled, textarea[juiceInput]:disabled {
-    background: var(--juice-color-disabled-bg);
-    color: var(--juice-color-disabled-text);
+  :is(input, textarea)[juiceInput]::placeholder { color: var(--juice-field-placeholder); opacity: 1; }
+  :is(input, textarea)[juiceInput]:enabled:not([readonly]):hover { border-color: var(--juice-field-border-hover); }
+  :is(input, textarea)[juiceInput]:focus {
+    outline: none;
+    border-color: var(--juice-field-border-focus);
+    box-shadow: 0 0 0 3px var(--juice-field-focus-halo);
+  }
+  :is(input, textarea)[juiceInput][data-status='error'] { border-color: var(--juice-field-error); }
+  :is(input, textarea)[juiceInput][data-status='error']:focus { box-shadow: 0 0 0 3px var(--juice-field-error-halo); }
+  :is(input, textarea)[juiceInput][data-status='warning'] { border-color: var(--juice-field-warning); }
+  :is(input, textarea)[juiceInput][data-status='warning']:focus { box-shadow: 0 0 0 3px var(--juice-field-warning-halo); }
+  :is(input, textarea)[juiceInput][data-status='success'] { border-color: var(--juice-field-success); }
+  :is(input, textarea)[juiceInput][data-status='success']:focus { box-shadow: 0 0 0 3px var(--juice-field-success-halo); }
+  :is(input, textarea)[juiceInput][readonly] { background: var(--juice-field-readonly-bg); border-color: var(--juice-field-readonly-border); }
+  :is(input, textarea)[juiceInput]:disabled {
+    background: var(--juice-field-disabled-bg);
+    border-color: var(--juice-field-disabled-border);
+    color: var(--juice-field-disabled-fg);
     cursor: not-allowed;
   }
+  :is(input, textarea)[juiceInput]:disabled::placeholder { color: var(--juice-field-disabled-fg); }
+  @media (prefers-reduced-motion: reduce) { :is(input, textarea)[juiceInput] { transition: none; } }
+  /* Forced colours drop box-shadow, so focus falls back to a system-coloured outline. */
+  @media (forced-colors: active) { :is(input, textarea)[juiceInput]:focus { outline: 2px solid CanvasText; outline-offset: 1px; } }
 `;
+
+export type JuiceFieldStatus = 'error' | 'warning' | 'success';
 
 /** What a control inside `<juice-field>` needs from it. */
 export interface JuiceFieldControl {
@@ -54,49 +103,101 @@ export interface JuiceFieldControl {
 }
 
 /**
- * Label, hint and error wrapper for one form control. The projected `[juiceInput]` (or `<juice-select>`) gets the id the
- * label points at, `aria-describedby` for hint and error, and `aria-invalid`.
+ * Label, hint, status message and optional character counter for one form control. The projected `[juiceInput]` (or
+ * `<juice-select>`) gets the id the label points at, `aria-describedby` for the message and counter, `aria-invalid` for
+ * an error, and `data-status` for its edge. A status message (error over warning over success) replaces the hint while it
+ * shows. `counter` shows `length / maxlength` for a control with a `maxlength`; screen readers hear only the 90% and limit
+ * thresholds, not every keystroke.
  */
 @Component({
   selector: 'juice-field',
   template: `
     <label class="juice-field__label" [id]="labelId" [attr.for]="controlId">{{ label() }}</label>
     <ng-content />
-    @if (hint()) {
-      <div class="juice-field__hint" [id]="hintId">{{ hint() }}</div>
+    @if (message() || showCounter()) {
+      <div class="juice-field__message" [attr.data-status]="status()">
+        @if (message()) {
+          @switch (status()) {
+            @case ('error') {
+              <svg class="juice-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+            }
+            @case ('warning') {
+              <svg class="juice-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4M12 17h.01" /></svg>
+            }
+            @case ('success') {
+              <svg class="juice-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
+            }
+          }
+          <span [id]="messageId">{{ message() }}</span>
+        }
+        @if (showCounter()) {
+          <span class="juice-field__counter" [id]="counterId" [attr.data-level]="level()">{{ length() }} / {{ max() }}</span>
+        }
+      </div>
     }
-    @if (error()) {
-      <div class="juice-field__error" [id]="errorId">{{ error() }}</div>
+    @if (showCounter()) {
+      <span class="juice-field__live" aria-live="polite">{{ announcement() }}</span>
     }
   `,
   styles: FIELD_STYLES,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class JuiceField {
+export class JuiceField implements JuiceFieldControl {
   readonly label = input.required<string>();
   readonly hint = input<string>('');
   readonly error = input<string>('');
+  readonly warning = input<string>('');
+  readonly success = input<string>('');
+  readonly counter = input(false, { transform: booleanAttribute });
 
   readonly controlId = nextId('juice-field');
-  readonly hintId = `${this.controlId}-hint`;
-  readonly errorId = `${this.controlId}-error`;
+  readonly messageId = `${this.controlId}-message`;
+  readonly counterId = `${this.controlId}-counter`;
   readonly labelId = `${this.controlId}-label`;
+  /** @deprecated since 3.0: the hint and the status message share one element; use `messageId`. */
+  readonly hintId = this.messageId;
+  /** @deprecated since 3.0: use `messageId`. */
+  readonly errorId = this.messageId;
+
+  /** Length and `maxlength` of the projected control, reported by `[juiceInput]`. */
+  readonly length = signal(0);
+  readonly max = signal<number | null>(null);
+
+  readonly status = computed<JuiceFieldStatus | null>(() =>
+    this.error() ? 'error' : this.warning() ? 'warning' : this.success() ? 'success' : null,
+  );
+  readonly message = computed(() => {
+    const s = this.status();
+    return s === 'error' ? this.error() : s === 'warning' ? this.warning() : s === 'success' ? this.success() : this.hint();
+  });
   readonly invalid = () => !!this.error();
 
+  protected readonly showCounter = computed(() => this.counter() && this.max() !== null);
+  protected readonly level = computed<'near' | 'limit' | null>(() => {
+    const max = this.max();
+    if (!this.counter() || max === null || max <= 0) return null;
+    const n = this.length();
+    return n >= max ? 'limit' : n >= max * 0.9 ? 'near' : null;
+  });
+  protected readonly announcement = computed(() =>
+    this.level() === 'limit' ? 'Character limit reached' : this.level() === 'near' ? 'Approaching the character limit' : '',
+  );
+
   readonly describedBy = computed(() => {
-    const ids = [this.hint() ? this.hintId : '', this.error() ? this.errorId : ''].filter(Boolean);
+    const ids = [this.message() ? this.messageId : '', this.showCounter() ? this.counterId : ''].filter(Boolean);
     return ids.length ? ids.join(' ') : null;
   });
 }
 
-/** Styles for the text input, wired to a surrounding `<juice-field>` when there is one. */
+/** Styles for the text input and textarea, wired to a surrounding `<juice-field>` when there is one. */
 @Directive({
   selector: 'input[juiceInput], textarea[juiceInput]',
   host: {
     '[attr.id]': 'field?.controlId ?? null',
     '[attr.aria-describedby]': 'field?.describedBy() ?? null',
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
+    '[attr.data-status]': 'status()',
     '(blur)': 'sync()',
     '(input)': 'sync()',
   },
@@ -104,10 +205,16 @@ export class JuiceField {
 export class JuiceInput implements DoCheck {
   protected readonly field = inject(JuiceField, { optional: true });
   private readonly control = inject(NgControl, { optional: true, self: true });
+  private readonly el = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef).nativeElement;
   private readonly state = signal(false);
 
   /** Invalid is shown only once the user has touched the control (or the field was given an error without a form control). */
   protected readonly invalid = computed(() => this.state() || (!this.control && !!this.field?.error()));
+  /** The field's status edge; an error edge waits for `invalid`, like `aria-invalid`. */
+  protected readonly status = computed(() => {
+    const s = this.field?.status() ?? null;
+    return s === 'error' && !this.invalid() && !!this.control ? null : s;
+  });
 
   constructor() {
     loadStyles(JuiceFieldStyles);
@@ -120,6 +227,11 @@ export class JuiceInput implements DoCheck {
   protected sync(): void {
     const c = this.control;
     this.state.set(!!c && !!c.invalid && !!c.touched);
+    const f = this.field;
+    if (f) {
+      f.length.set(this.el.value.length);
+      f.max.set(this.el.maxLength > 0 ? this.el.maxLength : null);
+    }
   }
 }
 
