@@ -9,7 +9,8 @@
   "implicitDependencies": [
     "@juice-js/design-tokens",
     "@juice-js/icons",
-    "@juice-js/ui"
+    "@juice-js/ui",
+    "@juice-js/layout"
   ],
   "targets": {
     "build-storybook": {
