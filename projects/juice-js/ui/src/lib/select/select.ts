@@ -226,7 +226,6 @@ const POSITIONS: ConnectedPosition[] = [
       [cdkConnectedOverlayMinWidth]="triggerWidth()"
       [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
       [cdkConnectedOverlayViewportMargin]="8"
-      [cdkConnectedOverlayPush]="true"
       (overlayOutsideClick)="onOutsideClick($event)"
       (detach)="close()"
     >
