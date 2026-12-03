@@ -22,7 +22,7 @@ export const Radius: StoryObj = {
   render: () => ({
     props: { sizes: ['xs', 'sm', 'md', 'lg', 'xl', 'full'] },
     template: `
-      <div style="display:flex;gap:16px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
         @for (s of sizes; track s) {
           <div style="font-size:12px;color:var(--juice-color-text);text-align:center">
             <div [style.border-radius]="'var(--juice-radius-' + s + ')'" style="width:64px;height:64px;background:var(--juice-color-accent-subtle);border:2px solid var(--juice-color-accent)"></div>{{ s }}
@@ -36,7 +36,7 @@ export const Shadow: StoryObj = {
   render: () => ({
     props: { sizes: ['0', '1', '2', '3', 'overlay'] },
     template: `
-      <div style="display:flex;gap:24px;padding:16px">
+      <div style="display:flex;flex-wrap:wrap;gap:24px;padding:16px">
         @for (s of sizes; track s) {
           <div [style.box-shadow]="'var(--juice-shadow-' + s + ')'" style="width:96px;height:64px;border-radius:8px;background:var(--juice-color-surface-raised);color:var(--juice-color-text);font-size:12px;display:grid;place-items:center">shadow-{{ s }}</div>
         }
