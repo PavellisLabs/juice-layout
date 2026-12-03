@@ -21,7 +21,6 @@
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
     "@angular/forms": "^22.0.0",
-    "@angular/material": "^22.0.0",
     "@angular/router": "^22.0.0",
     "@microsoft/signalr": "^10.0.0",
     "@ngx-translate/core": "^18.0.0",
@@ -33,10 +32,5 @@
   "dependencies": {
     "tslib": "^2.3.0"
   },
-  "sideEffects": false,
-  "exports": {
-    ".": {
-      "sass": "./styles/_notifications.scss"
-    }
-  }
+  "sideEffects": false
 }

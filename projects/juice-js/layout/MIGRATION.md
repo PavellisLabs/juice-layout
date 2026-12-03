@@ -51,6 +51,27 @@ to 3.0. 2.5.x fixes come from `master` while it is on 2.x, then from the `2.x` b
 12. **The DOM and classes changed.** The toolbar is `<juice-header>`, the sidebar `<juice-sidebar>`, the page switcher panel a
     `.cdk-dialog-container` with `.juice-page-switcher-panel`, and menu rows `.juice-nav__item` (`.active`, `aria-current="page"`).
     `data-testid="page-switcher-open"` and `data-testid="palette-switch"` are kept.
+13. **auth, localize and notifications drop Material too** (their 3.0 alphas, "M2"). None of them imports or peers
+    `@angular/material`; an app that uses them and no Material of its own can remove it.
+    - `@juice-js/auth`: nothing else changes (it imported `MatDialogModule` and never used it).
+    - `@juice-js/localize` peers `@juice-js/ui`. `<juice-culture-select>` renders a `juice-select` (style hooks on
+      `.mat-mdc-select` no longer apply) and takes a `label` input, its accessible name (default `'Language'`; translate it).
+    - `@juice-js/notifications` peers `@angular/cdk`, `@juice-js/ui`, `@juice-js/icons` and `lucide`. The bell opens the inbox as
+      a panel under it (a full-screen dialog on a phone), not a `mat-menu`: CSS on `.mat-mdc-menu-panel.juice-inbox-menu` no
+      longer applies (the panel is `.juice-inbox-popover`). The settings pages use juice controls. `data-testid`s are kept,
+      and the bell has `data-testid="notification-bell"`.
+14. **`notifications-colors($theme)` is removed** (`@use '@juice-js/notifications'` has no Sass any more). The inbox follows the
+    design tokens with no setup; to change a colour, set its `--juice-inbox-*` property:
+    ```scss
+    // before
+    @use '@juice-js/notifications' as notifications;
+    :root { @include notifications.notifications-colors($light-theme, (ok: #00695c)); }
+    .dark { @include notifications.notifications-colors($dark-theme); }
+
+    // after: nothing, or only the colours you change
+    :root { --juice-inbox-ok: #00695c; }
+    ```
+    The properties and their defaults are listed in the `@juice-js/notifications` README (Colours).
 
 Unchanged: `LayoutConfig` fields, `LAYOUT_TOOLBAR_ITEMS`, `LAYOUT_PALETTES` (the name), `MenuBadgeService`, `PageSwitcherService`,
 `SearchService` (with the deprecated `enable()`), `SearchablePage`, `DevGuard`, `IS_PRODUCTION`, the `[tooltip]` directive and
@@ -64,8 +85,8 @@ Unchanged: `LayoutConfig` fields, `LAYOUT_TOOLBAR_ITEMS`, `LAYOUT_PALETTES` (the
    npm i @juice-js/layout@^3 @juice-js/ui @juice-js/icons @juice-js/design-tokens lucide @angular/cdk
    npm i @fontsource-variable/inter @fontsource-variable/jetbrains-mono   # self-hosted fonts the tokens name
    ```
-   Re-pin `@juice-js/auth` and `@juice-js/tenant` to the alphas that peer layout 3. They still use Material until M2, so keep
-   `@angular/material` while you use them.
+   Re-pin `@juice-js/auth`, `@juice-js/tenant`, `@juice-js/localize` and `@juice-js/notifications` to their 3.0 alphas, which
+   peer layout 3 and use no Material (breaking changes 13 and 14). Keep `@angular/material` only for your app's own Material pages.
 2. **Global styles.** Replace the theme with the layout entry:
    ```scss
    // before
