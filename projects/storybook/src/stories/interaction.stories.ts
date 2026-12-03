@@ -59,7 +59,7 @@ function panel(theme: 'light' | 'dark'): string {
   }).join('\n');
   return `<section class="ix-panel" data-theme="${theme}" aria-label="${name} theme">
     <h3 class="ix-title">${name}</h3>
-    <table class="ix-tokens"><thead><tr><th>Token</th><th>Swatch</th><th>Contrast</th><th>Use</th></tr></thead><tbody>${tokens}</tbody></table>
+    <table class="ix-tokens" tabindex="0" aria-label="Interaction tokens"><thead><tr><th>Token</th><th>Swatch</th><th>Contrast</th><th>Use</th></tr></thead><tbody>${tokens}</tbody></table>
     <div class="ix-grid"><span></span>${STATES.map((s) => `<span class="ix-h">${s}</span>`).join('')}
       ${rows}
     </div>
@@ -127,10 +127,10 @@ export const States: StoryObj = {
   render: () => ({
     styles: [
       `
-      .ix-panel { box-sizing: border-box; min-width: max-content; background: var(--juice-color-bg); color: var(--juice-color-text); padding: 24px 28px 32px; font-family: var(--juice-font-sans); }
+      .ix-panel { box-sizing: border-box; min-width: 0; background: var(--juice-color-bg); color: var(--juice-color-text); padding: 24px 28px 32px; font-family: var(--juice-font-sans); }
       .ix-panel + .ix-panel { border-top: 1px solid var(--juice-color-border); }
       .ix-title { margin: 0 0 12px; font-size: 12px; font-weight: 500; color: var(--juice-color-text-muted); }
-      .ix-tokens { border-collapse: collapse; font-size: 13px; margin-bottom: 28px; }
+      .ix-tokens { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 13px; margin-bottom: 28px; }
       .ix-tokens th { text-align: left; font-weight: 500; font-size: 12px; color: var(--juice-color-text-muted); padding: 0 16px 6px 0; }
       .ix-tokens td { padding: 4px 16px 4px 0; border-top: 1px solid var(--juice-color-border); vertical-align: middle; }
       .ix-tokens code { font-family: var(--juice-font-mono); font-size: 12px; }
@@ -138,7 +138,8 @@ export const States: StoryObj = {
       .ix-cr { font-variant-numeric: tabular-nums; white-space: nowrap; }
       .ix-cr[data-ok='false'] { color: var(--juice-color-bad); font-weight: 600; }
       .ix-what { color: var(--juice-color-text-muted); }
-      .ix-grid { display: grid; grid-template-columns: max-content repeat(5, minmax(150px, max-content)); gap: 14px 24px; align-items: center; }
+      /* The state matrix is wider than a phone: it scrolls inside itself, never the page. */
+      .ix-grid { display: grid; grid-template-columns: max-content repeat(5, minmax(150px, max-content)); gap: 14px 24px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
       .ix-h, .ix-r { font-size: 12px; color: var(--juice-color-text-muted); }
       .ix-na { color: var(--juice-color-text-subtle); font-size: 12px; }
       .ix-c juice-select, .ix-c input[juiceInput] { width: 150px; }
