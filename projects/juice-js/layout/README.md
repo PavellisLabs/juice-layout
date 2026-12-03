@@ -2,7 +2,7 @@
 
 The Juice app shell, Material-free since 3.0: a header, a side menu, a page switcher, the routed page, and layout primitives. It is
 built on the Angular CDK, `@juice-js/ui`, `@juice-js/icons` (lucide) and the `@juice-js/design-tokens` CSS variables. Moving from
-2.x? See [MIGRATION.md](./MIGRATION.md). 2.x stays on the `2.x` release line.
+2.x? See [MIGRATION.md](./MIGRATION.md). 2.x (Material) stays maintained: 2.5.x, on the npm dist-tag `latest-2`.
 
 ## Setup
 
