@@ -10,14 +10,15 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
-import { JUICE_ICONS, IconNode } from './icons';
+import { JUICE_ICONS, JUICE_ICON_FALLBACK, IconNode } from './icons';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const warned = new Set<string>();
 
 /**
  * Inline SVG icon drawn from the registered lucide data. It inherits `currentColor`, is `aria-hidden` unless
- * `label` is set, and renders nothing for an unknown name (with a dev-mode warning).
+ * `label` is set. An unregistered name draws the fallback icon (a dashed circle, JUICE_ICON_FALLBACK), marked
+ * `data-icon-fallback`, with a dev-mode warning: a module may send any icon name, and a blank gap reads as a bug.
  */
 @Component({
   selector: 'juice-icon',
@@ -41,6 +42,7 @@ const warned = new Set<string>();
     '[attr.role]': 'label() ? "img" : null',
     '[attr.aria-label]': 'label() || null',
     '[attr.aria-hidden]': 'label() ? null : "true"',
+    '[attr.data-icon-fallback]': 'isFallback() ? "" : null',
   },
 })
 export class JuiceIcon {
@@ -54,8 +56,10 @@ export class JuiceIcon {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly doc = inject(DOCUMENT);
   private readonly sets = inject(JUICE_ICONS, { optional: true }) ?? [];
+  private readonly fallback = inject(JUICE_ICON_FALLBACK);
 
-  private readonly node = computed<IconNode | undefined>(() => {
+  /** The registered icon for the name, or undefined. */
+  private readonly registered = computed<IconNode | undefined>(() => {
     const name = this.name();
     for (let i = this.sets.length - 1; i >= 0; i--) {
       const set = this.sets[i];
@@ -63,10 +67,12 @@ export class JuiceIcon {
     }
     if (isDevMode() && !warned.has(name)) {
       warned.add(name);
-      console.warn(`[juice-icon] Unknown icon "${name}". Register it with provideJuiceIcons().`);
+      console.warn(`[juice-icon] Unknown icon "${name}"; drawing the fallback. Register it with provideJuiceIcons().`);
     }
     return undefined;
   });
+  protected readonly isFallback = computed(() => !this.registered() && !!this.fallback);
+  private readonly node = computed<IconNode | undefined>(() => this.registered() ?? this.fallback ?? undefined);
 
   constructor() {
     effect(() => {

@@ -103,9 +103,12 @@ describe('feedback parts', () => {
     expect(e.querySelector('button')!.textContent).toContain('Create');
   });
 
-  it('empty state with an unknown icon renders an empty icon', () => {
+  it('empty state with an unknown icon draws the fallback icon, never a blank', () => {
+    spyOn(console, 'warn');
     const { el } = create();
-    expect(el.querySelector('#noicon juice-icon')!.children.length).toBe(0);
+    const icon = el.querySelector('#noicon juice-icon')!;
+    expect(icon.hasAttribute('data-icon-fallback')).toBeTrue();
+    expect(icon.querySelector('svg')).toBeTruthy();
   });
 
   it('loading state announces its label', () => {
