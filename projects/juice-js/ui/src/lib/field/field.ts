@@ -184,9 +184,9 @@ export interface JuiceFieldControl {
       <ng-content />
       <ng-content select="[juiceFieldSuffix]" />
     </div>
-    @if (message() || showCounter()) {
+    @if (message() || hasError() || showCounter()) {
       <div class="juice-field__message" [attr.data-status]="status()">
-        @if (message()) {
+        @if (message() || hasError()) {
           @switch (status()) {
             @case ('error') {
               <svg class="juice-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
@@ -255,7 +255,8 @@ export class JuiceField implements JuiceFieldControl {
   );
   readonly message = computed(() => {
     const s = this.status();
-    return s === 'error' ? this.errors().join(' ') || 'error' : s === 'warning' ? this.warning() : s === 'success' ? this.success() : this.hint();
+    // Projected <juice-field-error>s are not text here: for them the message is empty and the template gates on hasError().
+    return s === 'error' ? this.errors().join(' ') : s === 'warning' ? this.warning() : s === 'success' ? this.success() : this.hint();
   });
   readonly invalid = () => this.hasError();
 
@@ -271,7 +272,7 @@ export class JuiceField implements JuiceFieldControl {
   );
 
   readonly describedBy = computed(() => {
-    const ids = [this.message() ? this.messageId : '', this.showCounter() ? this.counterId : ''].filter(Boolean);
+    const ids = [this.message() || this.hasError() ? this.messageId : '', this.showCounter() ? this.counterId : ''].filter(Boolean);
     return ids.length ? ids.join(' ') : null;
   });
 }

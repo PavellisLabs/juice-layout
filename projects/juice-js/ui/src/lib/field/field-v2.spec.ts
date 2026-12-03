@@ -48,6 +48,12 @@ describe('JuiceField v2: several errors and affixes', () => {
     expect(input('many').getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('a field with only projected errors has no message text of its own (the elements are the message)', () => {
+    const fieldCmp = f.debugElement.query((d) => d.nativeElement === field('projected')).componentInstance as JuiceField;
+    expect(fieldCmp.hasError()).toBeTrue();
+    expect(fieldCmp.message()).toBe('');
+  });
+
   it('counts projected <juice-field-error> elements as errors, as they come and go', () => {
     const texts = () => described('projected')[0]?.textContent ?? '';
     expect(texts()).toContain('Enter an email address.');
