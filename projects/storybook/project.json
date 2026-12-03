@@ -2,21 +2,56 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "name": "storybook",
   "root": "projects/storybook",
-  "tags": ["scope:shared", "type:app"],
-  "implicitDependencies": ["@juice-js/design-tokens"],
+  "tags": [
+    "scope:shared",
+    "type:app"
+  ],
+  "implicitDependencies": [
+    "@juice-js/design-tokens",
+    "@juice-js/icons",
+    "@juice-js/ui"
+  ],
   "targets": {
     "build-storybook": {
       "executor": "nx:run-commands",
-      "options": { "command": "ng run storybook:build-storybook", "cwd": "{workspaceRoot}" },
-      "dependsOn": [{ "projects": ["@juice-js/design-tokens"], "target": "build" }],
-      "outputs": ["{workspaceRoot}/dist/storybook"],
-      "cache": true
+      "options": {
+        "command": "ng run storybook:build-storybook",
+        "cwd": "{workspaceRoot}"
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "@juice-js/design-tokens"
+          ],
+          "target": "build"
+        }
+      ],
+      "outputs": [
+        "{workspaceRoot}/dist/storybook"
+      ],
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.storybook/**/*"
+      ]
     },
     "test-storybook": {
       "executor": "nx:run-commands",
-      "options": { "command": "node projects/storybook/tools/a11y-check.mjs", "cwd": "{workspaceRoot}" },
-      "dependsOn": ["build-storybook"]
+      "options": {
+        "command": "node projects/storybook/tools/a11y-check.mjs",
+        "cwd": "{workspaceRoot}"
+      },
+      "dependsOn": [
+        "build-storybook"
+      ]
     },
-    "lint": { "executor": "nx:run-commands", "options": { "command": "eslint --max-warnings 0 projects/storybook", "cwd": "{workspaceRoot}" } }
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint --max-warnings 0 projects/storybook",
+        "cwd": "{workspaceRoot}"
+      }
+    }
   }
 }
