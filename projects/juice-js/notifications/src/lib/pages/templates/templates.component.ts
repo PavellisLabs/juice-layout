@@ -21,7 +21,7 @@ import { problemMessage } from '../problem';
 })
 export class TemplatesComponent implements OnInit {
   private readonly api = inject(NotificationsApi);
-  // The body field's texts (translation keys as before; a template binding cannot hold the Scriban braces).
+  // A template binding cannot hold the Scriban braces.
   protected readonly yourTemplate = 'Your template';
   protected readonly appTemplate = "The application's template (edit to make it yours)";
   protected readonly scribanHint = 'Scriban: {{ data.field }}. ';

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { JuiceIcon } from '@juice-js/icons';
 import { JuiceButton } from '../button/button';
+import { JuiceVisuallyHidden } from '../core/visually-hidden';
 
 export type JuiceBadgeTone = 'neutral' | 'accent' | 'ok' | 'warn' | 'bad' | 'info';
 export type JuiceSpinnerSize = 'sm' | 'md' | 'lg';
@@ -56,10 +57,6 @@ const STYLES = `
     juice-progress[data-indeterminate] .juice-progress__bar { animation-duration: 4s; }
   }
   @keyframes juice-spinner-spin { to { transform: rotate(360deg); } }
-  .juice-visually-hidden {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-    clip-path: inset(50%); white-space: nowrap; border: 0;
-  }
 
   .juice-state {
     display: flex;
@@ -124,7 +121,8 @@ export class JuiceProgress {
 /** Indeterminate activity indicator. The label is read by assistive tech through `role=status`. */
 @Component({
   selector: 'juice-spinner',
-  template: `<span class="juice-spinner__ring" aria-hidden="true"></span><span class="juice-visually-hidden">{{ label() }}</span>`,
+  imports: [JuiceVisuallyHidden],
+  template: `<span class="juice-spinner__ring" aria-hidden="true"></span><span juiceVisuallyHidden>{{ label() }}</span>`,
   ...COMMON,
   host: { role: 'status', '[attr.data-size]': 'size()' },
 })

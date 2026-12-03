@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { loadStyles, nextId } from '../core/style-loader';
+import { JuiceVisuallyHidden } from '../core/visually-hidden';
 
 // One rulebook for every text control (input, textarea, and the select trigger, which reads the same tokens):
 // content 14/20, label 13/20 medium, assistance 12/16; one edge; focus = accent edge + soft halo, never a second outline.
@@ -94,7 +95,6 @@ const FIELD_STYLES = `
     .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]) { outline: 1px solid CanvasText; outline-offset: -1px; }
     .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput]:focus) { outline: 2px solid CanvasText; outline-offset: 1px; }
   }
-  .juice-field__live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
   :is(input, textarea)[juiceInput] {
     box-sizing: border-box;
@@ -177,6 +177,7 @@ export interface JuiceFieldControl {
  */
 @Component({
   selector: 'juice-field',
+  imports: [JuiceVisuallyHidden],
   template: `
     <label class="juice-field__label" [id]="labelId" [attr.for]="controlId">{{ label() }}</label>
     <div class="juice-field__control">
@@ -213,7 +214,7 @@ export interface JuiceFieldControl {
       </div>
     }
     @if (showCounter()) {
-      <span class="juice-field__live" aria-live="polite">{{ announcement() }}</span>
+      <span class="juice-field__live" juiceVisuallyHidden aria-live="polite">{{ announcement() }}</span>
     }
   `,
   styles: FIELD_STYLES,
