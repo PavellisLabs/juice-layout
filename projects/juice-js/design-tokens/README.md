@@ -65,7 +65,7 @@ Values, light then dark (`a` is the active accent ramp, `n` neutral):
 | `accent-hover-subtle` | a700 | a350 | small marks (checkbox); its own token so it can stay quieter than a button |
 | `accent-emphasis` | a800 | a200 | accent text on `accent-subtle` (badges); never used as a press colour |
 | `bad-hover` / `bad-active` | red800 / red900 | red 350 / red 450 | danger follows the accent rule |
-| `control-hover-bg` / `control-active-bg` | n100 / n200 | n800 / n700 | one neutral surface step per state |
+| `control-hover-bg` / `control-active-bg` | n100 / n200 | #323239 / n700 | one neutral step per state; dark hover is halfway between `surface-raised` and n700, so it shows on every surface |
 | `control-border` / `control-border-hover` | #8e8e97 / n500 | #76767f / n400 | 3:1 edge at rest; hover moves toward the text |
 | `item-hover` | n100 | n700 | neutral, so it never competes with the selected check |
 | `focus-ring` / `focus-halo` | a600 / a200 | a400 / a900 | focus is shown by the ring (or accent edge + halo on fields), independent of hover |
