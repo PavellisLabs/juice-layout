@@ -21,7 +21,8 @@ export const environment = {
         allowedUrls: ['', 'https://localhost:44311'],
     },
     layout:{
-        brand: "cfio",
+        brand: "Pavellis",
+        brandLogo: "assets/images/pavellis-mark.svg",
     },
     tenants: [
         {
@@ -30,7 +31,7 @@ export const environment = {
         },
         {
             identifier: "initech",
-            name: "CFIO",
+            name: "Initech",
         }
     ]
 };
