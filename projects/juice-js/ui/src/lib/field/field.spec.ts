@@ -103,7 +103,7 @@ describe('JuiceField / JuiceInput', () => {
     const label = el.querySelector('#f1 label')!;
     expect(label.textContent).toBe('<b>Name</b> &amp; co');
     expect(label.querySelector('b')).toBeNull();
-    expect(el.querySelector('#f1 .juice-field__message > span')!.textContent).toBe('<i>bad</i>');
+    expect(el.querySelector('#f1 .juice-field__error')!.textContent).toBe('<i>bad</i>');
     expect(el.querySelector('#f1 .juice-field__message i')).toBeNull();
   });
 
