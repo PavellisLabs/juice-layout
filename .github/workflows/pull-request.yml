@@ -28,6 +28,8 @@ jobs:
       - run: npm run build:libs
         env:
           CI: true
+      # No Juice package imports or peers @angular/material any more (M2): the built bundles, followed across packages.
+      - run: npm run check:no-material
       # Lint, build and test only what the PR touches, plus its dependants.
       - run: npx nx affected -t lint build test --base=origin/${{ github.base_ref }} --head=HEAD
         env:

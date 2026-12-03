@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Fails when a Material-free Juice package pulls in @angular/material.
 //
-// Checked packages (default): design-tokens, icons, ui, layout. For each one we read the built dist
+// Checked packages (default): design-tokens, icons, ui, layout, core, localize, auth, tenant, notifications (all of them since M2).
+// For each one we read the built dist
 //   - package.json: @angular/material must not be a peer, regular or optional dependency
 //   - every FESM bundle (fesm2022/*.mjs): no import / dynamic import / export-from of @angular/material[/...]
 //   - every @juice-js/* package those bundles import, followed transitively, bundle by bundle.
@@ -13,7 +14,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const DEFAULT_PACKAGES = ['design-tokens', 'icons', 'ui', 'layout'];
+export const DEFAULT_PACKAGES = ['design-tokens', 'icons', 'ui', 'layout', 'core', 'localize', 'auth', 'tenant', 'notifications'];
 const FORBIDDEN = /^@angular\/material(\/|$)/;
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])([^'"\n]+)\1/g;
 
