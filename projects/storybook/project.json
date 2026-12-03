@@ -40,7 +40,7 @@
     "test-storybook": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node projects/storybook/tools/a11y-check.mjs",
+        "command": "node projects/storybook/tools/a11y-check.mjs && node projects/storybook/tools/responsive-check.mjs",
         "cwd": "{workspaceRoot}"
       },
       "dependsOn": [
