@@ -1,5 +1,6 @@
 import {
-  ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input, model, numberAttribute, output,
+  ChangeDetectionStrategy, Component, ElementRef, Injector, ViewEncapsulation, afterNextRender, booleanAttribute, computed, effect, inject, input,
+  model, numberAttribute, output, untracked,
 } from '@angular/core';
 import { JuiceButton, JuiceIconButton } from '../button/button';
 import { JuiceOption, JuiceSelect } from '../select/select';
@@ -99,6 +100,7 @@ export class JuicePaginator {
   readonly page = output<JuicePageEvent>();
 
   protected readonly sizeLabelId = nextId('juice-paginator-size');
+  private readonly injector = inject(Injector);
   protected readonly counted = computed(() => this.length() !== null && this.length()! >= 0);
   protected readonly lastPage = computed(() => Math.max(0, Math.ceil((this.length() ?? 0) / Math.max(1, this.pageSize())) - 1));
   protected readonly hasPrevious = computed(() => this.pageIndex() > 0);
@@ -111,12 +113,41 @@ export class JuicePaginator {
     return this.rangeFormat().replace('{from}', String(from)).replace('{to}', String(to)).replace('{length}', String(length));
   });
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  constructor() {
+    // A shrinking length (a filter) can leave the page past the end ("41–20 of 20"): move to the last page and report it.
+    effect(() => {
+      if (!this.counted()) return;
+      const last = this.lastPage();
+      const index = this.pageIndex();
+      if (index > last) untracked(() => {
+        this.pageIndex.set(last);
+        this.page.emit({ pageIndex: last, pageSize: this.pageSize() });
+      });
+    });
+  }
+
   protected go(index: number): void {
     const max = this.counted() ? this.lastPage() : Number.MAX_SAFE_INTEGER;
     const next = Math.min(Math.max(0, index), max);
     if (next === this.pageIndex()) return;
+    const focused = this.host.ownerDocument.activeElement;
     this.pageIndex.set(next);
     this.page.emit({ pageIndex: next, pageSize: this.pageSize() });
+    // The button that was pressed may now be disabled (next or last on the last page, first or previous on the first): keep the
+    // focus in the paginator, on the nearest enabled page button, instead of losing it to the page.
+    if (focused instanceof HTMLButtonElement && this.host.contains(focused)) {
+      afterNextRender({ read: () => this.keepFocus(focused) }, { injector: this.injector });
+    }
+  }
+
+  private keepFocus(pressed: HTMLButtonElement): void {
+    if (!pressed.disabled) return;
+    const buttons = Array.from(this.host.querySelectorAll<HTMLButtonElement>('.juice-paginator__buttons button'));
+    const at = buttons.indexOf(pressed);
+    const order = [...buttons.slice(0, at).reverse(), ...buttons.slice(at + 1)];
+    order.find((b) => !b.disabled && b.offsetParent !== null)?.focus();
   }
 
   protected setSize(size: number): void {
