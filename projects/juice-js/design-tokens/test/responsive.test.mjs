@@ -81,7 +81,7 @@ const touchMedia = rules.find((r) => r.media?.includes('pointer: coarse'));
 
 test('touch sizing: 44px targets and controls and 16px inputs under a coarse pointer, unless data-pointer="fine"', () => {
   assert.ok(touchMedia, 'a (pointer: coarse) block');
-  assert.match(touchMedia.selector, /:root:not\(\[data-pointer="fine"\]\)/);
+  assert.match(touchMedia.selector, /:root:where\(:not\(\[data-pointer="fine"\]\)\)/);
   for (const d of [touchMedia.decls, rules.find((r) => r.selector?.startsWith('[data-pointer="touch"]'))?.decls]) {
     assert.ok(d, 'touch block');
     assert.equal(d.get('--juice-target-size'), '44px');
@@ -120,5 +120,28 @@ test('order: on one element touch beats density, and density beats data-pointer=
   const media = rules.indexOf(touchMedia);
   assert.ok(fine >= 0 && fine < compact && compact < media && compact < touch, `${fine} ${compact} ${media} ${touch}`);
   // Under a coarse pointer the root rule has (0,2,0) and a density region inside it is re-touched: 44px is a floor.
-  assert.match(touchMedia.selector, /:root:not\(\[data-pointer="fine"\]\) \[data-density\]/);
+  assert.match(touchMedia.selector, /:where\(:root:not\(\[data-pointer="fine"\]\)\) \[data-density\]/);
+});
+
+/** Specificity of one selector as [ids, classes/attributes/pseudo-classes, types]; :where() counts zero, :not()/:is() their argument. */
+function specificity(sel) {
+  let s = sel.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '');
+  s = s.replace(/:(not|is)\(((?:[^()]|\([^()]*\))*)\)/g, ' $2');
+  const ids = (s.match(/#[\w-]+/g) ?? []).length;
+  const cls = (s.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g) ?? []).length;
+  const types = (s.replace(/\[[^\]]+\]/g, '').match(/(^|[\s>+~])[a-z][\w-]*/gi) ?? []).length;
+  return [ids, cls, types];
+}
+
+test('density and pointer layers stay at (0,1,0), so an app\'s own :root overrides win on touch devices too (review of #51)', () => {
+  const layers = rules.filter((r) => /data-(density|pointer)/.test(r.selector ?? ''));
+  assert.ok(layers.length >= 5);
+  for (const r of layers) {
+    for (const one of r.selector.split(',').map((x) => x.trim())) {
+      const [ids, cls] = specificity(one);
+      assert.ok(ids === 0 && cls <= 1, `${one} has specificity (${ids},${cls},…), above :root`);
+    }
+  }
+  assert.deepEqual(specificity(':root'), [0, 1, 0]);
+  assert.deepEqual(specificity(':root:not([data-pointer="fine"])'), [0, 2, 0], 'the helper counts what :where() would hide');
 });

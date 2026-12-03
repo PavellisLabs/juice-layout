@@ -113,6 +113,19 @@ describe('touch and density tokens on a region', () => {
     expect(probe().fontSize).toBe('16px');
   });
 
+  it('an app\'s own :root override, loaded after the tokens, still wins with touch sizing on (review of #51)', () => {
+    const app = document.createElement('style');
+    app.textContent = ':root { --juice-field-height: 36px; }';
+    document.head.appendChild(app);
+    document.documentElement.setAttribute('data-pointer', 'touch');
+    try {
+      expect(probe().height).toBe('36px');
+    } finally {
+      document.documentElement.removeAttribute('data-pointer');
+      app.remove();
+    }
+  });
+
   it('data-density on a region re-declares the component tokens; touch still wins inside a touch region', () => {
     region.setAttribute('data-density', 'compact');
     expect(probe().height).toBe('28px');
