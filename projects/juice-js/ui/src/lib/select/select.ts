@@ -29,6 +29,9 @@ import { JuiceResponsive } from '../responsive/responsive';
 /** What an option needs from its select. */
 interface JuiceSelectHost {
   readonly value: Signal<unknown>;
+  /** Several values (`multiple`): options show a box and toggle. */
+  readonly isMultiple: Signal<boolean>;
+  isSelected(value: unknown): boolean;
   choose(option: JuiceOption): void;
   activate(option: JuiceOption): void;
 }
@@ -122,6 +125,19 @@ const SELECT_STYLES = `
   /* Options wrap instead of truncating: on a narrow screen the rest of a long option is otherwise unreadable. */
   .juice-option__label { flex: 1 1 auto; min-width: 0; padding-block: var(--juice-space-1); overflow-wrap: anywhere; }
   .juice-option__check { flex: none; width: 1rem; height: 1rem; color: var(--juice-listbox-option-check); }
+  /* Multiple: a checkbox-like box before each option (the selection tokens), the tick drawn inside it. */
+  .juice-option__box {
+    box-sizing: border-box; display: inline-grid; place-items: center; flex: none; order: -1;
+    width: var(--juice-checkbox-size); height: var(--juice-checkbox-size);
+    border: 1px solid var(--juice-selection-border); border-radius: var(--juice-checkbox-radius); background: var(--juice-selection-bg);
+    color: var(--juice-selection-checked-fg);
+  }
+  .juice-option__box svg { width: 0.75rem; height: 0.75rem; }
+  juice-option[aria-selected='true'] .juice-option__box { border-color: var(--juice-selection-checked-bg); background: var(--juice-selection-checked-bg); }
+  juice-option[aria-disabled='true'] .juice-option__box { border-color: var(--juice-selection-disabled-border); background: var(--juice-selection-disabled-bg); }
+  juice-option[aria-disabled='true'][aria-selected='true'] .juice-option__box {
+    border-color: var(--juice-selection-disabled-checked-bg); background: var(--juice-selection-disabled-checked-bg); color: var(--juice-selection-disabled-checked-fg);
+  }
   juice-option.juice-option--active { background: var(--juice-listbox-option-active-bg); }
   juice-option[aria-selected='true'] { background: var(--juice-listbox-option-selected-bg); color: var(--juice-listbox-option-selected-fg); }
   juice-option[aria-selected='true'].juice-option--active { background: var(--juice-listbox-option-active-bg); }
@@ -140,7 +156,13 @@ const SELECT_STYLES = `
 @Component({
   selector: 'juice-option',
   template: `<span class="juice-option__label"><ng-content /></span>
-    @if (selected()) {
+    @if (select.isMultiple()) {
+      <span class="juice-option__box" aria-hidden="true">
+        @if (selected()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>
+        }
+      </span>
+    } @else if (selected()) {
       <svg class="juice-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>
     }`,
   styles: SELECT_STYLES,
@@ -164,7 +186,7 @@ export class JuiceOption implements Highlightable {
   protected readonly select = inject(JUICE_SELECT_HOST);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly active = signal(false);
-  protected readonly selected = computed(() => this.select.value() === this.value());
+  protected readonly selected = computed(() => this.select.isSelected(this.value()));
 
   /** Read by `ListKeyManager` through `skipPredicate`. */
   get disabled(): boolean {
@@ -189,7 +211,8 @@ const POSITIONS: ConnectedPosition[] = [
 ];
 
 /**
- * Single-select dropdown. Focus stays on the trigger (combobox pattern); the options are exposed through
+ * Dropdown for one value, or several with `multiple` (the value is then an array; options show a box, Space, Enter and a click
+ * toggle one and the list stays open; the trigger lists the first two and "+N"). Focus stays on the trigger (combobox pattern); the options are exposed through
  * `aria-activedescendant`. The list is an inline popover: it renders in the top layer (never clipped by `overflow` ancestors
  * or covered by drawers and dialogs) while it sits next to the trigger in the DOM, so it follows the region's theme, accent
  * and colour scheme live. It re-places itself when any ancestor scrolls.
@@ -219,7 +242,7 @@ const POSITIONS: ConnectedPosition[] = [
       (keydown)="onKeydown($event)"
       (blur)="onTouched()"
     >
-      <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()" [attr.title]="hasValue() ? displayLabel() : null">{{ displayLabel() }}</span>
+      <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()" [attr.title]="hasValue() ? fullLabel() : null">{{ displayLabel() }}</span>
       <svg class="juice-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="m6 9 6 6 6-6" />
       </svg>
@@ -241,6 +264,7 @@ const POSITIONS: ConnectedPosition[] = [
         class="juice-select-panel"
         role="listbox"
         [id]="listboxId"
+        [attr.aria-multiselectable]="isMultiple() ? 'true' : null"
         [attr.aria-label]="field ? null : label() || placeholder() || 'Options'"
         [attr.aria-labelledby]="field ? field.labelId : null"
         (mousedown)="$event.preventDefault()"
@@ -263,6 +287,9 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
   readonly label = input('');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly value = model<unknown>(undefined);
+  /** Several values: `value` is an array, and choosing an option adds or removes it without closing the list. */
+  readonly multiple = input(false, { transform: booleanAttribute });
+  readonly isMultiple = computed(() => this.multiple());
 
   protected readonly field = inject(JuiceField, { optional: true });
   protected readonly triggerId = nextId('juice-select');
@@ -277,6 +304,8 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
   protected readonly activeId = signal<string | null>(null);
   protected readonly displayLabel = signal('');
   protected readonly hasValue = signal(false);
+  /** Every chosen label (the trigger's title when several are cut to "+N"). */
+  protected readonly fullLabel = signal('');
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
 
@@ -299,15 +328,26 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
     inject(DestroyRef).onDestroy(() => this.stopScroll?.());
   }
 
+  /** Whether a value is chosen: equal to the value, or (`multiple`) in it. */
+  isSelected(value: unknown): boolean {
+    const v = this.value();
+    return this.multiple() ? Array.isArray(v) && v.includes(value) : v === value;
+  }
+
   ngAfterContentChecked(): void {
-    const match = this.options().find((o) => o.value() === this.value());
-    const text = match ? match.getLabel() : this.placeholder();
+    const chosen = this.options().filter((o) => this.isSelected(o.value())).map((o) => o.getLabel());
+    let text = this.placeholder();
+    if (chosen.length === 1) text = chosen[0];
+    else if (chosen.length === 2) text = `${chosen[0]}, ${chosen[1]}`;
+    else if (chosen.length > 2) text = `${chosen[0]}, ${chosen[1]} +${chosen.length - 2}`;
     if (this.displayLabel() !== text) this.displayLabel.set(text);
-    if (this.hasValue() !== !!match) this.hasValue.set(!!match);
+    const full = chosen.join(', ');
+    if (this.fullLabel() !== full) this.fullLabel.set(full);
+    if (this.hasValue() !== chosen.length > 0) this.hasValue.set(chosen.length > 0);
   }
 
   writeValue(v: unknown): void {
-    this.value.set(v);
+    this.value.set(this.multiple() && v == null ? [] : v);
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onChange = fn;
@@ -322,6 +362,16 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   choose(option: JuiceOption): void {
     if (option.disabled) return;
+    if (this.multiple()) {
+      const current = Array.isArray(this.value()) ? (this.value() as unknown[]) : [];
+      const v = option.value();
+      // Keep the options' order, so the value reads the same however it was picked.
+      const next = current.includes(v) ? current.filter((x) => x !== v) : this.options().map((o) => o.value()).filter((x) => x === v || current.includes(x));
+      this.value.set(next);
+      this.onChange(next);
+      this.keys.setActiveItem(option);
+      return;
+    }
     this.value.set(option.value());
     this.onChange(option.value());
     this.close();
@@ -345,7 +395,7 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
     this.stopScroll = () => this.doc.removeEventListener('scroll', onScroll, { capture: true });
     this.open.set(true);
     const items = this.options();
-    const selected = items.findIndex((o) => o.value() === this.value() && !o.disabled);
+    const selected = items.findIndex((o) => this.isSelected(o.value()) && !o.disabled);
     if (selected >= 0) this.keys.setActiveItem(selected);
     else this.keys.setFirstItemActive();
   }

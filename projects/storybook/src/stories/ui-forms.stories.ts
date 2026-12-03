@@ -247,3 +247,21 @@ export const SeveralErrors: S = {
       </div>`),
   }),
 };
+
+/** Several values (multiple): options show a box, a click, Space or Enter toggles one and the list stays open; the trigger lists two and "+N". */
+export const MultiSelect: S = {
+  render: () => ({
+    props: { channels: ['email', 'sms', 'slack'] },
+    template: `<div style="max-width:320px">
+      <juice-field label="Notify by" hint="Pick every channel that should page on-call">
+        <juice-select multiple placeholder="Choose channels" [(value)]="channels">
+          <juice-option value="email">Email</juice-option><juice-option value="sms">SMS</juice-option>
+          <juice-option value="push" disabled>Push (soon)</juice-option><juice-option value="slack">Slack</juice-option>
+          <juice-option value="teams">Microsoft Teams</juice-option>
+        </juice-select>
+      </juice-field></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    (canvasElement.querySelector('.juice-select__trigger') as HTMLElement).click();
+  },
+};
