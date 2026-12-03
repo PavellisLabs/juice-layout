@@ -7,6 +7,7 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChildren,
   inject,
   input,
   signal,
@@ -41,6 +42,58 @@ const FIELD_STYLES = `
   .juice-field__counter { margin-left: auto; padding-left: var(--juice-space-2); color: var(--juice-field-counter-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .juice-field__counter[data-level='near'] { color: var(--juice-field-warning); }
   .juice-field__counter[data-level='limit'] { color: var(--juice-field-error); }
+  .juice-field__errors { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  juice-field-error { display: block; }
+
+  /* The control row: the control with an optional prefix and suffix (an icon, a unit, a clear or show button). With an affix the
+     row is the field's edge (border, focus halo, status colour) and the control inside drops its own. */
+  .juice-field__control { display: flex; align-items: center; min-width: 0; }
+  .juice-field__control > :is(input, textarea)[juiceInput], .juice-field__control > juice-select { flex: 1 1 auto; min-width: 0; }
+  [juiceFieldPrefix], [juiceFieldSuffix] {
+    display: inline-flex; flex: none; align-items: center; gap: var(--juice-space-1);
+    color: var(--juice-field-hint); font-size: var(--juice-field-font-size); line-height: var(--juice-field-line-height);
+  }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]) {
+    --_edge: var(--juice-field-border);
+    --_halo: 0 0 #0000;
+    box-sizing: border-box;
+    gap: var(--juice-space-2);
+    min-height: var(--juice-field-height);
+    padding-inline: var(--juice-field-padding-x);
+    border-radius: var(--juice-field-radius);
+    background: var(--juice-field-bg);
+    /* The edge is an inset shadow, not a border, so the control inside keeps the full field height (44px with touch). */
+    box-shadow: inset 0 0 0 1px var(--_edge), var(--_halo);
+    transition: box-shadow var(--juice-field-duration) var(--juice-field-ease);
+  }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> textarea[juiceInput]) {
+    align-items: flex-start; padding-block: var(--juice-field-textarea-padding-y);
+  }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]) > :is(input, textarea)[juiceInput],
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]) > :is(input, textarea)[juiceInput]:is(:hover, :focus, [data-status], [readonly], :disabled) {
+    min-height: var(--juice-field-height);
+    padding-inline: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput]:enabled:not([readonly])):hover { --_edge: var(--juice-field-border-hover); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput]:focus) { --_edge: var(--juice-field-border-focus); --_halo: 0 0 0 3px var(--juice-field-focus-halo); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput][data-status='error']) { --_edge: var(--juice-field-error); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput][data-status='error']:focus) { --_halo: 0 0 0 3px var(--juice-field-error-halo); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput][data-status='warning']) { --_edge: var(--juice-field-warning); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput][data-status='warning']:focus) { --_halo: 0 0 0 3px var(--juice-field-warning-halo); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput][data-status='success']) { --_edge: var(--juice-field-success); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput][data-status='success']:focus) { --_halo: 0 0 0 3px var(--juice-field-success-halo); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput][readonly]) { --_edge: var(--juice-field-readonly-border); background: var(--juice-field-readonly-bg); }
+  .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput]:disabled) {
+    --_edge: var(--juice-field-disabled-border); background: var(--juice-field-disabled-bg); color: var(--juice-field-disabled-fg);
+  }
+  @media (forced-colors: active) {
+    .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]) { outline: 1px solid CanvasText; outline-offset: -1px; }
+    .juice-field__control:has(> [juiceFieldPrefix], > [juiceFieldSuffix]):has(> [juiceInput]:focus) { outline: 2px solid CanvasText; outline-offset: 1px; }
+  }
   .juice-field__live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
   :is(input, textarea)[juiceInput] {
@@ -94,6 +147,14 @@ const FIELD_STYLES = `
 
 export type JuiceFieldStatus = 'error' | 'warning' | 'success';
 
+/** One error message inside a `<juice-field>`, usually behind its own `@if`. It shows with the field's other errors. */
+@Component({
+  selector: 'juice-field-error',
+  template: '<ng-content />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class JuiceFieldError {}
+
 /** What a control inside `<juice-field>` needs from it. */
 export interface JuiceFieldControl {
   readonly controlId: string;
@@ -108,12 +169,21 @@ export interface JuiceFieldControl {
  * an error, and `data-status` for its edge. A status message (error over warning over success) replaces the hint while it
  * shows. `counter` shows `length / maxlength` for a control with a `maxlength`; screen readers hear only the 90% and limit
  * thresholds, not every keystroke.
+ *
+ * Errors: `error` takes one message or several (`string[]`), and `<juice-field-error>` elements projected into the field (each
+ * behind its own `@if`, as `<mat-error>` was) count too; every error shows, together, under one icon.
+ * Affixes: `[juiceFieldPrefix]` and `[juiceFieldSuffix]` sit before and after the control (an icon, a unit, a clear or show
+ * button); with one, the control row carries the edge, focus halo and status colour.
  */
 @Component({
   selector: 'juice-field',
   template: `
     <label class="juice-field__label" [id]="labelId" [attr.for]="controlId">{{ label() }}</label>
-    <ng-content />
+    <div class="juice-field__control">
+      <ng-content select="[juiceFieldPrefix]" />
+      <ng-content />
+      <ng-content select="[juiceFieldSuffix]" />
+    </div>
     @if (message() || showCounter()) {
       <div class="juice-field__message" [attr.data-status]="status()">
         @if (message()) {
@@ -128,7 +198,14 @@ export interface JuiceFieldControl {
               <svg class="juice-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
             }
           }
-          <span [id]="messageId">{{ message() }}</span>
+          @if (status() === 'error') {
+            <div class="juice-field__errors" [id]="messageId">
+              @for (e of errors(); track $index) { <span class="juice-field__error">{{ e }}</span> }
+              <ng-content select="juice-field-error" />
+            </div>
+          } @else {
+            <span [id]="messageId">{{ message() }}</span>
+          }
         }
         @if (showCounter()) {
           <span class="juice-field__counter" [id]="counterId" [attr.data-level]="level()">{{ length() }} / {{ max() }}</span>
@@ -146,7 +223,8 @@ export interface JuiceFieldControl {
 export class JuiceField implements JuiceFieldControl {
   readonly label = input.required<string>();
   readonly hint = input<string>('');
-  readonly error = input<string>('');
+  /** One error message, or several. */
+  readonly error = input<string | readonly string[]>('');
   readonly warning = input<string>('');
   readonly success = input<string>('');
   readonly counter = input(false, { transform: booleanAttribute });
@@ -164,14 +242,22 @@ export class JuiceField implements JuiceFieldControl {
   readonly length = signal(0);
   readonly max = signal<number | null>(null);
 
+  /** The error messages given through `error` (empty strings dropped). */
+  readonly errors = computed<readonly string[]>(() => {
+    const e = this.error();
+    return (typeof e === 'string' ? [e] : e).filter((x) => !!x);
+  });
+  private readonly projectedErrors = contentChildren(JuiceFieldError);
+  /** Whether any error shows: a message in `error` or a projected `<juice-field-error>`. */
+  readonly hasError = computed(() => this.errors().length > 0 || this.projectedErrors().length > 0);
   readonly status = computed<JuiceFieldStatus | null>(() =>
-    this.error() ? 'error' : this.warning() ? 'warning' : this.success() ? 'success' : null,
+    this.hasError() ? 'error' : this.warning() ? 'warning' : this.success() ? 'success' : null,
   );
   readonly message = computed(() => {
     const s = this.status();
-    return s === 'error' ? this.error() : s === 'warning' ? this.warning() : s === 'success' ? this.success() : this.hint();
+    return s === 'error' ? this.errors().join(' ') || 'error' : s === 'warning' ? this.warning() : s === 'success' ? this.success() : this.hint();
   });
-  readonly invalid = () => !!this.error();
+  readonly invalid = () => this.hasError();
 
   protected readonly showCounter = computed(() => this.counter() && this.max() !== null);
   protected readonly level = computed<'near' | 'limit' | null>(() => {
@@ -209,7 +295,7 @@ export class JuiceInput implements DoCheck {
   private readonly state = signal(false);
 
   /** Invalid is shown only once the user has touched the control (or the field was given an error without a form control). */
-  protected readonly invalid = computed(() => this.state() || (!this.control && !!this.field?.error()));
+  protected readonly invalid = computed(() => this.state() || (!this.control && !!this.field?.hasError()));
   /** The field's status edge; an error edge waits for `invalid`, like `aria-invalid`. */
   protected readonly status = computed(() => {
     const s = this.field?.status() ?? null;
