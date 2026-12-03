@@ -9,8 +9,8 @@ inbox panel kept live over SignalR, and settings pages for notification preferen
 npm install @juice-js/notifications @microsoft/signalr
 ```
 
-Peers: Angular 22 (`common`, `core`, `forms`, `router`, `material`), `@ngx-translate/core` 18, `angular-oauth2-oidc` 22 (as
-`@juice-js/auth` uses) and `@microsoft/signalr` 10.
+Peers: Angular 22 (`common`, `core`, `forms`, `router`) and `@angular/cdk` 22, `@juice-js/ui` and `@juice-js/icons` (with `lucide`),
+`@ngx-translate/core` 18, `angular-oauth2-oidc` 22 (as `@juice-js/auth` uses) and `@microsoft/signalr` 10. No Angular Material.
 
 ## Set up
 
@@ -42,20 +42,29 @@ Standalone apps use `provideNotifications({ apiUrl })` and put `<juice-notificat
 
 ## Colours
 
-The panel takes its colours from your app's theme; the library fixes none. Pass your Angular Material (M2) themes, light and dark, where you
-include the others:
+The bell and the panel take their colours from the Juice design tokens (`@juice-js/design-tokens`, which `@juice-js/layout` 3
+emits): they follow the app's light or dark theme and its accent with no setup. To change one, set its `--juice-inbox-*` custom
+property, on `:root` or under your dark-mode selector:
+
+| Property | Used for | Default |
+|---|---|---|
+| `--juice-inbox-accent` | unread mark, focus | `--juice-color-accent` |
+| `--juice-inbox-unread-bg` | an unread item's tint | the accent at 7% |
+| `--juice-inbox-hover-bg` | a hovered item | the text at 4% |
+| `--juice-inbox-chosen`, `--juice-inbox-chosen-bg` | your choice on an actionable item | the Accent badge pair |
+| `--juice-inbox-ok`, `--juice-inbox-ok-bg` | a closed request's outcome | the Healthy badge pair |
+| `--juice-inbox-urgent` | a high or critical item's edge, errors | `--juice-color-bad` |
+| `--juice-inbox-muted` | times, bodies | `--juice-color-text-muted` |
+| `--juice-inbox-divider` | between items | `--juice-color-border` |
+| `--juice-inbox-off-bg` | a cancelled outcome | the Neutral badge background |
 
 ```scss
-@use '@juice-js/notifications' as notifications;
-
-:root { @include notifications.notifications-colors($light-theme); }
-.dark { @include notifications.notifications-colors($dark-theme); }   // your dark-mode selector (juice-layout's: .dark)
+:root { --juice-inbox-ok: #00695c; --juice-inbox-ok-bg: #e0f2f1; }
+.dark { --juice-inbox-ok: #80cbc4; --juice-inbox-ok-bg: #004d40; }
 ```
 
-The accent (unread mark, counts, your choice) is from primary, urgent from warn, the rest from the theme's background and foreground. A
-theme has no "done" colour, so a closed request's outcome is Material's green unless you pass one: `notifications-colors($theme, (ok: #00897b))`.
-Each value is a `--juice-inbox-*` custom property you can also set directly. Without the mixin the panel uses Material 3's system colours
-(`--mat-sys-*`) if your app defines them, and neutral ones otherwise.
+The unread count on the bell is a `juice-count` (`--juice-count-*`). The `notifications-colors($theme)` Sass mixin of 2.x, which read
+an Angular Material theme, is gone with Material (see MIGRATION.md in `@juice-js/layout`).
 
 ## Settings pages
 
