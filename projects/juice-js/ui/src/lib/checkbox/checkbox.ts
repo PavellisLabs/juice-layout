@@ -95,6 +95,10 @@ const CHECKBOX_STYLES = `
   :where(label:has(> input[type='checkbox'][juiceCheckbox])) {
     display: inline-flex;
     align-items: flex-start;
+    /* The whole row is the target: at least --juice-target-size tall (24px mouse, 44px touch), one line centred in it. */
+    box-sizing: border-box;
+    min-height: var(--juice-target-size);
+    padding-block: max(0px, (var(--juice-target-size) - 1lh) / 2);
     gap: var(--juice-checkbox-label-gap);
     font-family: var(--juice-font-sans);
     font-size: var(--juice-checkbox-label-font-size);
@@ -102,6 +106,16 @@ const CHECKBOX_STYLES = `
     line-height: var(--juice-checkbox-label-line-height);
     color: var(--juice-checkbox-label-fg);
     cursor: pointer;
+  }
+  /* A box without a wrapping label still gets a target of --juice-target-size around it. */
+  input[type='checkbox'][juiceCheckbox]:not(label > *)::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--juice-target-size);
+    height: var(--juice-target-size);
+    transform: translate(-50%, -50%);
   }
   :where(label:has(> input[type='checkbox'][juiceCheckbox])) > input[type='checkbox'][juiceCheckbox] {
     margin-block-start: calc((1lh - var(--juice-checkbox-size)) / 2);

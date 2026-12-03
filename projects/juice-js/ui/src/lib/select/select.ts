@@ -24,6 +24,7 @@ import { DOCUMENT } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { JuiceField } from '../field/field';
 import { nextId } from '../core/style-loader';
+import { JuiceResponsive } from '../responsive/responsive';
 
 /** What an option needs from its select. */
 interface JuiceSelectHost {
@@ -118,7 +119,8 @@ const SELECT_STYLES = `
     border-radius: var(--juice-listbox-option-radius);
     cursor: pointer;
   }
-  .juice-option__label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Options wrap instead of truncating: on a narrow screen the rest of a long option is otherwise unreadable. */
+  .juice-option__label { flex: 1 1 auto; min-width: 0; padding-block: var(--juice-space-1); overflow-wrap: anywhere; }
   .juice-option__check { flex: none; width: 1rem; height: 1rem; color: var(--juice-listbox-option-check); }
   juice-option.juice-option--active { background: var(--juice-listbox-option-active-bg); }
   juice-option[aria-selected='true'] { background: var(--juice-listbox-option-selected-bg); color: var(--juice-listbox-option-selected-fg); }
@@ -217,7 +219,7 @@ const POSITIONS: ConnectedPosition[] = [
       (keydown)="onKeydown($event)"
       (blur)="onTouched()"
     >
-      <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()">{{ displayLabel() }}</span>
+      <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()" [attr.title]="hasValue() ? displayLabel() : null">{{ displayLabel() }}</span>
       <svg class="juice-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="m6 9 6 6 6-6" />
       </svg>
@@ -228,6 +230,7 @@ const POSITIONS: ConnectedPosition[] = [
       [cdkConnectedOverlayOpen]="open()"
       [cdkConnectedOverlayPositions]="positions"
       [cdkConnectedOverlayMinWidth]="triggerWidth()"
+      [cdkConnectedOverlayWidth]="responsive.mobile() ? triggerWidth() : ''"
       [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
       [cdkConnectedOverlayViewportMargin]="8"
       cdkConnectedOverlayUsePopover="inline"
@@ -269,6 +272,8 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   protected readonly open = signal(false);
   protected readonly triggerWidth = signal(0);
+  /** On a phone the list is exactly as wide as the trigger (long options wrap); wider screens let it grow to its content. */
+  protected readonly responsive = inject(JuiceResponsive);
   protected readonly activeId = signal<string | null>(null);
   protected readonly displayLabel = signal('');
   protected readonly hasValue = signal(false);

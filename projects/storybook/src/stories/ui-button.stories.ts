@@ -24,7 +24,7 @@ export const Playground: S = {
 
 export const Variants: S = {
   render: () => ({
-    template: `<div style="display:flex;gap:12px;align-items:center">
+    template: `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
       <button juiceButton variant="primary">Primary</button><button juiceButton>Secondary</button>
       <button juiceButton variant="ghost">Ghost</button><button juiceButton variant="danger">Danger</button>
       <button juiceButton disabled>Disabled</button></div>`,
@@ -33,7 +33,7 @@ export const Variants: S = {
 
 export const Sizes: S = {
   render: () => ({
-    template: `<div style="display:flex;gap:12px;align-items:center">
+    template: `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
       <button juiceButton variant="primary" size="sm">Small</button><button juiceButton variant="primary">Medium</button><button juiceButton variant="primary" size="lg">Large</button></div>`,
   }),
 };

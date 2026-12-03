@@ -23,7 +23,8 @@ const BUTTON_STYLES = `
     justify-content: center;
     gap: var(--juice-space-2);
     min-height: var(--juice-control-height-md);
-    padding: 0 var(--juice-space-4);
+    max-width: 100%;
+    padding: var(--juice-space-1) var(--juice-space-4);
     border: 1px solid transparent;
     border-radius: var(--juice-radius-md);
     background: transparent;
@@ -31,21 +32,38 @@ const BUTTON_STYLES = `
     font-family: var(--juice-font-sans);
     font-size: var(--juice-text-sm);
     font-weight: var(--juice-weight-medium);
-    line-height: 1;
+    /* Labels wrap rather than push the button past its container (long Vietnamese labels): 1.25 keeps stacked diacritics
+       clear of the next line; break-word only breaks a word that alone is wider than the container (an id, a URL). */
+    line-height: 1.25;
+    text-align: center;
     text-decoration: none;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
     cursor: pointer;
     user-select: none;
     transition: background-color var(--juice-duration-fast) var(--juice-ease-standard),
       border-color var(--juice-duration-fast) var(--juice-ease-standard),
       color var(--juice-duration-fast) var(--juice-ease-standard);
   }
-  [juiceButton][data-size='sm'] { min-height: var(--juice-control-height-sm); padding: 0 var(--juice-space-3); font-size: var(--juice-text-xs); }
-  [juiceButton][data-size='lg'] { min-height: var(--juice-control-height-lg); padding: 0 var(--juice-space-6); font-size: var(--juice-text-md); }
+  [juiceButton][data-size='sm'] { min-height: var(--juice-control-height-sm); padding: var(--juice-space-1) var(--juice-space-3); font-size: var(--juice-text-xs); }
+  [juiceButton][data-size='lg'] { min-height: var(--juice-control-height-lg); padding: var(--juice-space-1) var(--juice-space-6); font-size: var(--juice-text-md); }
   [juiceIconButton] {
+    flex: none;
     width: var(--juice-control-height-md);
     height: var(--juice-control-height-md);
     padding: 0;
+    white-space: nowrap;
+  }
+  /* The hit area is never smaller than --juice-target-size (24px with a mouse, 44px with touch) even where the visible
+     button is: an invisible box centred on it. The visual size does not change. */
+  [juiceButton][data-size='sm']::after, [juiceIconButton]::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--juice-target-size));
+    height: max(100%, var(--juice-target-size));
+    transform: translate(-50%, -50%);
   }
   [juiceButton]:focus-visible, [juiceIconButton]:focus-visible {
     outline: 2px solid var(--juice-button-focus-ring);
