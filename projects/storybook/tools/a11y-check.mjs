@@ -58,9 +58,18 @@ async function check(id, mode, accent, inject) {
     });
   }
   await page.evaluate(axeSource);
+  // Storybook's a11y addon runs axe in the preview after a story renders (and after its play function), and axe refuses
+  // a second concurrent run. Wait for that run to finish instead of failing the story on a race.
   return page.evaluate(async () => {
-    const r = await axe.run('#storybook-root', { rules: { region: { enabled: false } } });
-    return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')} (${v.help})`);
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const r = await axe.run('#storybook-root', { rules: { region: { enabled: false } } });
+        return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')} (${v.help})`);
+      } catch (e) {
+        if (attempt >= 100 || !/already running/i.test(String(e))) throw e;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
   });
 }
 
