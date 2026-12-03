@@ -1,0 +1,76 @@
+# Points an npm dist-tag at an already published version of @juice-js packages (for example 2.x -> 2.5.0), so nobody has to
+# log in to npm on a workstation. Manual only. It never publishes and never moves latest, alpha, beta or next (the release
+# workflows own those). Every package's version must exist before any tag changes.
+name: npm dist-tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published version to tag, e.g. 2.5.0'
+        required: true
+        type: string
+      tag:
+        description: 'Dist-tag to point at it, e.g. 2.x (not latest, alpha, beta or next)'
+        required: true
+        type: string
+      packages:
+        description: 'Package names after @juice-js/, space or comma separated'
+        required: false
+        type: string
+        default: 'core localize layout auth tenant notifications'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-dist-tag
+  cancel-in-progress: false
+
+jobs:
+  dist-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      # Inputs reach the shell only as environment variables, never interpolated into the script, and are validated first.
+      - name: Validate inputs and check every version exists
+        env:
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::version '$VERSION' is not a semver version"; exit 1; }
+          [[ "$TAG" =~ ^[a-z0-9][a-z0-9.-]{0,30}$ ]] || { echo "::error::tag '$TAG' is not a valid dist-tag"; exit 1; }
+          [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] && { echo "::error::tag '$TAG' looks like a version"; exit 1; }
+          case "$TAG" in latest|alpha|beta|next) echo "::error::'$TAG' belongs to the release workflows; refusing"; exit 1;; esac
+          list=$(echo "$PACKAGES" | tr ',' ' ' | xargs)
+          [ -n "$list" ] || { echo "::error::no packages"; exit 1; }
+          missing=0
+          for p in $list; do
+            [[ "$p" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "::error::package name '$p' is not valid"; exit 1; }
+            # Three tries: a registry miss must not read as "not published" (it fails safe either way: nothing is tagged).
+            found=0
+            for try in 1 2 3; do npm view "@juice-js/$p@$VERSION" version >/dev/null 2>&1 && { found=1; break; }; sleep 5; done
+            if [ "$found" = 1 ]; then echo "ok @juice-js/$p@$VERSION"; else echo "::error::@juice-js/$p@$VERSION is not published"; missing=1; fi
+          done
+          [ "$missing" = 0 ] || exit 1
+          echo "PACKAGE_LIST=$list" >> "$GITHUB_ENV"
+
+      - name: Point the dist-tag
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          for p in $PACKAGE_LIST; do npm dist-tag add "@juice-js/$p@$VERSION" "$TAG"; done
+
+      - name: Dist-tags now
+        run: |
+          set -euo pipefail
+          for p in $PACKAGE_LIST; do echo "== @juice-js/$p"; npm dist-tag ls "@juice-js/$p"; done
