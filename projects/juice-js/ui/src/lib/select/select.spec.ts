@@ -55,7 +55,7 @@ describe('JuiceSelect', () => {
   function press(f: ComponentFixture<unknown>, el: Element, key: string, init: KeyboardEventInit = {}): KeyboardEvent {
     const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
     // The CDK key manager reads the legacy keyCode for arrows and Home/End, which a synthetic event leaves at 0.
-    const codes: Record<string, number> = { ArrowDown: 40, ArrowUp: 38, Home: 36, End: 35 };
+    const codes: Record<string, number> = { ArrowDown: 40, ArrowUp: 38, Home: 36, End: 35, PageDown: 34, PageUp: 33 };
     if (codes[key]) Object.defineProperty(e, 'keyCode', { get: () => codes[key] });
     el.dispatchEvent(e);
     f.detectChanges();
@@ -260,5 +260,56 @@ describe('JuiceSelect', () => {
       await tick(30);
       return [f.nativeElement, document.querySelector('.cdk-overlay-container')!];
     });
+  });
+
+  it('opens a list as wide as its trigger, never narrower', () => {
+    const { f, trigger } = setup();
+    document.body.appendChild(f.nativeElement);
+    (f.nativeElement as HTMLElement).style.width = '420px';
+    press(f, trigger, 'ArrowDown');
+    expect(panel()!.getBoundingClientRect().width).toBeGreaterThanOrEqual(trigger.getBoundingClientRect().width - 1);
+    press(f, trigger, 'Escape');
+    f.nativeElement.remove();
+  });
+
+  it('marks the selected option with a check and keeps it at normal weight', () => {
+    const { f, trigger } = setup();
+    f.componentInstance.ctrl.setValue('cherry');
+    f.detectChanges();
+    press(f, trigger, 'ArrowDown');
+    const selected = document.querySelector('juice-option[aria-selected="true"]') as HTMLElement;
+    expect(selected.textContent!.trim()).toBe('Cherry');
+    expect(selected.querySelector('.juice-option__check')).not.toBeNull();
+    expect(document.querySelectorAll('.juice-option__check').length).toBe(1);
+    expect(getComputedStyle(selected).fontWeight).toBe('400');
+    press(f, trigger, 'Escape');
+  });
+
+  it('PageDown and PageUp move through the list', () => {
+    const { f, trigger } = setup();
+    press(f, trigger, 'ArrowDown');
+    expect(active(trigger)).toBe('Apple');
+    press(f, trigger, 'PageDown');
+    expect(active(trigger)).not.toBe('Apple');
+    press(f, trigger, 'PageUp');
+    expect(active(trigger)).toBe('Apple');
+    press(f, trigger, 'Escape');
+  });
+
+  it('shows the open state on the trigger and takes the field status edge', () => {
+    const { f, trigger } = setup();
+    expect(trigger.hasAttribute('data-status')).toBeFalse();
+    press(f, trigger, 'ArrowDown');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(getComputedStyle(trigger).boxShadow).not.toBe('none');
+    press(f, trigger, 'Escape');
+  });
+
+  it('carries the colour scheme of a dark region into the overlay', () => {
+    const { f, trigger } = setup();
+    (f.nativeElement as HTMLElement).style.colorScheme = 'dark';
+    press(f, trigger, 'ArrowDown');
+    expect(panel()!.style.colorScheme).toBe('dark');
+    press(f, trigger, 'Escape');
   });
 });

@@ -31,6 +31,7 @@ interface JuiceSelectHost {
 }
 const JUICE_SELECT_HOST = new InjectionToken<JuiceSelectHost>('JUICE_SELECT_HOST');
 
+// The trigger follows the text-field rulebook exactly (it reads the --juice-field-* tokens); the list reads --juice-listbox-*.
 const SELECT_STYLES = `
   juice-select { display: block; position: relative; font-family: var(--juice-font-sans); }
   .juice-select__trigger {
@@ -40,53 +41,104 @@ const SELECT_STYLES = `
     justify-content: space-between;
     gap: var(--juice-space-2);
     width: 100%;
-    min-height: var(--juice-control-height-md);
-    padding: 0 var(--juice-space-3);
-    border: 1px solid var(--juice-color-border-strong);
-    border-radius: var(--juice-radius-md);
-    background: var(--juice-color-surface);
-    color: var(--juice-color-text);
-    font: inherit;
-    font-size: var(--juice-text-sm);
+    min-height: var(--juice-field-height);
+    margin: 0;
+    padding: 0 var(--juice-field-padding-x);
+    border: 1px solid var(--juice-field-border);
+    border-radius: var(--juice-field-radius);
+    background: var(--juice-field-bg);
+    color: var(--juice-field-fg);
+    font-family: inherit;
+    font-size: var(--juice-field-font-size);
+    line-height: var(--juice-field-line-height);
     text-align: start;
     cursor: pointer;
+    transition:
+      border-color var(--juice-field-duration) var(--juice-field-ease),
+      box-shadow var(--juice-field-duration) var(--juice-field-ease);
   }
-  .juice-select__trigger:hover { border-color: var(--juice-color-text-muted); }
-  .juice-select__trigger:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: 1px; }
-  .juice-select__trigger[aria-invalid='true'] { border-color: var(--juice-color-bad); }
-  .juice-select__trigger:disabled { background: var(--juice-color-disabled-bg); color: var(--juice-color-disabled-text); cursor: not-allowed; }
+  .juice-select__trigger:enabled:hover { border-color: var(--juice-field-border-hover); }
+  .juice-select__trigger:focus-visible,
+  .juice-select__trigger[aria-expanded='true'] {
+    outline: none;
+    border-color: var(--juice-field-border-focus);
+    box-shadow: 0 0 0 3px var(--juice-field-focus-halo);
+  }
+  .juice-select__trigger[data-status='error'] { border-color: var(--juice-field-error); }
+  .juice-select__trigger[data-status='error']:is(:focus-visible, [aria-expanded='true']) { box-shadow: 0 0 0 3px var(--juice-field-error-halo); }
+  .juice-select__trigger[data-status='warning'] { border-color: var(--juice-field-warning); }
+  .juice-select__trigger[data-status='warning']:is(:focus-visible, [aria-expanded='true']) { box-shadow: 0 0 0 3px var(--juice-field-warning-halo); }
+  .juice-select__trigger[data-status='success'] { border-color: var(--juice-field-success); }
+  .juice-select__trigger[data-status='success']:is(:focus-visible, [aria-expanded='true']) { box-shadow: 0 0 0 3px var(--juice-field-success-halo); }
+  .juice-select__trigger:disabled {
+    background: var(--juice-field-disabled-bg);
+    border-color: var(--juice-field-disabled-border);
+    color: var(--juice-field-disabled-fg);
+    cursor: not-allowed;
+  }
   .juice-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .juice-select__placeholder { color: var(--juice-color-text-muted); }
-  .juice-select__chevron { flex: none; width: 1em; height: 1em; }
+  .juice-select__placeholder { color: var(--juice-field-placeholder); }
+  .juice-select__trigger:disabled .juice-select__placeholder { color: inherit; }
+  .juice-select__chevron {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--juice-listbox-chevron);
+    transition: transform var(--juice-field-duration) var(--juice-field-ease);
+  }
+  .juice-select__trigger[aria-expanded='true'] .juice-select__chevron { transform: rotate(180deg); }
+  /* The CDK pane is a flex box: the panel must grow to fill it, or it shrinks to its content under a wide trigger. */
   .juice-select-panel {
     box-sizing: border-box;
-    max-height: 18rem;
+    flex: 1 1 auto;
+    width: 100%;
+    max-height: var(--juice-listbox-max-height);
     margin: 0;
-    padding: var(--juice-space-1);
+    padding: var(--juice-listbox-padding);
     overflow-y: auto;
-    border: 1px solid var(--juice-color-border);
-    border-radius: var(--juice-radius-md);
-    background: var(--juice-color-surface-raised);
-    color: var(--juice-color-text);
-    box-shadow: var(--juice-shadow-overlay);
+    border: 1px solid var(--juice-listbox-border);
+    border-radius: var(--juice-listbox-radius);
+    background: var(--juice-listbox-bg);
+    color: var(--juice-listbox-fg);
+    box-shadow: var(--juice-listbox-shadow);
     font-family: var(--juice-font-sans);
-    font-size: var(--juice-text-sm);
+    font-size: var(--juice-field-font-size);
+    line-height: var(--juice-field-line-height);
+    animation: juice-select-in var(--juice-field-duration) var(--juice-field-ease);
   }
+  @keyframes juice-select-in { from { opacity: 0; transform: translateY(-2px); } }
   juice-option {
-    display: block;
-    padding: var(--juice-space-2) var(--juice-space-3);
-    border-radius: var(--juice-radius-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--juice-listbox-option-gap);
+    min-height: var(--juice-listbox-option-height);
+    padding: 0 var(--juice-listbox-option-padding-x);
+    border-radius: var(--juice-listbox-option-radius);
     cursor: pointer;
   }
-  juice-option.juice-option--active { background: var(--juice-color-accent-subtle); }
-  juice-option[aria-selected='true'] { font-weight: var(--juice-weight-semibold); }
-  juice-option[aria-disabled='true'] { color: var(--juice-color-disabled-text); cursor: not-allowed; }
+  .juice-option__label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .juice-option__check { flex: none; width: 1rem; height: 1rem; color: var(--juice-listbox-option-check); }
+  juice-option.juice-option--active { background: var(--juice-listbox-option-active-bg); }
+  juice-option[aria-selected='true'] { background: var(--juice-listbox-option-selected-bg); color: var(--juice-listbox-option-selected-fg); }
+  juice-option[aria-selected='true'].juice-option--active { background: var(--juice-listbox-option-active-bg); }
+  juice-option[aria-disabled='true'] { color: var(--juice-listbox-option-disabled-fg); cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    .juice-select__trigger, .juice-select__chevron { transition: none; }
+    .juice-select-panel { animation: none; }
+  }
+  @media (forced-colors: active) {
+    .juice-select__trigger:is(:focus-visible, [aria-expanded='true']) { outline: 2px solid CanvasText; outline-offset: 1px; }
+    juice-option.juice-option--active { outline: 1px solid Highlight; }
+  }
 `;
 
 /** One choice in a `<juice-select>`. Its text is the label shown in the trigger and matched by typeahead. */
 @Component({
   selector: 'juice-option',
-  template: '<ng-content />',
+  template: `<span class="juice-option__label"><ng-content /></span>
+    @if (selected()) {
+      <svg class="juice-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>
+    }`,
   styles: SELECT_STYLES,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -155,13 +207,14 @@ const POSITIONS: ConnectedPosition[] = [
       [attr.aria-label]="field ? null : label() || null"
       [attr.aria-describedby]="field?.describedBy() ?? null"
       [attr.aria-invalid]="field && field.invalid() ? 'true' : null"
+      [attr.data-status]="field?.status() ?? null"
       [disabled]="isDisabled()"
       (click)="toggle()"
       (keydown)="onKeydown($event)"
       (blur)="onTouched()"
     >
       <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()">{{ displayLabel() }}</span>
-      <svg class="juice-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <svg class="juice-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="m6 9 6 6 6-6" />
       </svg>
     </button>
@@ -172,6 +225,8 @@ const POSITIONS: ConnectedPosition[] = [
       [cdkConnectedOverlayPositions]="positions"
       [cdkConnectedOverlayMinWidth]="triggerWidth()"
       [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
+      [cdkConnectedOverlayViewportMargin]="8"
+      [cdkConnectedOverlayPush]="true"
       (overlayOutsideClick)="onOutsideClick($event)"
       (detach)="close()"
     >
@@ -179,6 +234,7 @@ const POSITIONS: ConnectedPosition[] = [
         class="juice-select-panel"
         role="listbox"
         [id]="listboxId"
+        [style.color-scheme]="scheme() || null"
         [attr.aria-label]="field ? null : label() || placeholder() || 'Options'"
         [attr.aria-labelledby]="field ? field.labelId : null"
         (mousedown)="$event.preventDefault()"
@@ -210,6 +266,9 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   protected readonly open = signal(false);
   protected readonly triggerWidth = signal(0);
+  /** The trigger's colour scheme, carried into the overlay (which lives at the end of <body>), so a select inside a
+   *  dark-themed region opens a dark list. */
+  protected readonly scheme = signal('');
   protected readonly activeId = signal<string | null>(null);
   protected readonly displayLabel = signal('');
   protected readonly hasValue = signal(false);
@@ -221,6 +280,7 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
   private readonly keys = new ActiveDescendantKeyManager<JuiceOption>(this.options, inject(Injector))
     .withTypeAhead(200)
     .withHomeAndEnd()
+    .withPageUpDown()
     .skipPredicate((o) => o.disabled);
 
   private onChange: (v: unknown) => void = () => undefined;
@@ -268,7 +328,9 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   private show(): void {
     if (this.isDisabled() || this.open()) return;
-    this.triggerWidth.set(this.trigger().nativeElement.offsetWidth);
+    const trigger = this.trigger().nativeElement;
+    this.triggerWidth.set(trigger.offsetWidth);
+    this.scheme.set(getComputedStyle(trigger).colorScheme);
     this.open.set(true);
     const items = this.options();
     const selected = items.findIndex((o) => o.value() === this.value() && !o.disabled);

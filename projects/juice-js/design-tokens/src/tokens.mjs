@@ -60,6 +60,15 @@ export const COLORS = [
   // distinct from a disabled empty control (disabled-bg with border).
   ['disabled-fill', n(400), n(600)],
   ['disabled-on-fill', '#ffffff', n(300)],
+  // The soft 3px halo around a focused or open text control, beside its accent (or status) edge: a quiet tint of the same
+  // hue, so focus reads at a glance without a second hard outline.
+  ['focus-halo', a(200), a(900)],
+  ['bad-halo', ref('red', 200), ref('red', 900)],
+  ['warn-halo', ref('amber', 200), ref('amber', 900)],
+  ['ok-halo', ref('green', 200), ref('green', 900)],
+  // The hover and keyboard highlight of an item in a floating list (option, menu item): neutral, so it never competes
+  // with the selected state.
+  ['item-hover', n(100), n(700)],
 ];
 
 export const SPACE = { 0: 0, '0-5': 2, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 };
@@ -114,16 +123,31 @@ export const COMPONENTS = {
     radius: 'var(--juice-radius-md)', 'padding-x': 'var(--juice-control-padding-x)', 'font-weight': 'var(--juice-weight-medium)',
     'focus-ring': c('focus-ring'),
   },
+  // Text input, textarea and select trigger share every field token: one edge, one focus, one set of states.
   field: {
-    bg: c('surface'), fg: c('text'), border: c('border-strong'), 'border-hover': c('text-subtle'), 'border-focus': c('focus-ring'),
-    placeholder: c('text-subtle'), label: c('text'), hint: c('text-muted'), error: c('bad'),
-    'disabled-bg': c('disabled-bg'), 'disabled-fg': c('disabled-text'),
-    radius: 'var(--juice-radius-md)', height: 'var(--juice-control-height-md)', 'padding-x': 'var(--juice-control-padding-x)', gap: 'var(--juice-density-gap)',
+    bg: c('surface'), fg: c('text'), border: c('control-border'), 'border-hover': c('text-subtle'),
+    'border-focus': c('accent'), 'focus-halo': c('focus-halo'), placeholder: c('text-subtle'),
+    'readonly-bg': c('bg'), 'readonly-border': c('border'),
+    'disabled-bg': c('disabled-bg'), 'disabled-border': c('border'), 'disabled-fg': c('disabled-text'),
+    label: c('text'), hint: c('text-muted'), error: c('bad'), warning: c('warn'), success: c('ok'),
+    'error-halo': c('bad-halo'), 'warning-halo': c('warn-halo'), 'success-halo': c('ok-halo'),
+    'counter-fg': c('text-subtle'),
+    radius: 'var(--juice-radius-md)', height: 'var(--juice-control-height-md)', 'padding-x': 'var(--juice-control-padding-x)',
+    'textarea-padding-y': '6px', 'textarea-min-height': '5rem',
+    'font-size': 'var(--juice-text-md)', 'line-height': '1.25rem',
+    'label-font-size': 'var(--juice-text-sm)', 'label-font-weight': 'var(--juice-weight-medium)',
+    'message-font-size': 'var(--juice-text-xs)', 'message-line-height': '1rem',
+    'label-gap': 'var(--juice-space-2)', 'message-gap': 'var(--juice-space-2)', gap: 'var(--juice-density-gap)',
+    'stack-gap': 'var(--juice-space-5)',
+    duration: 'var(--juice-duration-fast)', ease: 'var(--juice-ease-standard)',
   },
   listbox: {
-    bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-overlay)', radius: 'var(--juice-radius-lg)',
-    'option-hover-bg': c('surface-sunken'), 'option-active-bg': c('surface-sunken'), 'option-selected-bg': c('accent-subtle'),
-    'option-selected-fg': c('text'), 'option-disabled-fg': c('disabled-text'), 'option-height': 'var(--juice-control-height-md)', z: 'var(--juice-z-dropdown)',
+    bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-3)', radius: 'var(--juice-radius-lg)',
+    padding: 'var(--juice-space-1)', offset: 'var(--juice-space-1)', 'max-height': '18rem',
+    'option-hover-bg': c('item-hover'), 'option-active-bg': c('item-hover'), 'option-selected-bg': 'transparent',
+    'option-selected-fg': c('text'), 'option-check': c('accent'), 'option-disabled-fg': c('disabled-text'),
+    'option-height': 'var(--juice-control-height-md)', 'option-padding-x': 'var(--juice-space-2)', 'option-radius': 'var(--juice-radius-sm)',
+    'option-gap': 'var(--juice-space-2)', chevron: c('text-subtle'), z: 'var(--juice-z-dropdown)',
   },
   checkbox: {
     size: 'var(--juice-space-4)', radius: 'var(--juice-radius-sm)',
