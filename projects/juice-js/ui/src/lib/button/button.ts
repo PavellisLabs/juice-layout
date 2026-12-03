@@ -48,23 +48,36 @@ const BUTTON_STYLES = `
     padding: 0;
   }
   [juiceButton]:focus-visible, [juiceIconButton]:focus-visible {
-    outline: 2px solid var(--juice-color-focus-ring);
+    outline: 2px solid var(--juice-button-focus-ring);
     outline-offset: 2px;
   }
-  [juiceButton][data-variant='primary'] { background: var(--juice-color-accent); color: var(--juice-color-text-on-accent); }
-  [juiceButton][data-variant='primary']:hover { background: var(--juice-color-accent-hover); }
-  [juiceButton][data-variant='primary']:active { background: var(--juice-color-accent-active); }
-  [juiceButton][data-variant='secondary'] { background: var(--juice-color-surface); border-color: var(--juice-color-border-strong); }
-  [juiceButton][data-variant='secondary']:hover { background: var(--juice-color-accent-subtle); }
-  [juiceButton][data-variant='ghost']:hover, [juiceIconButton]:hover { background: var(--juice-color-accent-subtle); }
-  [juiceButton][data-variant='danger'] { background: var(--juice-color-bad); color: var(--juice-color-text-on-accent); }
-  [juiceButton][data-variant='danger']:hover { background: var(--juice-color-bad); filter: brightness(0.92); }
+  /* Interaction (README, Interaction tokens): filled variants lighten slightly on hover and deepen on press in dark, and
+     deepen on both in light; outlined and ghost variants step the surface. Hover and press never apply to a disabled
+     button: :where() keeps that guard at zero specificity, so the disabled rule below still wins on its own. */
+  [juiceButton][data-variant='primary'] { background: var(--juice-button-bg); color: var(--juice-button-fg); }
+  [juiceButton][data-variant='primary']:where(:not(:disabled, [aria-disabled='true'])):hover { background: var(--juice-button-hover-bg); }
+  [juiceButton][data-variant='primary']:where(:not(:disabled, [aria-disabled='true'])):active { background: var(--juice-button-active-bg); }
+  [juiceButton][data-variant='secondary'] {
+    background: var(--juice-button-secondary-bg);
+    border-color: var(--juice-button-secondary-border);
+    color: var(--juice-button-secondary-fg);
+  }
+  [juiceButton][data-variant='secondary']:where(:not(:disabled, [aria-disabled='true'])):hover {
+    background: var(--juice-button-secondary-hover-bg);
+    border-color: var(--juice-button-secondary-hover-border);
+  }
+  [juiceButton][data-variant='secondary']:where(:not(:disabled, [aria-disabled='true'])):active { background: var(--juice-button-secondary-active-bg); }
+  [juiceButton][data-variant='ghost'], [juiceIconButton] { color: var(--juice-button-ghost-fg); }
+  :is([juiceButton][data-variant='ghost'], [juiceIconButton]):where(:not(:disabled, [aria-disabled='true'])):hover { background: var(--juice-button-ghost-hover-bg); }
+  :is([juiceButton][data-variant='ghost'], [juiceIconButton]):where(:not(:disabled, [aria-disabled='true'])):active { background: var(--juice-button-ghost-active-bg); }
+  [juiceButton][data-variant='danger'] { background: var(--juice-button-danger-bg); color: var(--juice-button-danger-fg); }
+  [juiceButton][data-variant='danger']:where(:not(:disabled, [aria-disabled='true'])):hover { background: var(--juice-button-danger-hover-bg); }
+  [juiceButton][data-variant='danger']:where(:not(:disabled, [aria-disabled='true'])):active { background: var(--juice-button-danger-active-bg); }
   [juiceButton]:disabled, [juiceIconButton]:disabled, [juiceButton][aria-disabled='true'] {
-    background: var(--juice-color-disabled-bg);
+    background: var(--juice-button-disabled-bg);
     border-color: transparent;
-    color: var(--juice-color-disabled-text);
+    color: var(--juice-button-disabled-fg);
     cursor: not-allowed;
-    filter: none;
   }
   [juiceButton][data-loading] { cursor: progress; }
   .juice-button__spinner {

@@ -1,13 +1,16 @@
 // Pure generators: token data in, file contents out. build.mjs writes them; the tests read what was written.
 import {
-  ACCENTS, BRIDGE_COLORS, BRIDGE_CORNERS, BRIDGE_LEVELS, BRIDGE_STATES, BRIDGE_TYPE, COLORS, COMPAT, COMPONENTS, DEFAULT_ACCENT,
+  ACCENTS, BRIDGE_COLORS, BRIDGE_CORNERS, BRIDGE_LEVELS, BRIDGE_STATES, BRIDGE_TYPE, COLORS, COMPAT, COMPONENTS, DEFAULT_ACCENT, HALF_STEPS, halfStep,
   DEFAULT_DENSITY, DENSITIES, DENSITY, DURATIONS, EASES, FONTS, JC, LEADING, RADIUS, RAMPS, SHADOWS, SHADOW_COLORS, SPACE, STEPS, TEXT,
   WEIGHTS, Z,
 } from './tokens.mjs';
 
 const decl = (name, value, indent = '  ') => `${indent}--${name}: ${value};`;
 const block = (selector, lines) => `${selector} {\n${lines.join('\n')}\n}`;
-const accentRefs = (ramp) => STEPS.map((s) => decl(`juice-ref-accent-${s}`, `var(--juice-ref-${ramp}-${s})`));
+const accentRefs = (ramp) => [
+  ...STEPS.map((s) => decl(`juice-ref-accent-${s}`, `var(--juice-ref-${ramp}-${s})`)),
+  ...HALF_STEPS.map((h) => decl(`juice-ref-accent-${h}`, halfStep(ramp, h))),
+];
 
 export function tokensCss() {
   const root = [];
