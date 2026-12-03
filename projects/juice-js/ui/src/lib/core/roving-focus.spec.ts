@@ -109,6 +109,27 @@ describe('JuiceRovingFocus', () => {
     expect(document.activeElement).toBe(items()[2]);
   });
 
+  it('follows a text direction change at runtime', () => {
+    const change = new (class { listeners: ((d: string) => void)[] = []; subscribe(fn: (d: string) => void) { this.listeners.push(fn); return { unsubscribe() {} }; } })();
+    TestBed.configureTestingModule({ providers: [{ provide: Directionality, useValue: { value: 'ltr', change } }] });
+    create();
+    items()[0].focus();
+    change.listeners.forEach((fn) => fn('rtl'));
+    f.detectChanges();
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(items()[2]);
+  });
+
+  it('leaves keys typed in a field inside an item to that field', () => {
+    create();
+    const field = document.createElement('input');
+    items()[0].appendChild(field);
+    field.focus();
+    press('ArrowRight');
+    expect(document.activeElement).toBe(field);
+    field.remove();
+  });
+
   it('a click (focus) moves the tab stop, so Tab later returns there', () => {
     create();
     items()[3].focus();
