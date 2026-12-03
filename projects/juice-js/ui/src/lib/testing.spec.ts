@@ -28,8 +28,20 @@ export function resetTheme(): void {
   document.documentElement.removeAttribute('data-accent');
 }
 
-/** Runs axe on `root` and returns "rule: target" strings for every violation. */
+/**
+ * Waits for every finite animation on the page to end. axe measures colours as drawn: a list caught in its open fade (opacity
+ * rising from 0) has a lower contrast than at rest. That made the select's axe check fail now and then on a slower runner
+ * (the alpha publish of 3 Dec, light/violet). Specs also run without motion (testing/bridge.scss); this is the backstop for
+ * an animation started from script. Infinite animations (spinners) are left alone.
+ */
+export async function animationsSettled(): Promise<void> {
+  const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+  await Promise.all(finite.map((a) => a.finished.catch(() => undefined)));
+}
+
+/** Runs axe on `root` once animations have settled, and returns "rule: target" strings for every violation. */
 export async function axeViolations(roots: Element | Element[]): Promise<string[]> {
+  await animationsSettled();
   const out: string[] = [];
   for (const root of Array.isArray(roots) ? roots : [roots]) {
     const result = await axe.run(root, { rules: { region: { enabled: false } } });
@@ -53,6 +65,16 @@ export async function expectAxeCleanEverywhere(render: () => Promise<Roots> | Ro
 }
 
 describe('testing helpers', () => {
+  it('runs specs without motion, whatever the machine reports (prefers-reduced-motion differs between laptops and CI)', () => {
+    const el = document.createElement('div');
+    el.style.transition = 'opacity 150ms';
+    el.style.animation = 'x 200ms';
+    document.body.appendChild(el);
+    expect(getComputedStyle(el).transitionDuration).toBe('0s');
+    expect(getComputedStyle(el).animationDuration).toBe('0s');
+    el.remove();
+  });
+
   it('installs tokens once', () => {
     installTokens();
     installTokens();
