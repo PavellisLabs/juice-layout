@@ -23,6 +23,11 @@ jobs:
       - run: npm ci
       # Module boundaries, the Material-free checks and the tools' own tests.
       - run: npm run test:tools
+      # Every library from an empty dist, exactly as the alpha and release publishes build them: a dependency the Nx graph
+      # misses, or one a library gains (localize on ui, #69), fails here and not in the publish.
+      - run: npm run build:libs
+        env:
+          CI: true
       # Lint, build and test only what the PR touches, plus its dependants.
       - run: npx nx affected -t lint build test --base=origin/${{ github.base_ref }} --head=HEAD
         env:
