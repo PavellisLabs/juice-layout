@@ -36,13 +36,16 @@ export const halfStep = (ramp, h) => mixHex(RAMPS[ramp][STEPS.indexOf(h - 50)], 
 const n = (s) => ref('neutral', s);
 const a = (s) => ref('accent', s);
 
+/** Dark elevated surface (dropdowns, dialogs); the dark control hover is derived from it. */
+const DARK_RAISED = '#25252b';
+
 /** Tier 2 colours: [name, light, dark]. */
 export const COLORS = [
   // Dark surfaces (review 3 Dec 2026): a softer charcoal with a subtle three-step hierarchy, flat colours only.
   // Page, then inputs and cards, then dropdowns and other elevated surfaces.
   ['bg', n(50), '#121214'],
   ['surface', '#ffffff', '#1c1c20'],
-  ['surface-raised', '#ffffff', '#25252b'],
+  ['surface-raised', '#ffffff', DARK_RAISED],
   ['surface-sunken', n(100), '#000000'],
   ['overlay', 'rgb(9 9 11 / 0.5)', 'rgb(0 0 0 / 0.7)'],
   ['border', n(200), n(700)],
@@ -82,7 +85,9 @@ export const COLORS = [
   ['disabled-on-fill', '#ffffff', n(300)],
   // Outlined and ghost controls: a neutral surface step on hover and a second on press; the edge darkens (light) or
   // lightens (dark) toward the text.
-  ['control-hover-bg', n(100), n(800)],
+  // Dark hover sits halfway between the raised surface and the press colour, so it shows on every surface (1.20:1 on
+  // surface-raised, where neutral-800 was 1.02:1 and the hover vanished inside dropdowns and dialogs).
+  ['control-hover-bg', n(100), mixHex(DARK_RAISED, RAMPS.neutral[7])],
   ['control-active-bg', n(200), n(700)],
   ['control-border-hover', n(500), n(400)],
   // Danger fills follow the accent rule.
