@@ -259,6 +259,11 @@ export const COMPONENTS = {
     'thumb-off': c('control-border'), 'thumb-disabled': c('border'),
     ...selectionRefs(),
   },
+  // The radio: a 16px circle like the checkbox's box; checked, the accent fill with a 6px dot in the checked mark's colour.
+  radio: {
+    size: 'var(--juice-space-4)', 'dot-size': '0.375rem', 'group-gap': 'var(--juice-space-2)', 'group-gap-inline': 'var(--juice-space-5)',
+    ...selectionRefs(),
+  },
   badge: {
     radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
     'neutral-bg': c('neutral-tint'), 'neutral-fg': c('neutral-emphasis'),
