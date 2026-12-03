@@ -13,3 +13,9 @@ export {
   JuiceSpinner,
 } from './lib/feedback/feedback';
 export type { JuiceBadgeTone, JuiceSpinnerSize } from './lib/feedback/feedback';
+export { JuiceResponsive, provideJuiceResponsive, JUICE_RESPONSIVE_OPTIONS } from './lib/responsive/responsive';
+export type { JuicePointer, JuiceResponsiveOptions } from './lib/responsive/responsive';
+export {
+  JUICE_BREAKPOINTS, JUICE_CONTAINER, JUICE_CONTAINER_BREAKPOINTS, JUICE_MEDIA, JUICE_MOBILE_FLOOR, JUICE_MOBILE_MIN,
+} from './lib/responsive/breakpoints';
+export type { JuiceViewportSize } from './lib/responsive/breakpoints';
