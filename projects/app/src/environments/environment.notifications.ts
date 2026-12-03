@@ -27,7 +27,8 @@ export const environment = {
         allowedUrls: ['', 'http://localhost:5280'],
     },
     layout:{
-        brand: "cfio",
+        brand: "Pavellis",
+        brandLogo: "assets/images/pavellis-mark.svg",
         defaultMenuOpen: true,
         userImageUrl: "https://i.pravatar.cc/300"// "https://host.docker.internal:44316/Account/Auth/ProfileImage?username={username}"
     },
@@ -38,7 +39,7 @@ export const environment = {
         },
         {
             identifier: "initech",
-            name: "CFIO",
+            name: "Initech",
         }
     ]
 };
