@@ -127,10 +127,10 @@ test('reduced motion gives 0ms durations', () => {
   }
 });
 
-test('density blocks override control heights; the default block is the :root one', () => {
-  for (const d of DENSITIES) assert.ok(parseRules(css).some((r) => r.selector === `:root[data-density="${d}"]`), d);
+test('density blocks override control heights; they apply on <html> or any region', () => {
+  for (const d of DENSITIES) assert.ok(parseRules(css).some((r) => r.selector === `[data-density="${d}"]`), d);
   const rules = (s) => parseRules(css).find((r) => r.selector === s).decls;
-  assert.notEqual(rules(':root[data-density="compact"]').get('--juice-control-height-md'), rules(':root[data-density="comfortable"]').get('--juice-control-height-md'));
+  assert.notEqual(rules('[data-density="compact"]').get('--juice-control-height-md'), rules('[data-density="comfortable"]').get('--juice-control-height-md'));
 });
 
 test('MAPPING.md is current and names every --juice-*, --jc-* and --mat-sys-* it maps', () => {

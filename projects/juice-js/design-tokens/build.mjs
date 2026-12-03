@@ -4,7 +4,9 @@
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bridgeScss, indexScss, mappingMd, tailwindTheme, tokensCss, tokensScss } from './src/generate.mjs';
+import {
+  breakpointsDts, breakpointsJs, breakpointsScss, breakpointsTs, bridgeScss, indexScss, mappingMd, tailwindTheme, tokensCss, tokensScss,
+} from './src/generate.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outArg = process.argv.indexOf('--out');
@@ -21,7 +23,12 @@ write('css/juice.css', css);
 write('scss/_index.scss', indexScss());
 write('scss/_tokens.scss', tokensScss(css));
 write('scss/_material-bridge.scss', bridgeScss());
+write('scss/_breakpoints.scss', breakpointsScss());
 write('tailwind/theme.css', tailwindTheme());
+write('js/breakpoints.mjs', breakpointsJs());
+write('js/breakpoints.d.ts', breakpointsDts());
+// The Angular libraries read the breakpoints from a committed copy (no build-time dependency on this package); the tests fail if it drifts.
+writeFileSync(resolve(here, '../ui/src/lib/responsive/breakpoints.ts'), breakpointsTs());
 const mapping = mappingMd();
 write('MAPPING.md', mapping);
 writeFileSync(join(here, 'MAPPING.md'), mapping); // committed copy, regenerated on every build
