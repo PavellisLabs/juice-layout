@@ -2,3 +2,13 @@
 // loaded after css/juice.css so specs run against the real tokens. Not shipped (outside src and not in ng-package).
 @use 'design-tokens/scss' as tokens;
 @include tokens.material-bridge();
+
+// Specs run without motion, on every machine. A developer machine with the OS's animation effects off reports
+// prefers-reduced-motion (the motion tokens drop to 0ms), CI runners don't: an axe check that caught the select's open fade
+// or a colour transition mid-way failed on CI only (alpha publish, 3 Dec). The same, still frame everywhere.
+*, *::before, *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
