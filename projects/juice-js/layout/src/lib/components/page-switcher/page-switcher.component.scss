@@ -3,6 +3,13 @@
     display: block;
 }
 
+// Full screen on a phone (the shell opens it so): the field pinned at the top, the results fill the rest.
+:host-context(.juice-page-switcher-panel--fullscreen) {
+    height: 100%;
+    .switcher { height: 100%; max-height: none; }
+    ul { flex: 1 1 auto; }
+}
+
 .switcher {
     display: flex;
     flex-direction: column;
@@ -27,7 +34,8 @@
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: var(--juice-text-md);
+        // 16px with touch (the pointer layer): iOS zooms the page into a smaller field.
+        font-size: var(--juice-input-font-size, var(--juice-text-md));
     }
 }
 

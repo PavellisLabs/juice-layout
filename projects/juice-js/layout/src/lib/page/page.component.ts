@@ -104,12 +104,15 @@ export class PageComponent {
     /** The dialog on display; `closing` once the switcher closed it (not Escape or the backdrop). */
     let current: { ref: DialogRef<unknown, PageSwitcherComponent>, closing: boolean } | null = null;
     const show = () => {
+      // On a phone the switcher takes the whole screen: the field pinned at the top, the results fill the rest.
+      const phone = this.isMobile;
       const shown = {
         ref: dialog.open(PageSwitcherComponent, {
-          panelClass: ['juice-dialog-panel', 'juice-page-switcher-panel'],
-          width: '560px',
-          maxWidth: 'calc(100vw - 32px)',
-          positionStrategy: overlay.position().global().top('12vh').centerHorizontally(),
+          panelClass: ['juice-dialog-panel', 'juice-page-switcher-panel', ...(phone ? ['juice-page-switcher-panel--fullscreen'] : [])],
+          width: phone ? '100vw' : '560px',
+          maxWidth: phone ? '100vw' : 'calc(100vw - 32px)',
+          ...(phone ? { height: '100dvh' } : {}),
+          positionStrategy: phone ? overlay.position().global().top('0').left('0') : overlay.position().global().top('12vh').centerHorizontally(),
           autoFocus: 'first-tabbable',
           restoreFocus: true,
           ariaModal: true,
