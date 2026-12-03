@@ -22,6 +22,17 @@ export const DENSITIES = ['compact', 'default', 'comfortable'];
 export const DEFAULT_DENSITY = 'default';
 
 export const ref = (ramp, step) => `var(--juice-ref-${ramp}-${step})`;
+
+/** Even mix of two hex colours. */
+export const mixHex = (x, y) =>
+  '#' + [1, 3, 5].map((i) => Math.round((parseInt(x.slice(i, i + 2), 16) + parseInt(y.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
+/**
+ * Half steps between two ramp steps (350 = 300 + 400, 450 = 400 + 500), emitted for the active accent as
+ * --juice-ref-accent-350/450. Dark interaction states need a step finer than the ramp: a full 500 behind dark text fails
+ * AA for indigo (4.3:1), the half step keeps 5.5:1 while still reading deeper.
+ */
+export const HALF_STEPS = [350, 450];
+export const halfStep = (ramp, h) => mixHex(RAMPS[ramp][STEPS.indexOf(h - 50)], RAMPS[ramp][STEPS.indexOf(h + 50)]);
 const n = (s) => ref('neutral', s);
 const a = (s) => ref('accent', s);
 
@@ -39,9 +50,16 @@ export const COLORS = [
   ['text-subtle', n(500), n(400)],
   ['text-on-accent', '#ffffff', n(950)],
   ['accent', a(600), a(400)],
-  ['accent-hover', a(700), a(300)],
-  ['accent-active', a(800), a(200)],
+  // Interaction (see README, Interaction tokens). Filled accent controls: light deepens on hover and more on press;
+  // dark lightens by a half step on hover and deepens by a half step on press, so press always reads as "pushed in".
+  ['accent-hover', a(700), a(350)],
+  ['accent-active', a(800), a(450)],
+  // Small accent marks (checkbox). Today the same values as accent-hover; its own token so a 16px mark can stay quieter
+  // than a filled button if the two ever need to part.
+  ['accent-hover-subtle', a(700), a(350)],
   ['accent-subtle', a(100), a(950)],
+  // Accent text on an accent-subtle tint (badges, selected chips): the strongest readable step, never a press colour.
+  ['accent-emphasis', a(800), a(200)],
   ['focus-ring', a(600), a(400)],
   ['ok', ref('green', 700), ref('green', 400)],
   ['warn', ref('amber', 700), ref('amber', 400)],
@@ -60,6 +78,14 @@ export const COLORS = [
   // distinct from a disabled empty control (disabled-bg with border).
   ['disabled-fill', n(400), n(600)],
   ['disabled-on-fill', '#ffffff', n(300)],
+  // Outlined and ghost controls: a neutral surface step on hover and a second on press; the edge darkens (light) or
+  // lightens (dark) toward the text.
+  ['control-hover-bg', n(100), n(800)],
+  ['control-active-bg', n(200), n(700)],
+  ['control-border-hover', n(500), n(400)],
+  // Danger fills follow the accent rule.
+  ['bad-hover', ref('red', 800), mixHex(RAMPS.red[3], RAMPS.red[4])],
+  ['bad-active', ref('red', 900), mixHex(RAMPS.red[4], RAMPS.red[5])],
   // The soft 3px halo around a focused or open text control, beside its accent (or status) edge: a quiet tint of the same
   // hue, so focus reads at a glance without a second hard outline.
   ['focus-halo', a(200), a(900)],
@@ -116,16 +142,17 @@ const c = (name) => `var(--juice-color-${name})`;
 export const COMPONENTS = {
   button: {
     bg: c('accent'), fg: c('text-on-accent'), 'hover-bg': c('accent-hover'), 'active-bg': c('accent-active'),
-    'secondary-bg': c('surface'), 'secondary-fg': c('text'), 'secondary-border': c('border-strong'), 'secondary-hover-bg': c('surface-sunken'),
-    'ghost-fg': c('text'), 'ghost-hover-bg': c('surface-sunken'),
-    'danger-bg': c('bad'), 'danger-fg': c('text-on-accent'),
+    'secondary-bg': c('surface'), 'secondary-fg': c('text'), 'secondary-border': c('control-border'),
+    'secondary-hover-bg': c('control-hover-bg'), 'secondary-hover-border': c('control-border-hover'), 'secondary-active-bg': c('control-active-bg'),
+    'ghost-fg': c('text'), 'ghost-hover-bg': c('control-hover-bg'), 'ghost-active-bg': c('control-active-bg'),
+    'danger-bg': c('bad'), 'danger-fg': c('text-on-accent'), 'danger-hover-bg': c('bad-hover'), 'danger-active-bg': c('bad-active'),
     'disabled-bg': c('disabled-bg'), 'disabled-fg': c('disabled-text'),
     radius: 'var(--juice-radius-md)', 'padding-x': 'var(--juice-control-padding-x)', 'font-weight': 'var(--juice-weight-medium)',
     'focus-ring': c('focus-ring'),
   },
   // Text input, textarea and select trigger share every field token: one edge, one focus, one set of states.
   field: {
-    bg: c('surface'), fg: c('text'), border: c('control-border'), 'border-hover': c('text-subtle'),
+    bg: c('surface'), fg: c('text'), border: c('control-border'), 'border-hover': c('control-border-hover'),
     'border-focus': c('accent'), 'focus-halo': c('focus-halo'), placeholder: c('text-subtle'),
     'readonly-bg': c('bg'), 'readonly-border': c('border'),
     'disabled-bg': c('disabled-bg'), 'disabled-border': c('border'), 'disabled-fg': c('disabled-text'),
@@ -151,8 +178,8 @@ export const COMPONENTS = {
   },
   checkbox: {
     size: 'var(--juice-space-4)', radius: 'var(--juice-radius-sm)',
-    bg: c('surface'), border: c('control-border'), 'hover-border': c('text-subtle'), 'active-bg': c('surface-sunken'),
-    'checked-bg': c('accent'), 'checked-hover-bg': c('accent-hover'), 'checked-active-bg': c('accent-active'), 'checked-fg': c('text-on-accent'),
+    bg: c('surface'), border: c('control-border'), 'hover-border': c('control-border-hover'), 'active-bg': c('control-active-bg'),
+    'checked-bg': c('accent'), 'checked-hover-bg': c('accent-hover-subtle'), 'checked-active-bg': c('accent-active'), 'checked-fg': c('text-on-accent'),
     'disabled-bg': c('disabled-bg'), 'disabled-border': c('border'), 'disabled-checked-bg': c('disabled-fill'), 'disabled-checked-fg': c('disabled-on-fill'),
     'focus-ring': c('focus-ring'),
     'label-fg': c('text'), 'label-disabled-fg': c('disabled-text'), 'label-gap': 'var(--juice-space-2)',
@@ -162,7 +189,7 @@ export const COMPONENTS = {
   badge: {
     radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
     'neutral-bg': c('surface-sunken'), 'neutral-fg': c('text-muted'),
-    'accent-bg': c('accent-subtle'), 'accent-fg': c('accent-active'),
+    'accent-bg': c('accent-subtle'), 'accent-fg': c('accent-emphasis'),
     'ok-bg': c('ok-subtle'), 'ok-fg': c('ok'), 'warn-bg': c('warn-subtle'), 'warn-fg': c('warn'),
     'bad-bg': c('bad-subtle'), 'bad-fg': c('bad'), 'info-bg': c('info-subtle'), 'info-fg': c('info'),
   },
