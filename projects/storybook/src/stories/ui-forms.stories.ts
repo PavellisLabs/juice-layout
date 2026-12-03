@@ -1,10 +1,11 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
-import { JuiceCheckbox, JuiceField, JuiceInput, JuiceOption, JuiceSelect } from '@juice-js/ui';
+import { JuiceButton, JuiceCheckbox, JuiceField, JuiceFieldError, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect } from '@juice-js/ui';
+import { themePanels } from '../support/theme-panels';
 
 const meta: Meta = {
   title: 'UI/Forms',
-  decorators: [moduleMetadata({ imports: [FormsModule, JuiceField, JuiceInput, JuiceSelect, JuiceOption, JuiceCheckbox] })],
+  decorators: [moduleMetadata({ imports: [FormsModule, JuiceField, JuiceFieldError, JuiceInput, JuiceSelect, JuiceOption, JuiceCheckbox, JuiceButton, JuiceIconButton] })],
 };
 export default meta;
 type S = StoryObj;
@@ -215,5 +216,34 @@ export const FormStates: S = {
         </div>
       </section>
     </div>`,
+  }),
+};
+
+/** Prefix and suffix: an icon, a unit, a clear button. With an affix the row carries the edge, focus halo and status colour. */
+export const Affixes: S = {
+  render: () => ({
+    template: themePanels(`
+      <div style="display:grid;gap:20px;max-width:320px">
+        <juice-field label="Search services"><span juiceFieldPrefix aria-hidden="true">⌕</span><input juiceInput placeholder="checkout-api" /></juice-field>
+        <juice-field label="Timeout" hint="Between 1 and 60"><input juiceInput value="30" /><span juiceFieldSuffix>seconds</span></juice-field>
+        <juice-field label="Budget" error="Enter an amount above 0."><span juiceFieldPrefix>$</span><input juiceInput value="0" /><span juiceFieldSuffix>/ month</span></juice-field>
+        <juice-field label="API key"><input juiceInput value="sk_live_…" readonly /><button juiceIconButton juiceFieldSuffix type="button" aria-label="Copy">⧉</button></juice-field>
+      </div>`),
+  }),
+};
+
+/** Several errors at once: an error list, or projected <juice-field-error> elements (each behind its own @if, as <mat-error> was). */
+export const SeveralErrors: S = {
+  render: () => ({
+    props: { errors: ['Name is required.', 'Use at most 40 characters.'] },
+    template: themePanels(`
+      <div style="display:grid;gap:20px;max-width:320px">
+        <juice-field label="Rule name" [error]="errors"><input juiceInput /></juice-field>
+        <juice-field label="Email">
+          <input juiceInput value="nope" />
+          <juice-field-error>Enter an email address.</juice-field-error>
+          <juice-field-error>Use the form name&#64;example.com.</juice-field-error>
+        </juice-field>
+      </div>`),
   }),
 };
