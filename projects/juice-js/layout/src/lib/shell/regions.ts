@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, booleanAttribute, input, model, viewChild } from '@angular/core';
 import { JuiceIcon } from '@juice-js/icons';
 
 let nextId = 0;
@@ -22,6 +22,8 @@ let nextId = 0;
       gap: var(--juice-space-2);
       height: var(--juice-header-height);
       padding: 0 var(--juice-header-padding-x);
+      padding-inline: max(var(--juice-header-padding-x), env(safe-area-inset-left, 0px)) max(var(--juice-header-padding-x), env(safe-area-inset-right, 0px));
+      min-width: 0;
       border-bottom: 1px solid var(--juice-header-border);
       background: var(--juice-header-bg);
       color: var(--juice-header-fg);
@@ -33,8 +35,11 @@ let nextId = 0;
 export class JuiceHeader {}
 
 /**
- * The side menu's column. Folded (`collapsed`), it shows icons only; the toggle at its foot names its state with `aria-expanded`.
- * Two-way: `[(collapsed)]`.
+ * The side menu's column. Folded (`collapsed`), it shows icons only (the rail); the toggle at its foot names its state with
+ * `aria-expanded`. Two-way: `[(collapsed)]`.
+ *
+ * With `overlay` (the tablet workspace) the rail keeps its place and unfolding draws the full menu over the content instead of
+ * pushing it: a scrim behind it, Escape or a click outside folds it again and the focus goes back to the toggle.
  */
 @Component({
   selector: 'juice-sidebar',
@@ -44,19 +49,27 @@ export class JuiceHeader {}
   host: {
     'class': 'juice-sidebar',
     '[class.juice-sidebar--collapsed]': 'collapsed()',
+    '[class.juice-sidebar--overlay]': 'overlay()',
+    '[class.juice-sidebar--floating]': 'overlay() && !collapsed()',
     '[attr.id]': 'id',
+    '(keydown.escape)': 'onEscape($event)',
   },
   template: `
+    @if (overlay() && !collapsed()) {
+      <div class="juice-sidebar__scrim" (click)="fold()" aria-hidden="true"></div>
+    }
+    <div class="juice-sidebar__panel">
     <div class="juice-sidebar__content"><ng-content /></div>
     <div class="juice-sidebar__footer">
       <ng-content select="[juiceSidebarFooter]" />
       @if (toggle()) {
-        <button type="button" class="juice-sidebar__toggle" (click)="collapsed.set(!collapsed())"
+        <button #toggleButton type="button" class="juice-sidebar__toggle" (click)="collapsed.set(!collapsed())"
           [attr.aria-expanded]="!collapsed()" [attr.aria-controls]="id"
           [attr.aria-label]="collapsed() ? expandLabel() : collapseLabel()" [attr.title]="collapsed() ? expandLabel() : collapseLabel()">
           <juice-icon [name]="collapsed() ? 'panel-left-open' : 'panel-left-close'" [size]="18" />
         </button>
       }
+    </div>
     </div>
   `,
   styles: `
@@ -68,19 +81,28 @@ export class JuiceHeader {}
       width: var(--juice-sidebar-width);
       height: 100%;
       overflow: hidden;
+      position: relative;
       border-right: 1px solid var(--juice-sidebar-border);
       background: var(--juice-sidebar-bg);
       color: var(--juice-sidebar-fg);
       transition: width var(--juice-duration-normal) var(--juice-ease-standard);
     }
     .juice-sidebar--collapsed { width: var(--juice-sidebar-collapsed-width); }
+    .juice-sidebar__panel { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: inherit; }
+    /* Tablet: the rail holds its place; unfolded, the panel floats over the content at full width. */
+    .juice-sidebar--overlay { width: var(--juice-sidebar-collapsed-width); overflow: visible; z-index: var(--juice-z-overlay); transition: none; }
+    .juice-sidebar--floating > .juice-sidebar__panel {
+      position: absolute; inset: 0 auto 0 0; z-index: 1; width: var(--juice-sidebar-width);
+      border-right: 1px solid var(--juice-sidebar-border); box-shadow: var(--juice-shadow-overlay);
+    }
+    .juice-sidebar__scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--juice-color-overlay, #000) 24%, transparent); }
     .juice-sidebar__content { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; }
     .juice-sidebar__footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--juice-space-1);
       padding: var(--juice-space-2); border-top: 1px solid var(--juice-sidebar-border); }
     .juice-sidebar--collapsed .juice-sidebar__footer { justify-content: center; }
     .juice-sidebar__toggle, .juice-sidebar__footer a {
       display: inline-flex; align-items: center; justify-content: center;
-      width: var(--juice-control-height-md); height: var(--juice-control-height-md);
+      width: max(var(--juice-control-height-md), var(--juice-target-size)); height: max(var(--juice-control-height-md), var(--juice-target-size));
       border: 0; border-radius: var(--juice-radius-md); background: transparent; color: inherit; cursor: pointer;
     }
     .juice-sidebar__toggle:hover, .juice-sidebar__footer a:hover { background: var(--juice-sidebar-item-hover-bg); color: var(--juice-color-text); }
@@ -94,7 +116,24 @@ export class JuiceSidebar {
   readonly toggle = input(true, { transform: booleanAttribute });
   readonly collapseLabel = input('Collapse menu');
   readonly expandLabel = input('Expand menu');
+  /** Unfolds over the content instead of beside it (the tablet rail). */
+  readonly overlay = input(false, { transform: booleanAttribute });
   readonly id = `juice-sidebar-${++nextId}`;
+
+  private readonly toggleButton = viewChild<ElementRef<HTMLButtonElement>>('toggleButton');
+
+  /** Folds a floating menu and gives the focus back to its toggle. */
+  fold(): void {
+    if (this.collapsed()) return;
+    this.collapsed.set(true);
+    this.toggleButton()?.nativeElement.focus();
+  }
+
+  protected onEscape(event: Event): void {
+    if (!this.overlay() || this.collapsed()) return;
+    event.stopPropagation();
+    this.fold();
+  }
 }
 
 /** The scrolling page area, padded by the spacing tokens. */

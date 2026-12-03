@@ -107,6 +107,16 @@ export class LayoutService {
     return this._tenant()?.logo ?? this._options.brandLogo;
   }
 
+  /** How a phone reaches the menu (LayoutConfig.mobileNav). */
+  public mobileNav(): 'drawer' | 'bottom-bar' {
+    return this._options.mobileNav ?? 'drawer';
+  }
+
+  /** The narrowest content area the tablet rail may leave (LayoutConfig.railMinContent, px). */
+  public railMinContent(): number {
+    return this._options.railMinContent ?? 640;
+  }
+
   /** Whether the shell's content area is the page's main landmark (LayoutConfig.mainLandmark, default true). */
   public mainLandmark(): boolean {
     return this._options.mainLandmark ?? true;

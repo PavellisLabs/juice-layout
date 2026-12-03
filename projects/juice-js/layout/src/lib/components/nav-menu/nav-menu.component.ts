@@ -1,3 +1,4 @@
+import { JuiceRailTip } from '../rail-tip/rail-tip.directive';
 import {
   Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, Input, ViewEncapsulation, forwardRef, inject,
 } from '@angular/core';
@@ -25,7 +26,7 @@ import { NAV_STYLES } from '../nav-styles';
     styles: NAV_STYLES,
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, TranslatePipe, JuiceIcon, MenuBadgeComponent, ExpandableMenuComponent],
+    imports: [RouterLink, TranslatePipe, JuiceIcon, MenuBadgeComponent, ExpandableMenuComponent, JuiceRailTip],
     // Its groups read the entry on display from it as soon as a navigation ends, before their activeLink input catches up.
     providers: [{ provide: MenuActiveLink, useExisting: forwardRef(() => NavMenuComponent) }]
 })

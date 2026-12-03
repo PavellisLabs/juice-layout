@@ -1,3 +1,4 @@
+import { JuiceRailTip } from '../rail-tip/rail-tip.directive';
 import {
   Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, ViewEncapsulation, computed, inject, output, signal,
 } from '@angular/core';
@@ -27,7 +28,7 @@ let nextId = 0;
     styles: NAV_STYLES,
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, NgTemplateOutlet, JuiceIcon, MenuBadgeComponent],
+    imports: [RouterLink, NgTemplateOutlet, JuiceIcon, MenuBadgeComponent, JuiceRailTip],
     host: { 'class': 'juice-nav-group', '[class.menu-expanded]': 'isExpanded', '[class.juice-nav--expanded]': 'isExpanded',
       '[class.juice-nav-group--open]': 'expanded()' }
 })

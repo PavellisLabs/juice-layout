@@ -25,6 +25,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, bool
         <ng-content />
       </div>
     </div>
+    <ng-content select="[juiceShellBottomNav]" />
   `,
   styles: `
     juice-shell {
@@ -32,6 +33,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, bool
       flex-direction: column;
       height: 100%;
       min-height: 0;
+      min-width: 0;
       background: var(--juice-color-bg);
       color: var(--juice-color-text);
       font-family: var(--juice-font-sans);
@@ -48,7 +50,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, bool
     }
     juice-shell > .juice-skip-link:focus { top: var(--juice-space-2); }
     juice-shell > .juice-skip-link:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: 2px; }
-    .juice-shell__body { display: flex; flex: 1 1 auto; min-height: 0; }
+    .juice-shell__body { display: flex; flex: 1 1 auto; min-height: 0; position: relative; }
     .juice-shell__content { flex: 1 1 auto; min-width: 0; overflow: auto; }
     /* The focus target of the skip link: no ring around the whole page. */
     .juice-shell__content:focus { outline: none; }

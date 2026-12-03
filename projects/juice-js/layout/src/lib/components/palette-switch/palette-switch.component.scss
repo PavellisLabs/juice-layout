@@ -47,3 +47,15 @@
 .name.current {
   font-weight: var(--juice-weight-semibold);
 }
+
+// The header's "More" menu (tablet and phone) shares these styles: group headings and separators, items as tall as the
+// pointer needs (44px with touch).
+.juice-menu--more { min-width: 14rem; }
+.juice-menu__item { min-height: max(var(--juice-control-height-md), var(--juice-target-size)); }
+.juice-menu__heading {
+  padding: var(--juice-space-2) var(--juice-space-3) var(--juice-space-1);
+  color: var(--juice-color-text-muted);
+  font-size: var(--juice-text-xs);
+  font-weight: var(--juice-weight-medium);
+}
+.juice-menu__separator { height: 1px; margin: var(--juice-space-1) 0; background: var(--juice-color-border); }

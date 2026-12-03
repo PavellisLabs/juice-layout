@@ -1,10 +1,15 @@
-<juice-shell [skipLabel]="'Skip to content' | translate" [mainLandmark]="service.mainLandmark()" [class.mobile]="isMobile">
+<juice-shell [skipLabel]="'Skip to content' | translate" [mainLandmark]="service.mainLandmark()" [class.mobile]="isMobile"
+  [attr.data-workspace]="workspace()">
   <juice-header juiceShellHeader>
     @if (isMobile) {
       <button type="button" juiceIconButton (click)="toggleSidenav()" [attr.aria-label]="'Menu' | translate"
-        [attr.aria-expanded]="isSnavOpenned">
+        [attr.aria-expanded]="isSnavOpenned" data-testid="menu-button">
         <juice-icon name="menu" [size]="20" />
       </button>
+      <!-- The brand as its mark on a phone: the name is the link's accessible name. -->
+      <a [routerLink]="['/', service.tenantIdentifier]" class="home home--mark" [attr.aria-label]="service.brandName() || ('Home' | translate)">
+        <img height="28" alt="" [src]="service.brandLogo()" />
+      </a>
     } @else {
       <a [routerLink]="['/', service.tenantIdentifier]" class="home" [attr.aria-label]="service.brandName() || ('Home' | translate)">
         <img height="32" alt="" [src]="service.brandLogo()" />
@@ -13,7 +18,7 @@
     }
     <juice-search-bar></juice-search-bar>
     <span class="juice-header__spacer"></span>
-    @if (switcher.isEnabled) {
+    @if (switcher.isEnabled && !isMobile) {
       <button type="button" juiceIconButton (click)="switcher.open()" data-testid="page-switcher-open"
         [attr.title]="('Go to page' | translate) + ' (Ctrl+K)'" [attr.aria-label]="'Go to page' | translate">
         <juice-icon name="text-search" [size]="18" />
@@ -22,15 +27,20 @@
     @for (item of toolbarItems; track $index) {
       <ng-container *ngComponentOutlet="item"></ng-container>
     }
-    <juice-palette-switch></juice-palette-switch>
-    <juice-dark-mode></juice-dark-mode>
+    @if (workspace() === 'desktop') {
+      <juice-palette-switch></juice-palette-switch>
+      <juice-dark-mode></juice-dark-mode>
+    } @else {
+      <juice-header-more [goToPage]="switcher.isEnabled && isMobile" (openSwitcher)="switcher.open()"></juice-header-more>
+    }
     <juice-user-profile></juice-user-profile>
   </juice-header>
 
   @if (!isMobile) {
-    <juice-sidebar juiceShellSidebar [collapsed]="!service.menuOpen()" (collapsedChange)="onCollapsedChange($event)"
+    <juice-sidebar juiceShellSidebar [overlay]="workspace() === 'tablet'" [collapsed]="!navExpanded()"
+      (collapsedChange)="onCollapsedChange($event)"
       [collapseLabel]="'Collapse menu' | translate" [expandLabel]="'Expand menu' | translate">
-      <juice-nav-menu #menu [isExpanded]="service.menuOpen()"></juice-nav-menu>
+      <juice-nav-menu #menu [isExpanded]="navExpanded()" (click)="onRailNavigate($event)"></juice-nav-menu>
       @if (menu.settingUrl) {
         <a juiceSidebarFooter [href]="menu.settingUrl" [attr.aria-label]="'Settings' | translate" [attr.title]="'Settings' | translate">
           <juice-icon name="settings" [size]="18" />
@@ -40,10 +50,14 @@
   }
 
   <router-outlet (activate)="onPageActivate($event)" (deactivate)="onPageDeactivate()"></router-outlet>
+
+  @if (isMobile && service.mobileNav() === 'bottom-bar') {
+    <juice-bottom-nav juiceShellBottomNav></juice-bottom-nav>
+  }
 </juice-shell>
 
 @if (isMobile) {
-  <juice-side-panel [(open)]="isSnavOpenned" [label]="'Menu' | translate">
+  <juice-side-panel [(open)]="isSnavOpenned" [label]="'Menu' | translate" mobile="drawer">
     <juice-nav-menu #mobileMenu [isExpanded]="true" (click)="hideSidenavOnMobile()"></juice-nav-menu>
     @if (mobileMenu.settingUrl) {
       <a class="mobile-settings" [href]="mobileMenu.settingUrl">
