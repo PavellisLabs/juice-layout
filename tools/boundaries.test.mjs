@@ -84,7 +84,7 @@ test('nx lists every project with its tags', () => {
     '@juice-js/ui': ['scope:shared', 'type:ui'],
     '@juice-js/layout': ['scope:shared', 'type:layout'],
     '@juice-js/core': ['scope:shared', 'type:util'],
-    '@juice-js/localize': ['scope:shared', 'type:util'],
+    '@juice-js/localize': ['scope:shared', 'type:feature'],
     '@juice-js/auth': ['scope:shared', 'type:feature'],
     '@juice-js/tenant': ['scope:shared', 'type:feature'],
     '@juice-js/notifications': ['scope:product', 'type:feature'],
