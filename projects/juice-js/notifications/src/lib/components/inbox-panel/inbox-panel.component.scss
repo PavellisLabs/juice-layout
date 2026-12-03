@@ -1,5 +1,5 @@
-// Colours come from the app (the notifications-colors mixin writes --juice-inbox-*: styles/_notifications.scss); else from the Juice
-// design tokens (--juice-color-*, so the panel follows the theme and the accent); else neutral, from the text colour.
+// Colours come from the app's --juice-inbox-* custom properties when it sets them; else from the Juice design tokens
+// (--juice-color-*, --juice-badge-*: the panel follows the theme and the accent); else neutral, from the text colour.
 :host {
   display: block;
   --_accent: var(--juice-inbox-accent, var(--juice-color-accent, currentColor));
