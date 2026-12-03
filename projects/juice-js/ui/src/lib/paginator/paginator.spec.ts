@@ -8,13 +8,14 @@ import { JuicePageEvent, JuicePaginator } from './paginator';
   imports: [JuicePaginator],
   template: `
     <div id="counted" [style.width.px]="width()">
-      <juice-paginator [length]="134" [(pageIndex)]="page" [(pageSize)]="size" [pageSizeOptions]="[20, 50, 100]" (page)="events.push($event)" />
+      <juice-paginator [length]="length()" [(pageIndex)]="page" [(pageSize)]="size" [pageSizeOptions]="[20, 50, 100]" (page)="events.push($event)" />
     </div>
     <div id="cursor"><juice-paginator label="Log pages" [length]="null" [hasNext]="more()" [(pageIndex)]="cursorPage" /></div>
   `,
 })
 class Host {
   width = signal(720);
+  length = signal(134);
   page = signal(0);
   size = signal(20);
   cursorPage = signal(0);
@@ -66,6 +67,26 @@ describe('JuicePaginator', () => {
     expect(f.componentInstance.size()).toBe(50);
     expect(f.componentInstance.page()).toBe(1); // rows 51–100 hold row 61
     expect(range('counted')).toBe('51–100 of 134');
+  });
+
+  it('a shrinking length moves a page past the end back to the last page, and reports it', () => {
+    f.componentInstance.page.set(6); // 121–134
+    f.detectChanges();
+    f.componentInstance.length.set(30);
+    f.detectChanges();
+    expect(f.componentInstance.page()).toBe(1);
+    expect(range('counted')).toBe('21–30 of 30');
+    expect(f.componentInstance.events.at(-1)).toEqual({ pageIndex: 1, pageSize: 20 });
+  });
+
+  it('when the pressed button becomes disabled (last page), the focus stays in the paginator', async () => {
+    const last = button('counted', 'Last page');
+    last.focus();
+    last.click();
+    f.detectChanges();
+    await f.whenStable();
+    expect(last.disabled).toBeTrue();
+    expect(document.activeElement).toBe(button('counted', 'Previous page'));
   });
 
   it('cursor paging: "Page n", next while hasNext, no first or last', () => {
