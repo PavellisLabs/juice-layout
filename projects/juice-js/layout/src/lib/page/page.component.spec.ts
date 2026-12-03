@@ -28,7 +28,10 @@ const providers = () => [
 ];
 
 /** The viewport range as JuiceResponsive reports it, whatever the test browser's size. */
-const viewport = (size: 'mobile' | 'tablet' | 'desktop') => ({ provide: JuiceResponsive, useValue: { size: signal(size) } });
+const viewport = (size: 'mobile' | 'tablet' | 'desktop') => ({
+  provide: JuiceResponsive,
+  useValue: { size: signal(size), mobile: signal(size === 'mobile'), tablet: signal(size === 'tablet'), desktop: signal(size === 'desktop') },
+});
 const desktop = viewport('desktop');
 
 describe('PageComponent', () => {
