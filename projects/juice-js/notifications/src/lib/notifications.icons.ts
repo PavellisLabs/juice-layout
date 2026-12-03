@@ -1,8 +1,8 @@
 import { Provider } from '@angular/core';
 import { JUICE_ICONS, JuiceIconSet } from '@juice-js/icons';
-import { Archive, Ban, Bell, BellRing, Check, CheckCheck, CircleCheck, Mail, MailOpen, X } from 'lucide';
+import { Archive, BadgeCheck, Ban, Bell, BellRing, Check, CheckCheck, CircleCheck, Link, Mail, MailOpen, Plus, Trash2, X } from 'lucide';
 
-/** The icons the bell and the inbox draw, under the Material names they had. */
+/** The icons the bell, the inbox and the settings pages draw, under the Material names they had. */
 export const NOTIFICATIONS_ICONS: JuiceIconSet = {
   notifications: Bell,
   notifications_active: BellRing,
@@ -14,6 +14,10 @@ export const NOTIFICATIONS_ICONS: JuiceIconSet = {
   drafts: MailOpen,
   archive: Archive,
   close: X,
+  delete: Trash2,
+  add: Plus,
+  verified: BadgeCheck,
+  link: Link,
 };
 
 /**
