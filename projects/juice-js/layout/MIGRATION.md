@@ -82,6 +82,8 @@ Unchanged: `LayoutConfig` fields, `LAYOUT_TOOLBAR_ITEMS`, `LAYOUT_PALETTES` (the
    @use '@juice-js/design-tokens' as tokens;
    @include tokens.material-bridge();
    ```
+   If it used a denser Material, `layout.theme((density: -2))` for example, keep the sizes with the same level on the bridge:
+   `tokens.material-bridge($density: -2)` (0 to -5; the Material component tokens of that level, without `@use`-ing Material).
    Remove the Roboto and Material Icons `<link>`s from `index.html` unless your own pages need them, and the `mat-typography` class.
 3. **Icons for your menu.** Register the icons your routes name:
    ```ts
