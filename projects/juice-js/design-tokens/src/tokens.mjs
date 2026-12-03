@@ -53,6 +53,13 @@ export const COLORS = [
   ['info-subtle', ref('blue', 50), ref('blue', 950)],
   ['disabled-bg', n(100), n(800)],
   ['disabled-text', n(500), n(500)],
+  // The edge of an unfilled control (checkbox, radio): the lightest grey that keeps 3:1 (WCAG 1.4.11) on bg, surface and
+  // surface-raised, between neutral 400 and 500. Lighter than border-strong, so controls read quiet next to text.
+  ['control-border', '#8e8e97', '#76767f'],
+  // A disabled control that still shows a value (checked, indeterminate): a neutral fill and the mark on it, so it stays
+  // distinct from a disabled empty control (disabled-bg with border).
+  ['disabled-fill', n(400), n(600)],
+  ['disabled-on-fill', '#ffffff', n(300)],
 ];
 
 export const SPACE = { 0: 0, '0-5': 2, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 };
@@ -119,8 +126,14 @@ export const COMPONENTS = {
     'option-selected-fg': c('text'), 'option-disabled-fg': c('disabled-text'), 'option-height': 'var(--juice-control-height-md)', z: 'var(--juice-z-dropdown)',
   },
   checkbox: {
-    size: 'var(--juice-space-4)', bg: c('surface'), border: c('border-strong'), 'checked-bg': c('accent'), 'checked-fg': c('text-on-accent'),
-    'hover-border': c('text-subtle'), radius: 'var(--juice-radius-sm)', 'disabled-bg': c('disabled-bg'),
+    size: 'var(--juice-space-4)', radius: 'var(--juice-radius-sm)',
+    bg: c('surface'), border: c('control-border'), 'hover-border': c('text-subtle'), 'active-bg': c('surface-sunken'),
+    'checked-bg': c('accent'), 'checked-hover-bg': c('accent-hover'), 'checked-active-bg': c('accent-active'), 'checked-fg': c('text-on-accent'),
+    'disabled-bg': c('disabled-bg'), 'disabled-border': c('border'), 'disabled-checked-bg': c('disabled-fill'), 'disabled-checked-fg': c('disabled-on-fill'),
+    'focus-ring': c('focus-ring'),
+    'label-fg': c('text'), 'label-disabled-fg': c('disabled-text'), 'label-gap': 'var(--juice-space-2)',
+    'label-font-size': 'var(--juice-text-md)', 'label-font-weight': 'var(--juice-weight-regular)', 'label-line-height': 'var(--juice-leading-normal)',
+    duration: 'var(--juice-duration-fast)', ease: 'var(--juice-ease-standard)',
   },
   badge: {
     radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
