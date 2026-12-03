@@ -80,7 +80,13 @@ for (const accent of ACCENTS) {
         aa('text', bg);
         aa('text-muted', bg);
       }
-      for (const bg of ['accent', 'accent-hover', 'accent-active']) aa('text-on-accent', bg);
+      for (const bg of ['accent', 'accent-hover', 'accent-active', 'accent-hover-subtle']) aa('text-on-accent', bg);
+      for (const bg of ['bad', 'bad-hover', 'bad-active']) aa('text-on-accent', bg);
+      // Filled controls stay visible as shapes (3:1) against the page in every state.
+      for (const fill of ['accent', 'accent-hover', 'accent-active', 'accent-hover-subtle']) for (const bg of ['bg', 'surface']) aa(fill, bg, 3);
+      // Outlined and ghost controls keep their text readable on the hover and press surfaces.
+      for (const bg of ['control-hover-bg', 'control-active-bg']) aa('text', bg);
+      for (const bg of ['bg', 'surface']) aa('control-border-hover', bg, 3);
       for (const bg of ['bg', 'surface', 'surface-raised']) {
         aa('accent', bg);
         aa('border-strong', bg, 3);
@@ -91,7 +97,7 @@ for (const accent of ACCENTS) {
       aa('disabled-on-fill', 'disabled-fill', 1.5);
       aa('text', 'item-hover');
       aa('text', 'accent-subtle');
-      aa('accent-active', 'accent-subtle');
+      aa('accent-emphasis', 'accent-subtle');
       for (const t of ['ok', 'warn', 'bad', 'info']) {
         aa(t, 'bg');
         aa(t, 'surface');

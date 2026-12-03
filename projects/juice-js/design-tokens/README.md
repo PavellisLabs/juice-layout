@@ -40,6 +40,39 @@ Values are case-sensitive (`Teal` does not match). An unknown value falls back t
 
 Under `prefers-reduced-motion: reduce` every `--juice-duration-*` is `0ms`. Shadows use light-dark() colours, so they need no dark overrides.
 
+## Interaction tokens
+
+One rule per kind of control, not one colour shift everywhere. Every pair below is checked by the contrast tests in all
+three accents and both themes, and shown live with its measured ratio in Storybook (Foundations / Interaction).
+
+| Control | Rest | Hover | Pressed | Focus | Disabled |
+|---|---|---|---|---|---|
+| Filled (primary, danger) | `accent` / `bad` | `accent-hover` / `bad-hover` | `accent-active` / `bad-active` | `focus-ring`, 2px, 2px out | `disabled-bg`, `disabled-text` |
+| Outlined (secondary) | `surface`, `control-border` | `control-hover-bg`, `control-border-hover` | `control-active-bg` | `focus-ring` | `disabled-bg` |
+| Ghost, icon button | transparent | `control-hover-bg` | `control-active-bg` | `focus-ring` | `disabled-text` |
+| Checkbox, checked | `accent` | `accent-hover-subtle` | `accent-active` | `focus-ring` | `disabled-fill` + `disabled-on-fill` |
+| Checkbox, unchecked | `control-border` | `control-border-hover` | `control-active-bg` | `focus-ring` | `disabled-bg`, `border` |
+| Input, select trigger | `control-border` | `control-border-hover` (neutral) | none | `accent` edge + `focus-halo` | `disabled-bg`, `border` |
+| List option | transparent | `item-hover` (neutral) | selects | keyboard highlight = `item-hover` | `disabled-text` |
+
+Values, light then dark (`a` is the active accent ramp, `n` neutral):
+
+| Token | Light | Dark | Why |
+|---|---|---|---|
+| `accent` | a600 | a400 | rest |
+| `accent-hover` | a700 | a350 | light deepens; dark lightens by a half step, so hover gains prominence without glare |
+| `accent-active` | a800 | a450 | press always deepens; a full 500 behind dark text fails AA for indigo (4.3:1), the half step keeps 5.5:1 |
+| `accent-hover-subtle` | a700 | a350 | small marks (checkbox); its own token so it can stay quieter than a button |
+| `accent-emphasis` | a800 | a200 | accent text on `accent-subtle` (badges); never used as a press colour |
+| `bad-hover` / `bad-active` | red800 / red900 | red 350 / red 450 | danger follows the accent rule |
+| `control-hover-bg` / `control-active-bg` | n100 / n200 | n800 / n700 | one neutral surface step per state |
+| `control-border` / `control-border-hover` | #8e8e97 / n500 | #76767f / n400 | 3:1 edge at rest; hover moves toward the text |
+| `item-hover` | n100 | n700 | neutral, so it never competes with the selected check |
+| `focus-ring` / `focus-halo` | a600 / a200 | a400 / a900 | focus is shown by the ring (or accent edge + halo on fields), independent of hover |
+
+The 350 and 450 half steps exist for the accent ramps only (`--juice-ref-accent-350`, `--juice-ref-accent-450`), mixed
+evenly from the neighbouring steps.
+
 ## Material bridge
 
 `tokens.material-bridge()` only writes `--mat-sys-*` (colour, typography, shape, elevation, state layers) and never `@use`s Material. Include it after layout 2.x `theme()`: `:root` beats theme()'s `html`, and `:root[data-juice-palette]` beats its `[data-juice-palette]` blocks.
