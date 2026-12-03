@@ -2,7 +2,7 @@
   "name": "@juice-js/ui",
   "version": "1.0.0",
   "description": "Juice UI primitives and theme service, Material-free",
-  "author": "jack@creatorflow.io",
+  "author": "Pavellis Labs <dev@pavellis.com>",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/PavellisLabs/juice-layout/issues"

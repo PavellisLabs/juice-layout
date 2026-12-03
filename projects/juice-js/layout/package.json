@@ -2,7 +2,7 @@
   "name": "@juice-js/layout",
   "version": "1.0.0",
   "description": "Juice layout: the Material-free app shell (CDK and @juice-js/ui), side menu, page switcher and layout primitives",
-  "author": "jack@creatorflow.io",
+  "author": "Pavellis Labs <dev@pavellis.com>",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/PavellisLabs/juice-layout/issues"
