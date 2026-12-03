@@ -3,12 +3,15 @@ import { JuiceIcon } from '@juice-js/icons';
 
 let nextId = 0;
 
-/** The top bar of the shell: brand, search and the toolbar's buttons, left to right. */
+/**
+ * The top bar of the shell: brand, search and the toolbar's buttons, left to right. It is the page's banner landmark: a
+ * custom element has no implicit role, so without it the brand and toolbar sat outside every landmark (axe `region`).
+ */
 @Component({
   selector: 'juice-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { 'class': 'juice-header' },
+  host: { 'class': 'juice-header', role: 'banner' },
   template: `<ng-content />`,
   styles: `
     .juice-header {
