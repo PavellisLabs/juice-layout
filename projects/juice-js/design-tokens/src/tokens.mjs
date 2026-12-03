@@ -38,9 +38,11 @@ const a = (s) => ref('accent', s);
 
 /** Tier 2 colours: [name, light, dark]. */
 export const COLORS = [
-  ['bg', n(50), n(950)],
-  ['surface', '#ffffff', n(900)],
-  ['surface-raised', '#ffffff', n(800)],
+  // Dark surfaces (review 3 Dec 2026): a softer charcoal with a subtle three-step hierarchy, flat colours only.
+  // Page, then inputs and cards, then dropdowns and other elevated surfaces.
+  ['bg', n(50), '#121214'],
+  ['surface', '#ffffff', '#1c1c20'],
+  ['surface-raised', '#ffffff', '#25252b'],
   ['surface-sunken', n(100), '#000000'],
   ['overlay', 'rgb(9 9 11 / 0.5)', 'rgb(0 0 0 / 0.7)'],
   ['border', n(200), n(700)],
