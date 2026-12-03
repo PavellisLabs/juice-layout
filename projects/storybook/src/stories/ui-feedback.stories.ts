@@ -15,7 +15,7 @@ type S = StoryObj;
 
 export const Badges: S = {
   render: () => ({
-    template: `<div style="display:flex;gap:8px"><juice-badge>Neutral</juice-badge><juice-badge tone="accent">Accent</juice-badge>
+    template: `<div style="display:flex;flex-wrap:wrap;gap:8px"><juice-badge>Neutral</juice-badge><juice-badge tone="accent">Accent</juice-badge>
       <juice-badge tone="ok">Healthy</juice-badge><juice-badge tone="warn">Degraded</juice-badge><juice-badge tone="bad">Failing</juice-badge><juice-badge tone="info">Info</juice-badge></div>`,
   }),
 };
@@ -27,7 +27,7 @@ export const Progress: S = {
 };
 
 export const Spinner: S = {
-  render: () => ({ template: `<div style="display:flex;gap:16px;color:var(--juice-color-text)"><juice-spinner size="sm" /><juice-spinner /><juice-spinner size="lg" /></div>` }),
+  render: () => ({ template: `<div style="display:flex;flex-wrap:wrap;gap:16px;color:var(--juice-color-text)"><juice-spinner size="sm" /><juice-spinner /><juice-spinner size="lg" /></div>` }),
 };
 
 export const EmptyState: S = {
