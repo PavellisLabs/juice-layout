@@ -252,6 +252,13 @@ export const COMPONENTS = {
     size: 'var(--juice-space-4)', radius: 'var(--juice-radius-sm)',
     ...selectionRefs(),
   },
+  // The switch: a 32x18 track with a 12px thumb, 3px in from the ends. Off, the thumb takes the control-border colour (3:1 on the
+  // surface, like the edge); on, the checked mark's colour on the checked fill.
+  switch: {
+    'track-width': '2rem', 'track-height': '1.125rem', 'thumb-size': '0.75rem', 'thumb-inset': '2px', radius: 'var(--juice-radius-full)',
+    'thumb-off': c('control-border'), 'thumb-disabled': c('border'),
+    ...selectionRefs(),
+  },
   badge: {
     radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
     'neutral-bg': c('neutral-tint'), 'neutral-fg': c('neutral-emphasis'),
