@@ -1,16 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
+import { JuiceIcon } from '@juice-js/icons';
+import { JuiceButton, JuiceField, JuiceIconButton, JuiceInput } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { ContactPoint, LinkCode } from '../../models';
 import { NOTIFICATIONS_CONFIG } from '../../notifications.config';
 import { NotificationsApi } from '../../notifications-api.service';
 import { problemMessage } from '../problem';
+import { NOTIFICATIONS_ICON_PROVIDERS } from '../../notifications.icons';
 
 /**
  * The person's email addresses: add one, have a code sent to it and enter the code, or remove one. Only a verified address that hasn't failed
@@ -20,7 +19,8 @@ import { problemMessage } from '../problem';
 @Component({
   selector: 'juice-contact-points',
   standalone: true,
-  imports: [DatePipe, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, TranslatePipe],
+  imports: [DatePipe, FormsModule, JuiceButton, JuiceField, JuiceIcon, JuiceIconButton, JuiceInput, TranslatePipe],
+  providers: NOTIFICATIONS_ICON_PROVIDERS,
   templateUrl: './contact-points.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

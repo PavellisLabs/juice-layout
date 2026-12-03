@@ -1,3 +1,4 @@
+import axe from 'axe-core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { EnvironmentProviders, Provider } from '@angular/core';
@@ -53,4 +54,38 @@ export function counts(unread: number, groups: [string, number][] = [['approval'
     groups: groups.map(([key, u], i) => ({ key, name: key[0].toUpperCase() + key.slice(1), position: i * 10, open: u, unread: u })),
     unread, actionableOpen: 0,
   };
+}
+
+/**
+ * axe on the given roots in light and dark for every accent (the design tokens are loaded in the notifications specs), after
+ * animations settle. Returns "mode/accent rule: targets" strings; expect it to equal [].
+ */
+export async function axeEverywhere(roots: () => Element[]): Promise<string[]> {
+  // The page's surface from the tokens, as an app's layout draws it (else dark-theme text is measured on a white body).
+  if (!document.getElementById('juice-spec-surface')) {
+    const style = document.createElement('style');
+    style.id = 'juice-spec-surface';
+    style.textContent = 'body { background: var(--juice-color-bg); color: var(--juice-color-text); }';
+    document.head.appendChild(style);
+  }
+  const out: string[] = [];
+  for (const mode of ['light', 'dark']) {
+    for (const accent of ['indigo', 'teal', 'violet']) {
+      document.documentElement.setAttribute('data-theme', mode);
+      document.documentElement.setAttribute('data-accent', accent);
+      await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => undefined)));
+      for (const root of roots()) {
+        const result = await axe.run(root, { rules: { region: { enabled: false } } });
+        out.push(...result.violations.map((v) => `${mode}/${accent} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`));
+      }
+    }
+  }
+  document.documentElement.removeAttribute('data-theme');
+  document.documentElement.removeAttribute('data-accent');
+  return out;
+}
+
+/** The elements in a settings page that should have become juice controls: none is Material any more. */
+export function materialLeft(root: Element): string[] {
+  return Array.from(root.querySelectorAll('*')).map((e) => e.tagName.toLowerCase()).filter((t) => t.startsWith('mat-'));
 }
