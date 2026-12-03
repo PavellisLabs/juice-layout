@@ -1,12 +1,13 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, Type, effect, inject, untracked } from '@angular/core';
+import {
+  Component, ChangeDetectionStrategy, DOCUMENT, DestroyRef, Signal, Type, computed, effect, inject, signal, untracked,
+} from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { TranslatePipe } from '@ngx-translate/core';
 import { JuiceIcon } from '@juice-js/icons';
-import { JuiceIconButton } from '@juice-js/ui';
+import { JUICE_BREAKPOINTS, JuiceIconButton, JuiceResponsive } from '@juice-js/ui';
 import { LAYOUT_TOOLBAR_ITEMS } from '../layout.config';
 import { LayoutService } from '../layout.service';
 import { SearchService } from '../services/search.service';
@@ -20,6 +21,14 @@ import { UserProfileComponent } from '../components/user-profile/user-profile.co
 import { JuiceShell } from '../shell/shell';
 import { JuiceHeader, JuiceSidebar } from '../shell/regions';
 import { JuiceSidePanel } from '../shell/side-panel';
+import { HeaderMoreComponent } from '../components/header-more/header-more.component';
+import { BottomNavComponent } from '../components/bottom-nav/bottom-nav.component';
+
+/** The workspace the shell draws: full desktop, compact tablet (icon rail) or focused mobile (drawer). */
+export type JuiceWorkspace = 'desktop' | 'tablet' | 'mobile';
+
+/** The rail's width in px (--juice-sidebar-collapsed-width, 4rem). */
+const RAIL_WIDTH = 64;
 
 /**
  * The standard workspace: the route shell of a Juice app. The header (brand, search, page switcher, the app's toolbar items,
@@ -33,7 +42,7 @@ import { JuiceSidePanel } from '../shell/side-panel';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet, RouterLink, NgComponentOutlet, TranslatePipe, JuiceIcon, JuiceIconButton, JuiceShell, JuiceHeader,
       JuiceSidebar, JuiceSidePanel, NavMenuComponent, SearchBarComponent, PaletteSwitchComponent, DarkModeComponent,
-      UserProfileComponent],
+      UserProfileComponent, HeaderMoreComponent, BottomNavComponent],
 })
 export class PageComponent {
   /** The app's own toolbar items ({@link LAYOUT_TOOLBAR_ITEMS}). */
@@ -42,23 +51,46 @@ export class PageComponent {
   /** The page switcher: its keys are live while the shell is, and the shell shows it (see the constructor). */
   readonly switcher = inject(PageSwitcherService);
   private readonly search = inject(SearchService);
-  isMobile: boolean = false;
+  private readonly responsive = inject(JuiceResponsive);
+  /** The viewport's width in px, for the rail's room check. */
+  private readonly width = signal(inject(DOCUMENT).defaultView?.innerWidth ?? JUICE_BREAKPOINTS.desktop);
+
+  /**
+   * Desktop from 1024px, tablet from 768px, mobile below (the design tokens' breakpoints, JuiceResponsive). A tablet whose content
+   * would be narrower than LayoutConfig.railMinContent beside the rail uses the drawer instead. Right on the first render: the
+   * media queries are read synchronously, so a phone never paints the desktop shell first.
+   */
+  readonly workspace: Signal<JuiceWorkspace> = computed(() => {
+    const size = this.responsive.size();
+    if (size !== 'tablet') return size;
+    return this.width() - RAIL_WIDTH < this.service.railMinContent() ? 'mobile' : 'tablet';
+  });
+  /** Tablet: the rail unfolded over the content. Never remembered: the next visit starts folded. */
+  readonly railOpen = signal(false);
+  /** Whether the menu shows labels: the remembered choice on a desktop, the overlay on a tablet. */
+  readonly navExpanded = computed(() => (this.workspace() === 'tablet' ? this.railOpen() : this.service.menuOpen()));
+
+  /** The drawer workspace (a phone, or a tablet too narrow for the rail). */
+  get isMobile(): boolean {
+    return this.workspace() === 'mobile';
+  }
   /** On a phone: whether the menu panel is open. */
   isSnavOpenned: boolean = false;
 
   constructor() {
-    const breakpointObserver = inject(BreakpointObserver);
-    const cdr = inject(ChangeDetectorRef);
-    const handset = [Breakpoints.HandsetLandscape, Breakpoints.HandsetPortrait];
-    // The mode before the first render, from the media queries as they are now: drawn as desktop and then switched to a
-    // phone's (the observer's answer arriving after first paint) shifted the whole page on a cold load at 390px.
-    this.isMobile = breakpointObserver.isMatched(handset);
-    const sub = breakpointObserver.observe(handset).subscribe(result => {
-      if (result.matches !== this.isMobile) this.isSnavOpenned = false;
-      this.isMobile = result.matches;
-      cdr.markForCheck();
+    const win = inject(DOCUMENT).defaultView;
+    const onResize = () => this.width.set(win!.innerWidth);
+    win?.addEventListener('resize', onResize, { passive: true });
+    inject(DestroyRef).onDestroy(() => win?.removeEventListener('resize', onResize));
+    // Changing workspace closes whatever floated: the drawer and the unfolded rail.
+    let last = untracked(this.workspace);
+    effect(() => {
+      const now = this.workspace();
+      if (now === last) return;
+      last = now;
+      this.isSnavOpenned = false;
+      this.railOpen.set(false);
     });
-    inject(DestroyRef).onDestroy(() => sub.unsubscribe());
     this.hostPageSwitcher();
   }
 
@@ -116,9 +148,15 @@ export class PageComponent {
     this.isSnavOpenned = !this.isSnavOpenned;
   }
 
-  /** The side menu's fold toggle: remembered under `IS_MENU_OPEN`. */
+  /** The side menu's fold toggle: remembered under `IS_MENU_OPEN` on a desktop; on a tablet it only floats the rail open. */
   public onCollapsedChange(collapsed: boolean): void {
-    this.service.setMenuOpen(!collapsed);
+    if (this.workspace() === 'tablet') this.railOpen.set(!collapsed);
+    else this.service.setMenuOpen(!collapsed);
+  }
+
+  /** Tablet: following a link in the unfolded rail folds it again. */
+  public onRailNavigate(event: Event): void {
+    if (this.workspace() === 'tablet' && this.railOpen() && (event.target as Element | null)?.closest?.('a[href]')) this.railOpen.set(false);
   }
 
   /**

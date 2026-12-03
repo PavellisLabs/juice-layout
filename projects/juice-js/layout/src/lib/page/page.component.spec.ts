@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BreakpointObserver } from '@angular/cdk/layout';
+import { signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
-import { NEVER, of } from 'rxjs';
+import { of } from 'rxjs';
+import { JuiceResponsive } from '@juice-js/ui';
+import { LayoutConfig } from '../layout.config';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
@@ -25,8 +27,9 @@ const providers = () => [
   ]) } },
 ];
 
-/** The shell as a desktop, whatever the test browser's size. */
-const desktop = { provide: BreakpointObserver, useValue: { isMatched: () => false, observe: () => of({ matches: false, breakpoints: {} }) } };
+/** The viewport range as JuiceResponsive reports it, whatever the test browser's size. */
+const viewport = (size: 'mobile' | 'tablet' | 'desktop') => ({ provide: JuiceResponsive, useValue: { size: signal(size) } });
+const desktop = viewport('desktop');
 
 describe('PageComponent', () => {
   let component: PageComponent;
@@ -167,18 +170,51 @@ describe('PageComponent', () => {
 });
 
 // The mode is known before the first render: drawn as desktop and then switched to a phone's, the shell shifted the page
-// on a cold load at 390px (the observer's first answer arriving after first paint).
+// on a cold load at 390px. JuiceResponsive reads the media queries synchronously.
 describe('PageComponent on a phone', () => {
   beforeEach(() => {
     resetTheme();
     TestBed.configureTestingModule({
       imports: [PageComponent, OAuthModule.forRoot()],
-      providers: [
-        ...providers(),
-        // A phone whose observer hasn't answered yet.
-        { provide: BreakpointObserver, useValue: { isMatched: () => true, observe: () => NEVER } },
-      ],
+      providers: [...providers(), viewport('mobile')],
     });
+  });
+
+  it('shows the brand as its mark, keeps the menu button, and moves go-to-page, theme and accent into "More"', async () => {
+    const fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('juice-shell')!.getAttribute('data-workspace')).toBe('mobile');
+    expect(el.querySelector('[data-testid="menu-button"]')).toBeTruthy();
+    expect(el.querySelector('a.home--mark img')).toBeTruthy();
+    expect(el.querySelector('a.home--mark')!.getAttribute('aria-label')).toBeTruthy();
+    expect(el.querySelector('[data-testid="page-switcher-open"]')).toBeNull();
+    expect(el.querySelector('juice-palette-switch')).toBeNull();
+    expect(el.querySelector('juice-dark-mode')).toBeNull();
+    expect(el.querySelector('juice-header-more')).toBeTruthy();
+    expect(el.querySelector('juice-bottom-nav')).toBeNull(); // the drawer is the default
+  });
+
+  it('"More" is a menu: theme and accent as radio items, go to page opens the switcher', async () => {
+    const fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[data-testid="header-more"]')!.click();
+    await fixture.whenStable();
+    const menu = document.querySelector<HTMLElement>('.juice-menu--more')!;
+    expect(menu.getAttribute('role')).toBe('menu');
+    expect(menu.querySelectorAll('[role="menuitemradio"]').length).toBe(6); // 3 modes + 3 accents
+    expect(menu.querySelectorAll('[role="menuitemradio"][aria-checked="true"]').length).toBe(2);
+    const dark = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')).find(b => b.textContent?.includes('Dark'))!;
+    dark.click();
+    await fixture.whenStable();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[data-testid="header-more"]')!.click();
+    await fixture.whenStable();
+    document.querySelector<HTMLElement>('[data-testid="more-go-to-page"]')!.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(PageSwitcherService).isOpen()).toBeTrue();
   });
 
   it('starts in the phone mode, with the menu closed, before its first render', () => {
@@ -205,5 +241,87 @@ describe('PageComponent on a phone', () => {
     await fixture.whenStable();
     expect(el.querySelector('.juice-side-panel__panel')).toBeNull();
     expect(fixture.componentInstance.isSnavOpenned).toBeFalse();
+  });
+});
+
+describe('PageComponent with a bottom bar', () => {
+  const items = (n: number) => Array.from({ length: n }, (_, i) =>
+    new MenuItem({ id: `s${i}`, label: `Section ${i}`, routerLink: `/s${i}`, icon: 'inbox', order: i, children: [] }));
+  const create = (n: number, mobileNav: 'drawer' | 'bottom-bar' = 'bottom-bar') => {
+    resetTheme();
+    TestBed.configureTestingModule({
+      imports: [PageComponent, OAuthModule.forRoot()],
+      providers: [...providers(), viewport('mobile'), { provide: MenuService, useValue: { getMenu: () => of(items(n)) } },
+        { provide: LayoutConfig, useValue: new LayoutConfig({ brand: 'Juice', mobileNav }) }],
+    });
+    const fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    return fixture;
+  };
+
+  it('shows the top-level sections at the bottom when the product asks for it and has five or fewer', async () => {
+    const fixture = create(5);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const links = el.querySelectorAll('juice-bottom-nav a');
+    expect(links.length).toBe(5);
+    expect(el.querySelector('juice-bottom-nav nav')!.getAttribute('aria-label')).toBeTruthy();
+    expect(el.querySelector('[data-testid="menu-button"]')).toBeTruthy(); // the drawer stays reachable
+  });
+
+  it('keeps the drawer alone with six sections, and warns in dev mode', async () => {
+    const warn = spyOn(console, 'warn');
+    const fixture = create(6);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('juice-bottom-nav a').length).toBe(0);
+    expect(warn).toHaveBeenCalledWith(jasmine.stringMatching(/6 top-level entries/));
+  });
+});
+
+describe('PageComponent on a tablet', () => {
+  let fixture: ComponentFixture<PageComponent>;
+  beforeEach(async () => {
+    resetTheme();
+    localStorage.setItem(LayoutService.MENU_OPEN, 'true'); // a desktop viewer kept it open: the tablet still starts on the rail
+    TestBed.configureTestingModule({ imports: [PageComponent, OAuthModule.forRoot()], providers: [...providers(), viewport('tablet')] });
+    fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+  afterEach(() => resetTheme());
+  const el = () => fixture.nativeElement as HTMLElement;
+
+  it('draws the icon rail, with accent and theme in "More" and the page switcher in the toolbar', () => {
+    expect(el().querySelector('juice-shell')!.getAttribute('data-workspace')).toBe('tablet');
+    const sidebar = el().querySelector('juice-sidebar')!;
+    expect(sidebar.classList).toContain('juice-sidebar--collapsed');
+    expect(sidebar.classList).toContain('juice-sidebar--overlay');
+    expect(el().querySelector('juice-header-more')).toBeTruthy();
+    expect(el().querySelector('[data-testid="page-switcher-open"]')).toBeTruthy();
+    expect(el().querySelector('juice-palette-switch')).toBeNull();
+  });
+
+  it('unfolds over the content without changing the remembered desktop choice; Escape folds it and refocuses the toggle', async () => {
+    const toggle = el().querySelector<HTMLButtonElement>('.juice-sidebar__toggle')!;
+    toggle.click();
+    await fixture.whenStable();
+    const sidebar = el().querySelector('juice-sidebar')!;
+    expect(sidebar.classList).toContain('juice-sidebar--floating');
+    expect(el().querySelector('.juice-sidebar__scrim')).toBeTruthy();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(localStorage.getItem(LayoutService.MENU_OPEN)).toBe('true');
+    key(el().querySelector('juice-nav-menu a')!, 'Escape');
+    await fixture.whenStable();
+    expect(sidebar.classList).not.toContain('juice-sidebar--floating');
+    expect(document.activeElement).toBe(toggle);
+    expect(localStorage.getItem(LayoutService.MENU_OPEN)).toBe('true');
+  });
+
+  it('a click on the scrim folds it', async () => {
+    el().querySelector<HTMLButtonElement>('.juice-sidebar__toggle')!.click();
+    await fixture.whenStable();
+    el().querySelector<HTMLElement>('.juice-sidebar__scrim')!.click();
+    await fixture.whenStable();
+    expect(el().querySelector('juice-sidebar')!.classList).not.toContain('juice-sidebar--floating');
   });
 });
