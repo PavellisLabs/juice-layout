@@ -2,6 +2,9 @@
  * Renders the same markup side by side in a light and a dark panel (data-theme on each panel; the tokens follow it through
  * light-dark()), so a story shows both themes at once. Accent and density stay on the toolbar. Panels stack on a narrow screen.
  *
+ * `{theme}` in the markup becomes "Light" or "Dark" in each panel: names that must be unique on a page (a landmark's label)
+ * stay unique.
+ *
  * ```ts
  * render: () => ({ template: themePanels('<juice-switch>Notify</juice-switch>') })
  * ```
@@ -10,7 +13,7 @@ export function themePanels(markup: string, options: { minWidth?: number } = {})
   const min = options.minWidth ?? 360;
   const panel = (theme: 'light' | 'dark') =>
     `<section class="tp-panel" data-theme="${theme}" aria-label="${theme === 'light' ? 'Light' : 'Dark'} theme">` +
-    `<h3 class="tp-title">${theme === 'light' ? 'Light' : 'Dark'}</h3>${markup}</section>`;
+    `<h3 class="tp-title">${theme === 'light' ? 'Light' : 'Dark'}</h3>${markup.replaceAll('{theme}', theme === 'light' ? 'Light' : 'Dark')}</section>`;
   return `<div class="tp" style="--tp-min: ${min}px">${panel('light')}${panel('dark')}</div>
     <style>
       .tp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tp-min)), 1fr)); gap: 16px; font-family: var(--juice-font-sans); }
