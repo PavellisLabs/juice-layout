@@ -9,13 +9,14 @@ import { JuiceTooltip } from './tooltip';
   template: `
     <div style="padding: 60px">
       <button juiceIconButton id="t" aria-label="Mute" [juiceTooltip]="text()" [juiceTooltipDisabled]="off()"
-        juiceTooltipShowDelay="0" juiceTooltipHideDelay="0">M</button>
+        juiceTooltipShowDelay="0" juiceTooltipHideDelay="0" (click)="clicks = clicks + 1">M</button>
     </div>
   `,
 })
 class Host {
   text = signal('Mute alerts for an hour');
   off = signal(false);
+  clicks = 0;
 }
 
 const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
@@ -82,10 +83,24 @@ describe('JuiceTooltip', () => {
     expect(el().hasAttribute('aria-describedby')).toBeFalse();
   });
 
-  it('a touch long-press shows it', async () => {
+  it('a touch long-press shows it, and its release does not press the control', async () => {
     el().dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
     await wait(550);
     expect(bubble()).not.toBeNull();
+    el().dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch' }));
+    el().click();
+    expect(f.componentInstance.clicks).toBe(0);
+    el().click(); // a later tap is the control's action again
+    expect(f.componentInstance.clicks).toBe(1);
+  });
+
+  it('a short tap is a press of the control and shows nothing', async () => {
+    el().dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+    el().dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch' }));
+    el().click();
+    await wait(550);
+    expect(f.componentInstance.clicks).toBe(1);
+    expect(bubble()).toBeNull();
   });
 
   it('passes axe while shown, in light and dark for every accent', async () => {
