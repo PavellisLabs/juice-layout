@@ -32,18 +32,14 @@ jobs:
       - run: npm ci
       - run: npm run test:tools
       - run: npm run lint
-      - run: npm run build @juice-js/core --if-present
-      - run: npm run build @juice-js/localize --if-present
-      - run: node tools/run-if-exists.mjs run projects/juice-js/design-tokens/build.mjs
-      - run: npm run build @juice-js/icons --if-present
-      - run: npm run build @juice-js/ui --if-present
-      - run: npm run build @juice-js/layout --if-present
-      - run: npm run build @juice-js/auth --if-present
-      - run: npm run build @juice-js/tenant --if-present
-      - run: npm run build @juice-js/notifications --if-present
+      # Every library in dependency order from the Nx graph (build dependsOn ^build), the command each PR runs from an empty
+      # dist. A hand-written order here built localize before ui once localize came to use ui (#69): the alpha publish failed.
+      - run: npm run build:libs
+        env:
+          NX_DAEMON: 'false'
+          NX_NO_CLOUD: 'true'
       - run: npm test
       - run: npx semantic-release --pkgRoot=./dist/juice-js/core
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize
       # New Material-free packages, in dependency order: design-tokens, icons, ui, then layout.
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/design-tokens
         if: hashFiles('dist/juice-js/design-tokens/package.json') != ''
@@ -51,6 +47,8 @@ jobs:
         if: hashFiles('projects/juice-js/icons/src/lib/**/*.ts', '!**/*.spec.ts', '!**/skeleton*') != ''  # skeleton until slice D: never publish an empty package
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/ui --localPackages=@juice-js/design-tokens,@juice-js/icons
         if: hashFiles('projects/juice-js/ui/src/lib/**/*.ts', '!**/*.spec.ts', '!**/skeleton*') != ''  # skeleton until slice D: never publish an empty package
+      # localize peers ui (its culture switcher): after ui, with ui's version written into its peer.
+      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize --localPackages=@juice-js/ui
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize,@juice-js/design-tokens,@juice-js/icons,@juice-js/ui
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout
       - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout

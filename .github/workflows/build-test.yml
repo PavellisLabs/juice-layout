@@ -34,15 +34,11 @@ jobs:
       - run: npm ci
       - run: npm run test:tools
       - run: npm run lint
-      - run: npm run build @juice-js/core --if-present
-      - run: npm run build @juice-js/localize --if-present
-      - run: node tools/run-if-exists.mjs run projects/juice-js/design-tokens/build.mjs
-      - run: npm run build @juice-js/icons --if-present
-      - run: npm run build @juice-js/ui --if-present
-      - run: npm run build @juice-js/layout --if-present
-      - run: npm run build @juice-js/auth --if-present
-      - run: npm run build @juice-js/tenant --if-present
-      - run: npm run build @juice-js/notifications --if-present
+      # Every library in dependency order from the Nx graph, as the publishes build them.
+      - run: npm run build:libs
+        env:
+          NX_DAEMON: 'false'
+          NX_NO_CLOUD: 'true'
       - run: npm test
         env:
           CI: true
