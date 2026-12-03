@@ -49,6 +49,36 @@ test('the bridge defines every --mat-sys-* that mat.theme() emits (Material only
   assert.ok(!/@angular\/material/.test(bridge));
 });
 
+// G11 (bridge_density): an app that used layout 2.x theme((density: N)) keeps its sizes with material-bridge($density: N).
+const importIndex = { findFileUrl: (u) => (u === 'index' ? new URL(`file:///${join(out, 'scss', '_index.scss').replace(/\\/g, '/')}`) : null) };
+const customProps = (cssText) => {
+  const m = new Map();
+  for (const [, k, v] of cssText.matchAll(/(--[\w-]+):\s*([^;]*);/g)) m.set(k, v.trim());
+  return m;
+};
+const materialAt = (density) =>
+  customProps(sass.compileString(
+    `@use '@angular/material' as mat; html { @include mat.theme((color: mat.$azure-palette, typography: Roboto, density: ${density})); }`,
+    { loadPaths, silenceDeprecations: ['import'] },
+  ).css);
+const bridgeAt = (args) => customProps(sass.compileString(`@use 'index' as t; @include t.material-bridge(${args});`, { importers: [importIndex] }).css);
+
+test('material-bridge($density: N) writes exactly what mat.theme((density: N)) changes from density 0, for N = -1..-5', () => {
+  const base = materialAt(0);
+  for (const d of [-1, -2, -3, -4, -5]) {
+    const changed = [...materialAt(d)].filter(([k, v]) => !k.startsWith('--mat-sys-') && base.get(k) !== v);
+    assert.ok(changed.length >= 40, `density ${d}: ${changed.length}`);
+    const bridge = bridgeAt(`$density: ${d}`);
+    for (const [k, v] of changed) assert.equal(bridge.get(k), v, `density ${d}: ${k}`);
+  }
+  // Density 0 (the default) adds nothing beyond the colour, shape and type bridge.
+  assert.ok(![...bridgeAt('').keys()].some((k) => k.startsWith('--mat-') && !k.startsWith('--mat-sys-')));
+});
+
+test('material-bridge rejects a density Material does not have', () => {
+  assert.throws(() => bridgeAt('$density: -6'), /density must be 0, -1/);
+});
+
 test('every var() the bridge reads is a defined token', () => {
   const defined = declaredNames(tokensCss());
   for (const m of bridgeScss().matchAll(/var\((--[\w-]+)/g)) assert.ok(defined.has(m[1]), m[1]);
