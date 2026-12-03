@@ -36,6 +36,10 @@
       "default": "./tailwind/theme.css"
     },
     "./tailwind/theme.css": "./tailwind/theme.css",
+    "./breakpoints": {
+      "types": "./js/breakpoints.d.ts",
+      "default": "./js/breakpoints.mjs"
+    },
     "./MAPPING.md": "./MAPPING.md",
     "./package.json": "./package.json"
   }
