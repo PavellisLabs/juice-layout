@@ -4,8 +4,7 @@ import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/com
 import { CultureComponent } from './culture.component';
 import { LocalizeConfig, ILocalizeConfig } from './localize.config';
 import { LocalizeService } from './localize.service';
-import { MatSelectModule } from '@angular/material/select';
-import { MatOptionModule } from '@angular/material/core';
+import { JuiceOption, JuiceSelect } from '@juice-js/ui';
 import { FormsModule } from '@angular/forms';
 
 @NgModule({ declarations: [
@@ -13,8 +12,8 @@ import { FormsModule } from '@angular/forms';
     ],
     exports: [
         CultureComponent
-    ], imports: [MatSelectModule,
-        MatOptionModule,
+    ], imports: [JuiceSelect,
+        JuiceOption,
         CommonModule,
         FormsModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())] })
 export class LocalizeModule {

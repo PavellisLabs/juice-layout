@@ -14,7 +14,6 @@ import { SubmitMissingTranslationHandler } from '@juice-js/localize';
 import { AuthConfig, OAuthInfoEvent, OAuthService } from 'angular-oauth2-oidc';
 import { filter } from 'rxjs/operators';
 import { AuthTokenRefresher } from './auth/auth-token-refresher';
-import { MatDialogModule } from '@angular/material/dialog';
 import { TenantService } from '@juice-js/core';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
@@ -29,8 +28,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
   ],
   imports: [
     TranslatePipe,
-    TranslateDirective,
-    MatDialogModule
+    TranslateDirective
   ],
   exports: [
   ],

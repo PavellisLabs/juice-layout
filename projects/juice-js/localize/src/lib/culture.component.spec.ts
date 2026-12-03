@@ -38,4 +38,18 @@ describe('CultureComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('is a juice-select named by its label, with no Material', () => {
+    component.Cultures = [{ key: 'en', displayName: 'English' }, { key: 'vi', displayName: 'Tiếng Việt' }];
+    component.label = 'Ngôn ngữ';
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('mat-select, .mat-mdc-select')).toBeNull();
+    const trigger = el.querySelector<HTMLElement>('juice-select [role=combobox]')!;
+    expect(trigger.getAttribute('aria-label')).toBe('Ngôn ngữ');
+    trigger.click();
+    fixture.detectChanges();
+    const options = Array.from(document.querySelectorAll('.juice-select-panel juice-option')).map((o) => o.textContent!.trim());
+    expect(options).toEqual(['English', 'Tiếng Việt']);
+  });
 });
