@@ -1,6 +1,6 @@
 // Pure generators: token data in, file contents out. build.mjs writes them; the tests read what was written.
 import {
-  ACCENTS, BRIDGE_COLORS, BRIDGE_CORNERS, BRIDGE_LEVELS, BRIDGE_STATES, BRIDGE_TYPE, COLORS, COMPAT, COMPONENTS, DEFAULT_ACCENT, HALF_STEPS, halfStep,
+  ACCENTS, BRIDGE_COLORS, BRIDGE_DENSITY, BRIDGE_CORNERS, BRIDGE_LEVELS, BRIDGE_STATES, BRIDGE_TYPE, COLORS, COMPAT, COMPONENTS, DEFAULT_ACCENT, HALF_STEPS, halfStep,
   DEFAULT_DENSITY, DENSITIES, DENSITY, DURATIONS, EASES, FONTS, JC, LEADING, RADIUS, RAMPS, SHADOWS, SHADOW_COLORS, SPACE, STEPS, TEXT,
   WEIGHTS, Z, BREAKPOINTS, CONTAINER_BREAKPOINTS, MOBILE_FLOOR, MOBILE_MIN, POINTER, em,
 } from './tokens.mjs';
@@ -110,15 +110,36 @@ export function bridgeEntries() {
 
 export function bridgeScss() {
   const lines = bridgeEntries().map(([k, v]) => decl(k, v, '    '));
+  const scssValue = (v) => (v === '' ? "''" : v);
+  const densityMap = Object.entries(BRIDGE_DENSITY)
+    .map(([d, entries]) => `  ${d}: (\n${entries.map(([k, v]) => `    '${k}': ${scssValue(v)},`).join('\n')}\n  ),`)
+    .join('\n');
   return `// Material bridge: writes --mat-sys-* from the Tier 2 tokens. It only writes custom properties; it never @use's Material.
 // Include it after the app's other theme styles (and after layout 2.x theme()). Needs juice.css (or tokens.css()) on the page.
 // Selectors: :root beats theme()'s \`html\` (0,0,1); :root[data-juice-palette] (0,2,0) beats theme()'s [data-juice-palette='x'] (0,1,0).
-@mixin material-bridge() {
+//
+// $density: Material's density, 0 (default) to -5, as layout 2.x theme((density: N)) set it. A bridged app that used
+// theme((density: -2)) keeps its sizes with material-bridge($density: -2): the same 45 Material component tokens, from data.
+@use 'sass:map';
+
+$-material-density: (
+${densityMap}
+);
+
+@mixin material-bridge($density: 0) {
+  @if $density != 0 and not map.has-key($-material-density, $density) {
+    @error 'material-bridge: $density must be 0, -1, -2, -3, -4 or -5 (got #{$density})';
+  }
   :root,
   :root[data-juice-palette],
   :root[data-theme],
   body.dark {
 ${lines.join('\n')}
+    @if $density != 0 {
+      @each $name, $value in map.get($-material-density, $density) {
+        --#{$name}: #{$value};
+      }
+    }
   }
 }
 `;

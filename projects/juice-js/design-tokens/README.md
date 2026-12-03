@@ -75,7 +75,7 @@ evenly from the neighbouring steps.
 
 ## Material bridge
 
-`tokens.material-bridge()` only writes `--mat-sys-*` (colour, typography, shape, elevation, state layers) and never `@use`s Material. Include it after layout 2.x `theme()`: `:root` beats theme()'s `html`, and `:root[data-juice-palette]` beats its `[data-juice-palette]` blocks.
+`tokens.material-bridge()` only writes `--mat-sys-*` (colour, typography, shape, elevation, state layers) and never `@use`s Material. `tokens.material-bridge($density: N)` (N from -1 to -5) also writes the 45 component tokens Material's `mat.theme((density: N))` changes (form-field, button and list heights, touch targets), from data, so an app that used layout 2.x `theme((density: N))` keeps its sizes; a test compares them with Material at every level. Include it after layout 2.x `theme()`: `:root` beats theme()'s `html`, and `:root[data-juice-palette]` beats its `[data-juice-palette]` blocks.
 
 ## Build and test
 
