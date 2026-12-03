@@ -93,9 +93,24 @@ describe('JuiceSelect multiple', () => {
     const value = trigger().querySelector('.juice-select__value')!;
     expect(value.textContent!.trim()).toBe('Email, SMS +2');
     expect(value.getAttribute('title')).toBe('Email, SMS, Slack, Teams');
+    // A screen reader hears every choice and the count, not the cut text.
+    expect(value.getAttribute('aria-hidden')).toBe('true');
+    expect(trigger().querySelector('.juice-select__spoken')!.textContent!.trim()).toBe('Email, SMS, Slack, Teams (4 selected)');
     f.componentInstance.channels.set([]);
     f.detectChanges();
     expect(value.textContent!.trim()).toBe('Choose channels');
+  });
+
+  it('keeps chosen values that have no option (still loading, filtered out) when another is toggled', () => {
+    f.componentInstance.channels.set(['sms', 'webhook']);
+    f.detectChanges();
+    open();
+    options()[0].click();
+    f.detectChanges();
+    expect(f.componentInstance.channels()).toEqual(['email', 'sms', 'webhook']);
+    options()[1].click();
+    f.detectChanges();
+    expect(f.componentInstance.channels()).toEqual(['email', 'webhook']);
   });
 
   it('binds a form control; null reads as no choice', () => {
