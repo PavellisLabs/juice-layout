@@ -26,3 +26,5 @@ export type { JuiceRovingOrientation } from './lib/core/roving-focus';
 export { JuiceSwitch } from './lib/switch/switch';
 export { JuiceRadio, JuiceRadioGroup } from './lib/radio/radio';
 export { JuiceSegment, JuiceSegmented } from './lib/segmented/segmented';
+export { JuicePaginator } from './lib/paginator/paginator';
+export type { JuicePageEvent } from './lib/paginator/paginator';
