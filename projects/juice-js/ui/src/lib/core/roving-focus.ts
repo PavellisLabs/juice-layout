@@ -19,13 +19,15 @@ export type JuiceRovingOrientation = 'horizontal' | 'vertical' | 'both';
 export class JuiceRovingItem implements FocusableOption {
   /** Skipped by the arrow keys and never the tab stop. */
   readonly juiceRovingItemDisabled = input(false, { transform: booleanAttribute });
+  /** A component that composes the item (a segment) reports its own disabled state here. */
+  readonly disabledWhen = signal<(() => boolean) | null>(null);
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly group = inject(forwardRef(() => JuiceRovingFocus), { optional: true });
   /** 0 for the group's one tab stop, -1 for the others; 0 outside a group. */
   protected readonly tabIndex: Signal<number> = computed(() => (!this.group || this.group.stopItem() === this ? 0 : -1));
 
   get disabled(): boolean {
-    return this.juiceRovingItemDisabled();
+    return this.juiceRovingItemDisabled() || !!this.disabledWhen()?.();
   }
 
   focus(): void {
@@ -67,6 +69,13 @@ export class JuiceRovingFocus {
   readonly activeIndex = input(-1);
   /** The index of the item the focus moved to inside the group. */
   readonly activeChange = output<number>();
+  /** A component that composes the group (the segmented control) binds the tab stop to its own state. */
+  private readonly boundIndex = signal<Signal<number> | null>(null);
+
+  /** Binds the tab stop to a signal instead of the activeIndex input (for a component that composes this directive). */
+  bindActiveIndex(index: Signal<number>): void {
+    this.boundIndex.set(index);
+  }
 
   private readonly items = contentChildren(JuiceRovingItem, { descendants: true });
   private readonly dir = inject(Directionality, { optional: true });
@@ -77,7 +86,7 @@ export class JuiceRovingFocus {
   /** The tab stop's index: the input's item when it can hold focus, else the first enabled one; then wherever the focus goes. */
   private readonly stop = linkedSignal(() => {
     const items = this.items();
-    const wanted = this.activeIndex();
+    const wanted = this.boundIndex()?.() ?? this.activeIndex();
     return wanted >= 0 && wanted < items.length && !items[wanted].disabled ? wanted : items.findIndex((i) => !i.disabled);
   });
   /** @internal The item that is the tab stop. */
