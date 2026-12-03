@@ -2,7 +2,7 @@
   "name": "@juice-js/core",
   "version": "1.0.0",
   "description": "Provides a set of core services for building web applications (menu, tenant etc).",
-  "author": "jack@creatorflow.io",
+  "author": "Pavellis Labs <dev@pavellis.com>",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/PavellisLabs/juice-layout/issues"
