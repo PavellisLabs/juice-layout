@@ -2,7 +2,7 @@ import { FocusableOption, FocusKeyManager } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import {
   DestroyRef, Directive, ElementRef, Signal, booleanAttribute, computed, contentChildren, effect, forwardRef, inject, input, linkedSignal, output,
-  untracked,
+  signal, untracked,
 } from '@angular/core';
 
 /** The arrow keys a roving group answers to. */
@@ -70,6 +70,8 @@ export class JuiceRovingFocus {
 
   private readonly items = contentChildren(JuiceRovingItem, { descendants: true });
   private readonly dir = inject(Directionality, { optional: true });
+  /** The text direction, followed live: Left and Right swap when it changes. */
+  private readonly direction = signal<'ltr' | 'rtl'>(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
   private manager: FocusKeyManager<JuiceRovingItem> | null = null;
 
   /** The tab stop's index: the input's item when it can hold focus, else the first enabled one; then wherever the focus goes. */
@@ -83,15 +85,18 @@ export class JuiceRovingFocus {
 
   constructor() {
     // The key manager follows the items and options (it is not rendering state).
+    const sub = this.dir?.change?.subscribe((d) => this.direction.set(d === 'rtl' ? 'rtl' : 'ltr'));
+    inject(DestroyRef).onDestroy(() => sub?.unsubscribe());
     effect(() => {
       const items = this.items();
       const o = this.orientation();
       const wrap = this.wrap();
+      const direction = this.direction();
       untracked(() => {
         this.manager?.destroy();
         const m = new FocusKeyManager(items).withWrap(wrap).withHomeAndEnd().withTypeAhead(200).skipPredicate((item) => item.disabled);
         m.withVerticalOrientation(o !== 'horizontal');
-        m.withHorizontalOrientation(o === 'vertical' ? null : this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+        m.withHorizontalOrientation(o === 'vertical' ? null : direction);
         this.manager = m;
       });
     });
@@ -101,6 +106,9 @@ export class JuiceRovingFocus {
   protected onKeydown(event: KeyboardEvent): void {
     const m = this.manager;
     if (!m || event.altKey || event.ctrlKey || event.metaKey) return;
+    // Keys typed in a field inside an item (a tab with an inline input) belong to that field: no arrows, no type-ahead.
+    const target = event.target as HTMLElement | null;
+    if (target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])') && !(target as Element).matches('[juiceRovingItem]')) return;
     // Start from the item that has the tab stop (or the focus), whatever the manager last saw.
     const stop = this.stop();
     if (stop >= 0 && m.activeItemIndex !== stop) m.updateActiveItem(stop);
