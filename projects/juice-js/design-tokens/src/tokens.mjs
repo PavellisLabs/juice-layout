@@ -264,6 +264,14 @@ export const COMPONENTS = {
     size: 'var(--juice-space-4)', 'dot-size': '0.375rem', 'group-gap': 'var(--juice-space-2)', 'group-gap-inline': 'var(--juice-space-5)',
     ...selectionRefs(),
   },
+  // The segmented control: a bordered track of segments; the selected one takes the checked fill and mark colour. Segment height is
+  // the control height (44px with touch).
+  segmented: {
+    height: 'var(--juice-control-height-md)', 'padding-x': 'var(--juice-control-padding-x)', padding: '2px', gap: '2px',
+    radius: 'var(--juice-radius-md)', 'item-radius': 'var(--juice-radius-sm)', 'hover-bg': c('control-hover-bg'),
+    'font-size': 'var(--juice-text-sm)', 'font-weight': 'var(--juice-weight-medium)',
+    ...selectionRefs(),
+  },
   badge: {
     radius: 'var(--juice-radius-full)', 'padding-x': 'var(--juice-space-2)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-medium)',
     'neutral-bg': c('neutral-tint'), 'neutral-fg': c('neutral-emphasis'),
