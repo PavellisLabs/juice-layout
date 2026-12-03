@@ -133,7 +133,13 @@ describe('NavMenuComponent (zoneless)', () => {
     const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('a.juice-nav__item')!;
     expect(link.textContent?.trim()).toBe('Inbox');
     expect(link.querySelector('.juice-nav__label')!.classList).toContain('juice-sr-only');
-    expect(link.getAttribute('title')).toBe('Inbox');
+    // The tooltip (not a native title: it shows on keyboard focus too) is the visible name beside the rail.
+    expect(link.getAttribute('title')).toBeNull();
+    link.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(document.querySelector('.juice-rail-tip')?.textContent?.trim()).toBe('Inbox');
+    expect(document.querySelector('.juice-rail-tip')!.getAttribute('aria-hidden')).toBe('true');
+    link.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(document.querySelector('.juice-rail-tip')).toBeNull();
   });
 
   it('is a navigation landmark named Menu', async () => {

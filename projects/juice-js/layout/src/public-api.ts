@@ -6,7 +6,10 @@ export * from './lib/layout.service';
 export * from './lib/page/page.component';
 export * from './lib/layout.module';
 export { LAYOUT_TOOLBAR_ITEMS, LAYOUT_PALETTES, LayoutConfig, ThemeMode, IS_PRODUCTION } from './lib/layout.config';
-export type { LayoutPalette, ILayoutConfig } from './lib/layout.config';
+export type { LayoutPalette, ILayoutConfig, LayoutMobileNav } from './lib/layout.config';
+export * from './lib/components/bottom-nav/bottom-nav.component';
+export * from './lib/components/header-more/header-more.component';
+export * from './lib/components/rail-tip/rail-tip.directive';
 export { LAYOUT_ICONS, MATERIAL_ICON_ALIASES } from './lib/layout.icons';
 
 // The shell and its parts (layout 3)

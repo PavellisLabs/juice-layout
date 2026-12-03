@@ -12,7 +12,11 @@ import {
   selector: 'juice-side-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { 'class': 'juice-side-panel', '[class.juice-side-panel--end]': 'side() === "end"' },
+  host: {
+    'class': 'juice-side-panel',
+    '[class.juice-side-panel--end]': 'side() === "end"',
+    '[class.juice-side-panel--sheet]': 'mobile() === "sheet"',
+  },
   template: `
     @if (open()) {
       <div class="juice-side-panel__backdrop" (click)="close()"></div>
@@ -45,6 +49,11 @@ import {
 export class JuiceSidePanel {
   readonly open = model(false);
   readonly side = input<'start' | 'end'>('start');
+  /**
+   * Its form below 768px: 'sheet' (default) fills the screen; 'drawer' stays a panel of at most 320px with the page visible
+   * beside it (the navigation menu).
+   */
+  readonly mobile = input<'sheet' | 'drawer'>('sheet');
   /** The dialog's accessible name. */
   readonly label = input('');
   /** It closed itself: Escape or the backdrop. */
