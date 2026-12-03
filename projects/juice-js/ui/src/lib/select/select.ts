@@ -4,6 +4,7 @@ import {
   AfterContentChecked,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   InjectionToken,
   Injector,
@@ -19,6 +20,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { JuiceField } from '../field/field';
 import { nextId } from '../core/style-loader';
@@ -186,7 +188,9 @@ const POSITIONS: ConnectedPosition[] = [
 
 /**
  * Single-select dropdown. Focus stays on the trigger (combobox pattern); the options are exposed through
- * `aria-activedescendant`. The list opens in a CDK overlay, so it is not clipped by scrolling or `overflow` ancestors.
+ * `aria-activedescendant`. The list is an inline popover: it renders in the top layer (never clipped by `overflow` ancestors
+ * or covered by drawers and dialogs) while it sits next to the trigger in the DOM, so it follows the region's theme, accent
+ * and colour scheme live. It re-places itself when any ancestor scrolls.
  */
 @Component({
   selector: 'juice-select',
@@ -226,6 +230,7 @@ const POSITIONS: ConnectedPosition[] = [
       [cdkConnectedOverlayMinWidth]="triggerWidth()"
       [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
       [cdkConnectedOverlayViewportMargin]="8"
+      cdkConnectedOverlayUsePopover="inline"
       (overlayOutsideClick)="onOutsideClick($event)"
       (detach)="close()"
     >
@@ -233,7 +238,6 @@ const POSITIONS: ConnectedPosition[] = [
         class="juice-select-panel"
         role="listbox"
         [id]="listboxId"
-        [style.color-scheme]="scheme() || null"
         [attr.aria-label]="field ? null : label() || placeholder() || 'Options'"
         [attr.aria-labelledby]="field ? field.labelId : null"
         (mousedown)="$event.preventDefault()"
@@ -265,9 +269,6 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   protected readonly open = signal(false);
   protected readonly triggerWidth = signal(0);
-  /** The trigger's colour scheme, carried into the overlay (which lives at the end of <body>), so a select inside a
-   *  dark-themed region opens a dark list. */
-  protected readonly scheme = signal('');
   protected readonly activeId = signal<string | null>(null);
   protected readonly displayLabel = signal('');
   protected readonly hasValue = signal(false);
@@ -276,6 +277,9 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   private readonly options = contentChildren(JuiceOption, { descendants: true });
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly connected = viewChild(CdkConnectedOverlay);
+  private readonly doc = inject(DOCUMENT);
+  private stopScroll?: () => void;
   private readonly keys = new ActiveDescendantKeyManager<JuiceOption>(this.options, inject(Injector))
     .withTypeAhead(200)
     .withHomeAndEnd()
@@ -287,6 +291,7 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   constructor() {
     this.keys.change.subscribe((i) => this.activeId.set(this.options()[i]?.id ?? null));
+    inject(DestroyRef).onDestroy(() => this.stopScroll?.());
   }
 
   ngAfterContentChecked(): void {
@@ -329,7 +334,10 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
     if (this.isDisabled() || this.open()) return;
     const trigger = this.trigger().nativeElement;
     this.triggerWidth.set(trigger.offsetWidth);
-    this.scheme.set(getComputedStyle(trigger).colorScheme);
+    // Re-place the list when any ancestor scrolls (a dialog body, a drawer, a scrolled panel), not only the window.
+    const onScroll = () => this.connected()?.overlayRef?.updatePosition();
+    this.doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    this.stopScroll = () => this.doc.removeEventListener('scroll', onScroll, { capture: true });
     this.open.set(true);
     const items = this.options();
     const selected = items.findIndex((o) => o.value() === this.value() && !o.disabled);
@@ -339,6 +347,8 @@ export class JuiceSelect implements ControlValueAccessor, AfterContentChecked, J
 
   protected close(): void {
     if (!this.open()) return;
+    this.stopScroll?.();
+    this.stopScroll = undefined;
     this.open.set(false);
     this.keys.setActiveItem(-1);
   }

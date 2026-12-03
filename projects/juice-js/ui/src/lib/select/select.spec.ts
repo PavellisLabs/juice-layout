@@ -309,7 +309,7 @@ describe('JuiceSelect', () => {
     const { f, trigger } = setup();
     (f.nativeElement as HTMLElement).style.colorScheme = 'dark';
     press(f, trigger, 'ArrowDown');
-    expect(panel()!.style.colorScheme).toBe('dark');
+    expect(getComputedStyle(panel()!).colorScheme).toBe('dark');
     press(f, trigger, 'Escape');
   });
 });
