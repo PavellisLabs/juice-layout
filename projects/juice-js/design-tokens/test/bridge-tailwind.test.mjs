@@ -63,7 +63,8 @@ const spec = (sel) => {
 const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
 test('the bridge wins over layout 2.x theme() when included after it', () => {
-  const theming = join(repoRoot, 'projects/juice-js/layout/styles/_theming.scss');
+  // layout 2.x styles as released in v2.4.2 (layout 3 removed them); the bridge must still win over them for 2.x apps.
+  const theming = join(repoRoot, 'projects/juice-js/design-tokens/test/fixtures/layout-2.x/_theming.scss');
   const result = sass.compileString(
     `@use 'theming' as layout; @use 'index' as tokens; @include layout.theme(); @include tokens.material-bridge();`,
     {
