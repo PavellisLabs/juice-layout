@@ -64,7 +64,76 @@ export async function expectAxeCleanEverywhere(render: () => Promise<Roots> | Ro
   resetTheme();
 }
 
+/**
+ * A control's target size as a pointer meets it: its box, grown by an absolutely positioned ::before/::after hit area and by a
+ * wrapping <label> (the same rule as the Storybook responsive check).
+ */
+export function targetSize(el: Element): { width: number; height: number } {
+  const r = el.getBoundingClientRect();
+  let width = r.width;
+  let height = r.height;
+  for (const pseudo of ['::before', '::after']) {
+    const cs = getComputedStyle(el, pseudo);
+    if (cs.content === 'none' || cs.position !== 'absolute') continue;
+    width = Math.max(width, parseFloat(cs.width) || 0);
+    height = Math.max(height, parseFloat(cs.height) || 0);
+  }
+  const label = el.closest('label');
+  if (label) {
+    const lr = label.getBoundingClientRect();
+    width = Math.max(width, lr.width);
+    height = Math.max(height, lr.height);
+  }
+  return { width, height };
+}
+
+/** Runs `fn` with touch or mouse sizing on the page (data-pointer on <html>), then puts it back. */
+export async function withPointer<T>(pointer: 'touch' | 'fine', fn: () => T | Promise<T>): Promise<T> {
+  const root = document.documentElement;
+  const before = root.getAttribute('data-pointer');
+  root.setAttribute('data-pointer', pointer);
+  try {
+    return await fn();
+  } finally {
+    if (before === null) root.removeAttribute('data-pointer');
+    else root.setAttribute('data-pointer', before);
+  }
+}
+
+const CONTROLS = 'button, a[href], input:not([type=hidden]), textarea, select, [role=button], [role=option], [role=radio], [role=tab], [role=switch], [role=checkbox], [role=menuitem], [role=menuitemradio]';
+
+/** Expects every visible control under `root` to offer at least `min` x `min` px (24 with a mouse, 44 with touch). */
+export function expectTargetsAtLeast(root: Element, min: number): void {
+  const small: string[] = [];
+  for (const el of root.querySelectorAll(CONTROLS)) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || el.closest('[aria-hidden="true"]')) continue;
+    const { width, height } = targetSize(el);
+    if (width + 0.5 < min || height + 0.5 < min) small.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 20)}" ${Math.round(width)}x${Math.round(height)}`);
+  }
+  expect(small).withContext(`targets under ${min}px`).toEqual([]);
+}
+
 describe('testing helpers', () => {
+  it('targetSize counts a pseudo-element hit area and a wrapping label; withPointer restores the page', async () => {
+    installTokens();
+    const host = document.createElement('div');
+    host.innerHTML = `<style>.t-hit { position: relative; width: 16px; height: 16px; }
+      .t-hit::after { content: ''; position: absolute; width: 44px; height: 44px; }</style>
+      <button class="t-hit" type="button"></button><label style="display:inline-block;width:200px;height:30px"><input type="checkbox" /></label>`;
+    document.body.appendChild(host);
+    try {
+      expect(targetSize(host.querySelector('.t-hit')!)).toEqual({ width: 44, height: 44 });
+      expect(targetSize(host.querySelector('input')!).width).toBeGreaterThanOrEqual(200);
+      const inside = await withPointer('touch', () => document.documentElement.getAttribute('data-pointer'));
+      expect(inside).toBe('touch');
+      expect(document.documentElement.hasAttribute('data-pointer')).toBeFalse();
+      expectTargetsAtLeast(host, 24);
+    } finally {
+      host.remove();
+    }
+  });
+
   it('runs specs without motion, whatever the machine reports (prefers-reduced-motion differs between laptops and CI)', () => {
     const el = document.createElement('div');
     el.style.transition = 'opacity 150ms';
