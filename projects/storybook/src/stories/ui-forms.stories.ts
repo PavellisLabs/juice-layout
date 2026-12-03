@@ -101,3 +101,118 @@ export const CheckboxStates: S = {
     </div>`,
   }),
 };
+
+/**
+ * The whole form system, every control in every state, light and dark. Hover and focus are forced with
+ * storybook-addon-pseudo-states; the open select is opened from the keyboard by the play function.
+ */
+export const FormStates: S = {
+  parameters: {
+    layout: 'fullscreen',
+    pseudo: {
+      hover: ['.st-hover input', '.st-hover .juice-select__trigger'],
+      focus: ['.st-focus input', '.st-focus textarea'],
+      focusVisible: ['.st-focus .juice-select__trigger'],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    for (const t of Array.from(canvasElement.querySelectorAll<HTMLButtonElement>('.st-open .juice-select__trigger'))) {
+      t.focus();
+      t.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    }
+  },
+  render: () => ({
+    styles: [`
+      .fs-panel { background: var(--juice-color-bg); color: var(--juice-color-text); padding: 24px 28px 32px; font-family: var(--juice-font-sans); }
+      .fs-panel + .fs-panel { border-top: 1px solid var(--juice-color-border); }
+      .fs-title { margin: 0 0 4px; font-size: 12px; font-weight: 500; color: var(--juice-color-text-muted); }
+      .fs-rt { margin: 22px 0 10px; font-size: 12px; font-weight: 500; color: var(--juice-color-text-subtle); }
+      .fs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 24px; align-items: start; }
+      .fs-cap { margin-bottom: 6px; font-size: 11px; color: var(--juice-color-text-subtle); }
+      .fs-cbs { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+      .fs-open { min-height: 200px; }
+    `],
+    template: `<div>
+      <section class="fs-panel" data-theme="light" aria-label="Light theme">
+        <h3 class="fs-title">Light</h3>
+        <div class="fs-rt">Text input</div><div class="fs-grid">
+          <div><div class="fs-cap">Rest</div><div class="fs-st "><juice-field label="Service name" hint="Lowercase, as in your deploy config"><input juiceInput placeholder="checkout-api" /></juice-field></div></div>
+          <div><div class="fs-cap">Hover</div><div class="fs-st st-hover"><juice-field label="Service name"><input juiceInput placeholder="checkout-api" /></juice-field></div></div>
+          <div><div class="fs-cap">Focus</div><div class="fs-st st-focus"><juice-field label="Service name"><input juiceInput value="payments" /></juice-field></div></div>
+          <div><div class="fs-cap">Filled</div><div class="fs-st "><juice-field label="Service name"><input juiceInput value="payments-worker" /></juice-field></div></div>
+          <div><div class="fs-cap">Read-only</div><div class="fs-st "><juice-field label="Environment"><input juiceInput readonly value="production" /></juice-field></div></div>
+          <div><div class="fs-cap">Disabled</div><div class="fs-st "><juice-field label="Region"><input juiceInput disabled value="eu-west-1" /></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Validation</div><div class="fs-grid">
+          <div><div class="fs-cap">Error</div><div class="fs-st "><juice-field label="Alert email" error="Enter a full email address"><input juiceInput value="oncall@" /></juice-field></div></div>
+          <div><div class="fs-cap">Error, focused</div><div class="fs-st st-focus"><juice-field label="Alert email" error="Enter a full email address"><input juiceInput value="oncall@" /></juice-field></div></div>
+          <div><div class="fs-cap">Warning</div><div class="fs-st "><juice-field label="Threshold" warning="Above 95% rarely fires before users notice"><input juiceInput value="98%" /></juice-field></div></div>
+          <div><div class="fs-cap">Success</div><div class="fs-st "><juice-field label="Webhook URL" success="Test delivery succeeded"><input juiceInput value="https://hooks.acme.dev/obs" /></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Textarea</div><div class="fs-grid">
+          <div><div class="fs-cap">Rest, with counter</div><div class="fs-st "><juice-field label="Runbook note" counter><textarea juiceInput maxlength="280" placeholder="What should on-call check first?"></textarea></juice-field></div></div>
+          <div><div class="fs-cap">Focus</div><div class="fs-st st-focus"><juice-field label="Runbook note" counter><textarea juiceInput maxlength="280">Check the queue depth on payments-worker before restarting.</textarea></juice-field></div></div>
+          <div><div class="fs-cap">Near the limit</div><div class="fs-st "><juice-field label="Short note" counter><textarea juiceInput maxlength="40">Restart only after draining the queue.</textarea></juice-field></div></div>
+          <div><div class="fs-cap">Disabled</div><div class="fs-st "><juice-field label="Runbook note"><textarea juiceInput disabled>Locked by the incident commander.</textarea></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Select</div><div class="fs-grid">
+          <div><div class="fs-cap">Placeholder</div><div class="fs-st "><juice-field label="Region"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Hover</div><div class="fs-st st-hover"><juice-field label="Region"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Focus</div><div class="fs-st st-focus"><juice-field label="Region"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Error</div><div class="fs-st "><juice-field label="Region" error="Pick where the data lives"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Disabled</div><div class="fs-st "><juice-field label="Region"><juice-select placeholder="Choose a region" disabled><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Select, open (keyboard on the selected option)</div><div class="fs-grid fs-open">
+          <div class="fs-st st-open"><juice-field label="Region"><juice-select placeholder="Choose a region" value="us"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div>
+        </div>
+        <div class="fs-rt">Checkbox</div><div class="fs-cbs">
+          <label><input type="checkbox" juiceCheckbox /> Unchecked</label>
+          <label><input type="checkbox" juiceCheckbox checked /> Checked</label>
+          <label><input type="checkbox" juiceCheckbox indeterminate /> Indeterminate</label>
+          <label><input type="checkbox" juiceCheckbox disabled /> Disabled</label>
+          <label><input type="checkbox" juiceCheckbox disabled checked /> Disabled, checked</label>
+        </div>
+      </section>
+      <section class="fs-panel" data-theme="dark" aria-label="Dark theme">
+        <h3 class="fs-title">Dark</h3>
+        <div class="fs-rt">Text input</div><div class="fs-grid">
+          <div><div class="fs-cap">Rest</div><div class="fs-st "><juice-field label="Service name" hint="Lowercase, as in your deploy config"><input juiceInput placeholder="checkout-api" /></juice-field></div></div>
+          <div><div class="fs-cap">Hover</div><div class="fs-st st-hover"><juice-field label="Service name"><input juiceInput placeholder="checkout-api" /></juice-field></div></div>
+          <div><div class="fs-cap">Focus</div><div class="fs-st st-focus"><juice-field label="Service name"><input juiceInput value="payments" /></juice-field></div></div>
+          <div><div class="fs-cap">Filled</div><div class="fs-st "><juice-field label="Service name"><input juiceInput value="payments-worker" /></juice-field></div></div>
+          <div><div class="fs-cap">Read-only</div><div class="fs-st "><juice-field label="Environment"><input juiceInput readonly value="production" /></juice-field></div></div>
+          <div><div class="fs-cap">Disabled</div><div class="fs-st "><juice-field label="Region"><input juiceInput disabled value="eu-west-1" /></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Validation</div><div class="fs-grid">
+          <div><div class="fs-cap">Error</div><div class="fs-st "><juice-field label="Alert email" error="Enter a full email address"><input juiceInput value="oncall@" /></juice-field></div></div>
+          <div><div class="fs-cap">Error, focused</div><div class="fs-st st-focus"><juice-field label="Alert email" error="Enter a full email address"><input juiceInput value="oncall@" /></juice-field></div></div>
+          <div><div class="fs-cap">Warning</div><div class="fs-st "><juice-field label="Threshold" warning="Above 95% rarely fires before users notice"><input juiceInput value="98%" /></juice-field></div></div>
+          <div><div class="fs-cap">Success</div><div class="fs-st "><juice-field label="Webhook URL" success="Test delivery succeeded"><input juiceInput value="https://hooks.acme.dev/obs" /></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Textarea</div><div class="fs-grid">
+          <div><div class="fs-cap">Rest, with counter</div><div class="fs-st "><juice-field label="Runbook note" counter><textarea juiceInput maxlength="280" placeholder="What should on-call check first?"></textarea></juice-field></div></div>
+          <div><div class="fs-cap">Focus</div><div class="fs-st st-focus"><juice-field label="Runbook note" counter><textarea juiceInput maxlength="280">Check the queue depth on payments-worker before restarting.</textarea></juice-field></div></div>
+          <div><div class="fs-cap">Near the limit</div><div class="fs-st "><juice-field label="Short note" counter><textarea juiceInput maxlength="40">Restart only after draining the queue.</textarea></juice-field></div></div>
+          <div><div class="fs-cap">Disabled</div><div class="fs-st "><juice-field label="Runbook note"><textarea juiceInput disabled>Locked by the incident commander.</textarea></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Select</div><div class="fs-grid">
+          <div><div class="fs-cap">Placeholder</div><div class="fs-st "><juice-field label="Region"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Hover</div><div class="fs-st st-hover"><juice-field label="Region"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Focus</div><div class="fs-st st-focus"><juice-field label="Region"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Error</div><div class="fs-st "><juice-field label="Region" error="Pick where the data lives"><juice-select placeholder="Choose a region"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+          <div><div class="fs-cap">Disabled</div><div class="fs-st "><juice-field label="Region"><juice-select placeholder="Choose a region" disabled><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div></div>
+        </div>
+        <div class="fs-rt">Select, open (keyboard on the selected option)</div><div class="fs-grid fs-open">
+          <div class="fs-st st-open"><juice-field label="Region"><juice-select placeholder="Choose a region" value="us"><juice-option value="eu">Europe</juice-option><juice-option value="us">United States</juice-option><juice-option value="sa">South America</juice-option><juice-option value="ap" disabled>Asia Pacific (soon)</juice-option></juice-select></juice-field></div>
+        </div>
+        <div class="fs-rt">Checkbox</div><div class="fs-cbs">
+          <label><input type="checkbox" juiceCheckbox /> Unchecked</label>
+          <label><input type="checkbox" juiceCheckbox checked /> Checked</label>
+          <label><input type="checkbox" juiceCheckbox indeterminate /> Indeterminate</label>
+          <label><input type="checkbox" juiceCheckbox disabled /> Disabled</label>
+          <label><input type="checkbox" juiceCheckbox disabled checked /> Disabled, checked</label>
+        </div>
+      </section>
+    </div>`,
+  }),
+};
