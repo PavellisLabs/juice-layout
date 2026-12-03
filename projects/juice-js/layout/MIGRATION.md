@@ -5,8 +5,8 @@ Layout 3 drops Angular Material. The shell is built on the Angular CDK, `@juice-
 (`MenuService`), counts (`MenuBadgeService`), the page switcher, the toolbar search (`SearchablePage`), `DevGuard`, `PageComponent` and
 `PageNotfoundComponent` work as before.
 
-2.x stays maintained: **2.5.0** is the current 2.x release (Material), on npm `latest` until 3.0 is stable and on the dist-tag `2.x`
-(which stays on the 2.x line), for `@juice-js/core`, `localize`, `layout`, `auth`, `tenant` and `notifications` (`design-tokens`, `icons` and `ui` start at
+2.x stays maintained: **2.5.0** is the current 2.x release (Material), on npm `latest` until 3.0 is stable and on the dist-tag
+`latest-2`, which stays on the 2.x line (`npm i @juice-js/layout@latest-2`; npm refuses `2.x` as a tag name, it is a semver range), for `@juice-js/core`, `localize`, `layout`, `auth`, `tenant` and `notifications` (`design-tokens`, `icons` and `ui` start at
 3.0 and have no 2.x line). Apps that keep Material, like Observability, Pro, Agent, the Notifications consoles and juice-tenants, can
 stay on `@juice-js/layout@^2.5.0` and adopt the tokens with the Material bridge (`@juice-js/design-tokens`) before they move
 to 3.0. 2.5.x fixes come from `master` while it is on 2.x, then from the `2.x` branch.
