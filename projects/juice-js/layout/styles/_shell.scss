@@ -23,6 +23,14 @@ body {
   color: var(--juice-panel-fg);
   box-shadow: var(--juice-shadow-overlay);
 }
+// The switcher on a phone: the whole visible screen, clear of the safe areas.
+.juice-page-switcher-panel--fullscreen { max-height: none; }
+.juice-page-switcher-panel--fullscreen .cdk-dialog-container {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
 .cdk-overlay-dark-backdrop { background: color-mix(in srgb, var(--juice-color-overlay, #000) 40%, transparent); }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }

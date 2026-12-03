@@ -19,3 +19,5 @@ export {
   JUICE_BREAKPOINTS, JUICE_CONTAINER, JUICE_CONTAINER_BREAKPOINTS, JUICE_MEDIA, JUICE_MOBILE_FLOOR, JUICE_MOBILE_MIN,
 } from './lib/responsive/breakpoints';
 export type { JuiceViewportSize } from './lib/responsive/breakpoints';
+export { JuiceDialog } from './lib/dialog/dialog';
+export type { JuiceDialogConfig, JuiceDialogMobile, JuiceDialogSize } from './lib/dialog/dialog';
