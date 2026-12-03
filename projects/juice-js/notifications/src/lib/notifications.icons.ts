@@ -2,7 +2,7 @@ import { Provider } from '@angular/core';
 import { JUICE_ICONS, JuiceIconSet } from '@juice-js/icons';
 import { Archive, BadgeCheck, Ban, Bell, BellRing, Check, CheckCheck, CircleCheck, Link, Mail, MailOpen, Plus, Trash2, X } from 'lucide';
 
-/** The icons the bell, the inbox and the settings pages draw, under the Material names they had. */
+/** Lucide icons under the Material names the templates use. */
 export const NOTIFICATIONS_ICONS: JuiceIconSet = {
   notifications: Bell,
   notifications_active: BellRing,
@@ -20,8 +20,5 @@ export const NOTIFICATIONS_ICONS: JuiceIconSet = {
   link: Link,
 };
 
-/**
- * Registers them on the component itself, so the bell and the inbox draw their icons whatever the host registers (an element-level
- * multi provider replaces the app's sets below this component, which only draws its own icons).
- */
+/** On the components themselves, so they draw whatever icons the host registers. */
 export const NOTIFICATIONS_ICON_PROVIDERS: Provider[] = [{ provide: JUICE_ICONS, useValue: NOTIFICATIONS_ICONS, multi: true }];

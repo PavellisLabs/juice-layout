@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { JuiceIcon } from '@juice-js/icons';
-import { JuiceButton, JuiceCheckbox, JuiceField, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect, JuiceSwitch } from '@juice-js/ui';
+import { JuiceButton, JuiceCheckbox, JuiceField, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect, JuiceSwitch, JuiceVisuallyHidden } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Preference, PreferenceMode, QuietHours } from '../../models';
@@ -19,7 +19,7 @@ export const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as co
 @Component({
   selector: 'juice-notification-preferences',
   standalone: true,
-  imports: [FormsModule, JuiceButton, JuiceCheckbox, JuiceField, JuiceIcon, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect, JuiceSwitch, TranslatePipe],
+  imports: [FormsModule, JuiceButton, JuiceCheckbox, JuiceField, JuiceIcon, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect, JuiceSwitch, JuiceVisuallyHidden, TranslatePipe],
   providers: NOTIFICATIONS_ICON_PROVIDERS,
   templateUrl: './preferences.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
