@@ -46,7 +46,7 @@
           <span class="inbox-item-actions">
             @for (action of item.actions; track action.id) {
               @if (chosen(item) === action.id) {
-                <span class="inbox-item-chosen"><juice-icon name="check" [size]="16" /><span class="inbox-visually-hidden">{{ 'Your choice' | translate }}: </span>{{ action.label }}</span>
+                <span class="inbox-item-chosen"><juice-icon name="check" [size]="16" /><span juiceVisuallyHidden>{{ 'Your choice' | translate }}: </span>{{ action.label }}</span>
               } @else {
                 <button juiceButton size="sm" type="button" class="inbox-item-action" [disabled]="inbox.pending(item.id)"
                   (click)="act(item, action.id, $event)">{{ action.label }}</button>

@@ -54,7 +54,6 @@ export class JuiceRovingItem implements FocusableOption {
  */
 @Directive({
   selector: '[juiceRovingFocus]',
-  exportAs: 'juiceRovingFocus',
   host: {
     '(keydown)': 'onKeydown($event)',
     '(focusin)': 'onFocusIn($event)',

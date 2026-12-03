@@ -32,3 +32,4 @@ export { JuiceTooltip } from './lib/tooltip/tooltip';
 export type { JuiceTooltipPosition } from './lib/tooltip/tooltip';
 export { JuiceCount } from './lib/count/count';
 export type { JuiceCountTone } from './lib/count/count';
+export { JuiceVisuallyHidden } from './lib/core/visually-hidden';

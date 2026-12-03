@@ -24,6 +24,7 @@ import { DOCUMENT } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { JuiceField } from '../field/field';
 import { nextId } from '../core/style-loader';
+import { JuiceVisuallyHidden } from '../core/visually-hidden';
 import { JuiceResponsive } from '../responsive/responsive';
 
 /** What an option needs from its select. */
@@ -83,7 +84,6 @@ const SELECT_STYLES = `
     cursor: not-allowed;
   }
   .juice-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .juice-select__spoken { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .juice-select__placeholder { color: var(--juice-field-placeholder); }
   .juice-select__trigger:disabled .juice-select__placeholder { color: inherit; }
   .juice-select__chevron {
@@ -220,7 +220,7 @@ const POSITIONS: ConnectedPosition[] = [
  */
 @Component({
   selector: 'juice-select',
-  imports: [CdkConnectedOverlay, CdkOverlayOrigin],
+  imports: [CdkConnectedOverlay, CdkOverlayOrigin, JuiceVisuallyHidden],
   template: `
     <button
       #trigger
@@ -244,7 +244,7 @@ const POSITIONS: ConnectedPosition[] = [
       (blur)="onTouched()"
     >
       <span class="juice-select__value" [class.juice-select__placeholder]="!hasValue()" [attr.title]="hasValue() ? fullLabel() : null" aria-hidden="true">{{ displayLabel() }}</span>
-      <span class="juice-select__spoken">{{ spokenLabel() }}</span>
+      <span class="juice-select__spoken" juiceVisuallyHidden>{{ spokenLabel() }}</span>
       <svg class="juice-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="m6 9 6 6 6-6" />
       </svg>

@@ -1,20 +1,11 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input, numberAttribute } from '@angular/core';
 
-/** The count's colour: accent (the default: news), neutral (a quiet tally), bad (only counts that really are alerts). */
+/** Accent by default (a count is news); bad only for counts that are alerts. */
 export type JuiceCountTone = 'accent' | 'neutral' | 'bad';
 
 /**
- * A count on a control: unread notifications on a bell, items on a tab. Capped ("99+"), hidden at 0. It is drawn only:
- * `aria-hidden`, so the control must say the number as drawn in its own name ("Notifications 3 unread"; "99+" past the cap,
- * which also keeps the visible text in the name, WCAG 2.5.3), where a screen reader
- * hears it with the control. Place it on the control's corner with `juice-count--corner` (the control needs
- * `position: relative`), or inline after a label.
- *
- * ```html
- * <button juiceIconButton class="bell" [attr.aria-label]="'Notifications, ' + unread + ' unread'">
- *   <juice-icon name="notifications" /><juice-count class="juice-count--corner" [value]="unread" />
- * </button>
- * ```
+ * A count on a control (unread items), capped at 99+ and hidden at 0. It is aria-hidden: the control's name must say the number as
+ * drawn ("Notifications 99+ unread", WCAG 2.5.3). `juice-count--corner` puts it on a `position: relative` icon button.
  */
 @Component({
   selector: 'juice-count',
@@ -52,8 +43,7 @@ export type JuiceCountTone = 'accent' | 'neutral' | 'bad';
     .juice-count[hidden] { display: none; }
     .juice-count[data-tone='neutral'] { --_bg: var(--juice-count-neutral-bg); --_fg: var(--juice-count-neutral-fg); }
     .juice-count[data-tone='bad'] { --_bg: var(--juice-count-bad-bg); --_fg: var(--juice-count-bad-fg); }
-    /* On a control's corner, ringed by the surface so it parts from the icon it overlaps. It starts past the middle and grows
-       outward (logical: mirrored in RTL), so a wide count ("99+") never covers the icon. */
+    /* Grows outward from past the icon's middle, so "99+" never covers the icon. */
     .juice-count.juice-count--corner {
       position: absolute;
       inset-block-start: 0;
@@ -66,10 +56,8 @@ export type JuiceCountTone = 'accent' | 'neutral' | 'bad';
 })
 export class JuiceCount {
   readonly value = input(0, { transform: numberAttribute });
-  /** Above this, "{max}+". */
-  readonly max = input(99, { transform: numberAttribute });
   readonly tone = input<JuiceCountTone>('accent');
 
   protected readonly shown = computed(() => this.value() > 0);
-  protected readonly text = computed(() => (this.value() > this.max() ? `${this.max()}+` : String(Math.max(0, Math.floor(this.value())))));
+  protected readonly text = computed(() => (this.value() > 99 ? '99+' : String(Math.max(0, Math.floor(this.value())))));
 }
