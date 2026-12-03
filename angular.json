@@ -435,7 +435,16 @@
             "polyfills": [
               "zone.js",
               "zone.js/testing"
-            ]
+            ],
+            "styles": [
+              "dist/juice-js/design-tokens/css/juice.css",
+              "projects/juice-js/ui/testing/bridge.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "dist/juice-js"
+              ]
+            }
           }
         }
       }

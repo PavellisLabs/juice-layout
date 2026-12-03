@@ -1,10 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { JuiceButton, JuiceField, JuiceInput, JuiceOption, JuiceSelect } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { TemplatePreview, TenantTemplate, TenantType } from '../../models';
@@ -18,12 +15,17 @@ import { problemMessage } from '../problem';
 @Component({
   selector: 'juice-notification-templates',
   standalone: true,
-  imports: [JsonPipe, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, TranslatePipe],
+  imports: [JsonPipe, FormsModule, JuiceButton, JuiceField, JuiceInput, JuiceOption, JuiceSelect, TranslatePipe],
   templateUrl: './templates.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplatesComponent implements OnInit {
   private readonly api = inject(NotificationsApi);
+  // The body field's texts (translation keys as before; a template binding cannot hold the Scriban braces).
+  protected readonly yourTemplate = 'Your template';
+  protected readonly appTemplate = "The application's template (edit to make it yours)";
+  protected readonly scribanHint = 'Scriban: {{ data.field }}. ';
+  protected readonly headingHint = 'A first line Subject: (email) or Title: (inbox, chat, push) sets the heading.';
 
   readonly types = signal<TenantType[]>([]);
   readonly type = signal<string | null>(null);
