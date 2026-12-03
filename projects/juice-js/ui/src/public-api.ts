@@ -23,3 +23,4 @@ export { JuiceDialog } from './lib/dialog/dialog';
 export type { JuiceDialogConfig, JuiceDialogMobile, JuiceDialogSize } from './lib/dialog/dialog';
 export { JuiceRovingFocus, JuiceRovingItem } from './lib/core/roving-focus';
 export type { JuiceRovingOrientation } from './lib/core/roving-focus';
+export { JuiceSwitch } from './lib/switch/switch';
