@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Search, X } from 'lucide';
 import axe from 'axe-core';
 import { JuiceIcon } from './icon.component';
-import { provideJuiceIcons } from './icons';
+import { provideJuiceIconFallback, provideJuiceIcons } from './icons';
 
 @Component({
   imports: [JuiceIcon],
@@ -55,21 +55,53 @@ describe('JuiceIcon', () => {
     expect(el.innerHTML).not.toBe(before);
   });
 
-  it('renders empty and warns once in dev mode for an unknown name', () => {
+  it('draws the fallback (a dashed circle, marked) and warns once in dev mode for an unknown name', () => {
     const warn = spyOn(console, 'warn');
     const f = TestBed.createComponent(Host);
-    f.componentInstance.name.set('does-not-exist-' + Math.random());
+    const name = 'does-not-exist-' + Math.random();
+    f.componentInstance.name.set(name);
     f.detectChanges();
-    expect(f.nativeElement.querySelector('juice-icon').children.length).toBe(0);
+    const el = f.nativeElement.querySelector('juice-icon') as HTMLElement;
+    expect(el.querySelectorAll('svg path').length).toBe(8);
+    expect(el.hasAttribute('data-icon-fallback')).toBeTrue();
+    expect(el.getAttribute('aria-hidden')).toBe('true');
     expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.calls.mostRecent().args[0]).toContain(name);
+    f.componentInstance.name.set('search');
+    f.detectChanges();
+    expect(el.hasAttribute('data-icon-fallback')).toBeFalse();
   });
 
-  it('does not treat prototype keys as icons', () => {
+  it('a labelled unknown icon keeps its accessible name on the fallback', () => {
+    spyOn(console, 'warn');
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.name.set('extension-from-a-module');
+    f.componentInstance.label.set('Integrations');
+    f.detectChanges();
+    const el = f.nativeElement.querySelector('juice-icon') as HTMLElement;
+    expect(el.getAttribute('role')).toBe('img');
+    expect(el.getAttribute('aria-label')).toBe('Integrations');
+    expect(el.querySelector('svg')).toBeTruthy();
+  });
+
+  it('with provideJuiceIconFallback(null) an unknown name draws nothing', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideJuiceIcons({ search: Search }), provideJuiceIconFallback(null)] });
+    spyOn(console, 'warn');
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.name.set('nope');
+    f.detectChanges();
+    const el = f.nativeElement.querySelector('juice-icon') as HTMLElement;
+    expect(el.children.length).toBe(0);
+    expect(el.hasAttribute('data-icon-fallback')).toBeFalse();
+  });
+
+  it('does not treat prototype keys as icons (they get the fallback)', () => {
     spyOn(console, 'warn');
     const f = TestBed.createComponent(Host);
     f.componentInstance.name.set('toString');
     f.detectChanges();
-    expect(f.nativeElement.querySelector('juice-icon').children.length).toBe(0);
+    expect(f.nativeElement.querySelector('juice-icon').hasAttribute('data-icon-fallback')).toBeTrue();
   });
 
   it('skips event-handler attributes and script tags from icon data', () => {
