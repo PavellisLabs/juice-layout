@@ -15,11 +15,12 @@ function responsive(mobile: boolean) {
 
 describe('NotificationBellComponent', () => {
   let fixture: ComponentFixture<NotificationBellComponent>;
+  let viewport: ReturnType<typeof responsive>;
 
   async function bell(unread: number, mobile = false): Promise<HTMLButtonElement> {
     TestBed.configureTestingModule({
       imports: [NotificationBellComponent],
-      providers: [...providers(new FakeHub(), jwt({ platform_tenant: TENANT })), { provide: JuiceResponsive, useValue: responsive(mobile) }],
+      providers: [...providers(new FakeHub(), jwt({ platform_tenant: TENANT })), { provide: JuiceResponsive, useValue: (viewport = responsive(mobile)) }],
     });
     const http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(NotificationBellComponent);
@@ -46,6 +47,9 @@ describe('NotificationBellComponent', () => {
     expect(count.textContent!.trim()).toBe('3');
     expect(count.getAttribute('aria-hidden')).toBe('true');
     expect(button.querySelector('mat-icon, .mat-badge-content')).toBeNull();
+    // Named once: a title with the same text, no tooltip description repeating it.
+    expect(button.getAttribute('title')).toBe('Notifications 3 unread');
+    expect(button.hasAttribute('aria-describedby')).toBeFalse();
   });
 
   it('names the button with the capped count', async () => {
@@ -67,16 +71,19 @@ describe('NotificationBellComponent', () => {
     button.click();
     fixture.detectChanges();
     await fixture.whenStable();
-    const region = document.querySelector<HTMLElement>('.juice-inbox-popover__surface')!;
-    expect(region).not.toBeNull();
-    expect(region.getAttribute('role')).toBe('region');
-    expect(region.getAttribute('aria-label')).toBe('Notifications');
+    const surface = document.querySelector<HTMLElement>('.juice-inbox-popover__surface')!;
+    expect(surface).not.toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(button.getAttribute('aria-controls')).toBe(region.id);
-    expect(region.contains(document.activeElement)).toBeTrue();
-    expect(region.querySelector('.inbox-close')).toBeNull(); // the panel closes from outside: Escape, a click away, the bell
+    expect(button.getAttribute('aria-controls')).toBe(surface.id);
+    // One landmark: the panel's section, named by its title (the surface is not a second "Notifications" region).
+    expect(surface.hasAttribute('role')).toBeFalse();
+    const region = surface.querySelector<HTMLElement>('section')!;
+    expect(document.getElementById(region.getAttribute('aria-labelledby')!)!.textContent!.trim()).toBe('Notifications');
+    expect(document.activeElement).toBe(region);
+    expect(surface.querySelector('.inbox-close')).toBeNull(); // the panel closes from outside: Escape, a click away, the bell
+    const escapeTarget = region;
 
-    region.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    escapeTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -95,6 +102,41 @@ describe('NotificationBellComponent', () => {
     expect(document.querySelector('.juice-inbox-popover__surface')).toBeNull();
   });
 
+  async function settle(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+  }
+  const panels = () => document.querySelectorAll('.juice-inbox-popover__surface, .juice-dialog--fullscreen').length;
+
+  it('a desktop panel open when the viewport becomes a phone closes, back to the bell: never two forms', async () => {
+    const button = await bell(1);
+    button.click();
+    await settle();
+    expect(panels()).toBe(1);
+    viewport.mobile.set(true);
+    viewport.desktop.set(false);
+    await settle();
+    expect(panels()).toBe(0);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('a phone dialog open when the viewport becomes a desktop closes, back to the bell: never two forms', async () => {
+    const button = await bell(1, true);
+    button.focus();
+    button.click();
+    await settle();
+    expect(panels()).toBe(1);
+    viewport.mobile.set(false);
+    viewport.desktop.set(true);
+    await settle();
+    expect(panels()).toBe(0);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+  });
+
   it('on a phone opens the inbox full screen, a dialog with a close button that returns the focus to the bell', async () => {
     const button = await bell(1, true);
     expect(button.getAttribute('aria-haspopup')).toBe('dialog');
@@ -104,7 +146,8 @@ describe('NotificationBellComponent', () => {
     await fixture.whenStable();
     const pane = document.querySelector<HTMLElement>('.juice-dialog--fullscreen')!;
     expect(pane).not.toBeNull();
-    expect(pane.querySelector('[role=dialog]')).not.toBeNull();
+    // Named as the inbox, not with a snapshot of the bell's count.
+    expect(pane.querySelector('[role=dialog]')!.getAttribute('aria-label')).toBe('Notifications');
     const close = pane.querySelector<HTMLButtonElement>('[data-testid=inbox-close]')!;
     expect(close.getAttribute('aria-label')).toBe('Close');
     close.click();
