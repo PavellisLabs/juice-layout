@@ -104,6 +104,8 @@ export class JuiceTooltip {
   private described = '';
   /** The pointer is on the bubble: it stays open (WCAG 1.4.13 hoverable). */
   private overBubble = false;
+  /** When a touch long-press last showed the bubble: the click that follows its release is not the control's action. */
+  private pressShownAt = 0;
   /** Whether the bubble is on screen. */
   readonly visible = signal(false);
 
@@ -127,8 +129,23 @@ export class JuiceTooltip {
       }
     };
     this.doc.addEventListener('keydown', onKey, true);
+    // A long-press to learn what a control does must not also press it: the click after the release is swallowed, before the
+    // control's own listeners (capture), once and only shortly after.
+    const onClick = (e: MouseEvent) => {
+      if (!this.pressShownAt) return;
+      const recent = Date.now() - this.pressShownAt < 1500;
+      this.pressShownAt = 0;
+      if (recent) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    };
+    this.host.addEventListener('click', onClick, true);
+    // iOS would show its link and image menu over the tooltip on a long-press.
+    this.host.style.setProperty('-webkit-touch-callout', 'none');
     inject(DestroyRef).onDestroy(() => {
       this.doc.removeEventListener('keydown', onKey, true);
+      this.host.removeEventListener('click', onClick, true);
       this.clearTimers();
       if (this.described) this.describer.removeDescription(this.host, this.described);
       this.ref?.dispose();
@@ -187,7 +204,12 @@ export class JuiceTooltip {
 
   protected onPointerDown(event: PointerEvent): void {
     if (event.pointerType !== 'touch' || this.juiceTooltipDisabled()) return;
-    this.pressTimer = setTimeout(() => this.show(), 500); // a long-press shows it
+    this.pressShownAt = 0;
+    this.pressTimer = setTimeout(() => {
+      this.pressTimer = null;
+      this.show();
+      if (this.visible()) this.pressShownAt = Date.now();
+    }, 500); // a long-press shows it
   }
 
   protected onPointerUp(event: PointerEvent): void {
