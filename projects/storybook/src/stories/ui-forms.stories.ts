@@ -59,10 +59,11 @@ export const CheckboxStates: S = {
   },
   render: () => ({
     styles: [`
-      .cb-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+      .cb-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
       .cb-panel { background: var(--juice-color-bg); color: var(--juice-color-text); padding: 24px 28px 28px; font-family: var(--juice-font-sans); }
       .cb-title { margin: 0 0 16px; font-size: 12px; font-weight: 500; color: var(--juice-color-text-muted); }
-      .cb-grid { display: grid; grid-template-columns: max-content repeat(5, max-content); gap: 14px 24px; align-items: center; }
+      /* A reference table of every state: wider than a phone, so it scrolls inside itself, never the page. */
+      .cb-grid { display: grid; grid-template-columns: max-content repeat(5, max-content); gap: 14px 24px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
       .cb-h, .cb-r { font-size: 12px; color: var(--juice-color-text-muted); }
       .cb-demo { display: grid; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--juice-color-border); max-width: 360px; }
       .cb-children { display: grid; gap: 10px; padding-left: 24px; }
