@@ -1,7 +1,5 @@
-<mat-select [style.width.px]="180" [style.margin-left.px]="40" [(ngModel)]="culture" (ngModelChange)="changeCulture()">
-  @for (culture of Cultures; track culture) {
-    <mat-option [value]="culture.key">
-      {{culture.displayName}}
-    </mat-option>
+<juice-select class="juice-culture-select__select" [label]="label" [(ngModel)]="culture" (ngModelChange)="changeCulture()">
+  @for (culture of Cultures; track culture.key) {
+    <juice-option [value]="culture.key">{{ culture.displayName }}</juice-option>
   }
-</mat-select>
+</juice-select>
