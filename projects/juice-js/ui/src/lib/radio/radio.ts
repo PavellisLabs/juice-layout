@@ -130,7 +130,7 @@ export class JuiceRadio {
     '[attr.aria-disabled]': 'isDisabled() || null',
     '[attr.data-orientation]': 'orientation()',
     '(change)': 'onChange($event)',
-    '(focusout)': 'onTouched()',
+    '(focusout)': 'onFocusOut($event)',
   },
   template: `
     @if (label()) { <span class="juice-radio-group__label" [id]="labelId">{{ label() }}</span> }
@@ -187,6 +187,13 @@ export class JuiceRadioGroup implements ControlValueAccessor {
     if (target.type !== 'radio' || !target.checked) return;
     this.value.set(target.value);
     this.onChangeFn(target.value);
+  }
+
+  /** Touched once the focus leaves the group, not when it moves between the group's own items. */
+  protected onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && (event.currentTarget as HTMLElement).contains(next)) return;
+    this.onTouched();
   }
 
   writeValue(value: string | null): void {

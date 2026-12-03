@@ -79,6 +79,14 @@ describe('JuiceRadioGroup', () => {
     expect(radios('a').map((r) => r.disabled)).toEqual([false, true, false]);
   });
 
+  it('the form control is touched only when the focus leaves the group, not between its radios', () => {
+    radios('b')[0].focus();
+    radios('b')[1].focus();
+    expect(f.componentInstance.channel.touched).toBeFalse();
+    radios('b')[1].blur();
+    expect(f.componentInstance.channel.touched).toBeTrue();
+  });
+
   it('lays a horizontal group out in a row', () => {
     const options = group('b').querySelector('.juice-radio-group__options')!;
     expect(getComputedStyle(options).flexDirection).toBe('row');
