@@ -28,3 +28,5 @@ export { JuiceRadio, JuiceRadioGroup } from './lib/radio/radio';
 export { JuiceSegment, JuiceSegmented } from './lib/segmented/segmented';
 export { JuicePaginator } from './lib/paginator/paginator';
 export type { JuicePageEvent } from './lib/paginator/paginator';
+export { JuiceTooltip } from './lib/tooltip/tooltip';
+export type { JuiceTooltipPosition } from './lib/tooltip/tooltip';
