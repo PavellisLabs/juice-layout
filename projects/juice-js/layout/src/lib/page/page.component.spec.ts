@@ -229,6 +229,28 @@ describe('PageComponent on a phone', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('juice-sidebar')).toBeNull();
   });
 
+  it('opens the page switcher full screen', async () => {
+    const fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    TestBed.inject(PageSwitcherService).open();
+    await fixture.whenStable();
+    const pane = document.querySelector<HTMLElement>('.juice-page-switcher-panel--fullscreen')!;
+    expect(pane).toBeTruthy();
+    const r = pane.getBoundingClientRect();
+    expect(Math.round(r.top)).toBe(0);
+    expect(Math.round(r.width)).toBeGreaterThanOrEqual(document.documentElement.clientWidth); // the whole screen (the test page may have a scrollbar)
+    TestBed.inject(Dialog).closeAll();
+  });
+
+  it('the menu drawer is a column with the page beside it, never the full screen', async () => {
+    const fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[data-testid="menu-button"]')!.click();
+    await fixture.whenStable();
+    const host = (fixture.nativeElement as HTMLElement).querySelector('juice-side-panel')!;
+    expect(host.classList).not.toContain('juice-side-panel--sheet');
+  });
+
   it('opens the menu in a side panel and closes it on Escape', async () => {
     const fixture = TestBed.createComponent(PageComponent);
     fixture.autoDetectChanges();
