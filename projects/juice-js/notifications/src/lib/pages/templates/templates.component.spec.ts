@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { FakeHub, TENANT, jwt, providers } from '../../testing.spec-helpers';
+import { FakeHub, TENANT, axeEverywhere, jwt, materialLeft, providers } from '../../testing.spec-helpers';
 import { TemplatesComponent } from './templates.component';
 
 const settled = () => new Promise((resolve) => setTimeout(resolve));
@@ -59,5 +59,38 @@ describe('TemplatesComponent', () => {
     expect(page.body()).toBe('Subject: Build {{ data.n }}');
     expect(page.types()[0].channels[0].overridden).toBeFalse();
     http.verify();
+  });
+
+  it('draws the picker and the editor with juice controls, every one named, and passes axe', async () => {
+    TestBed.configureTestingModule({ imports: [TemplatesComponent], providers: providers(new FakeHub(), jwt({ platform_tenant: TENANT })) });
+    const fixture = TestBed.createComponent(TemplatesComponent);
+    document.body.appendChild(fixture.nativeElement);
+    try {
+      const page = fixture.componentInstance;
+      const http = TestBed.inject(HttpTestingController);
+      fixture.detectChanges();
+      http.expectOne((r) => base(r.url) && r.url.endsWith('/types')).flush([
+        { key: 'ci.build', name: 'Build', version: 2, application: 'ci', channels: [{ channel: 'email', declared: true, overridden: false }] },
+      ]);
+      await settled();
+      const picking = page.pickType('ci.build');
+      http.expectOne((r) => r.url.endsWith('/types/ci.build/templates/email')).flush({
+        type: 'ci.build', typeVersion: 2, channel: 'email', locale: 'en', application: 'Subject: Build', tenant: null, tenantVersion: null, updatedAt: null,
+      });
+      await settled();
+      http.expectOne((r) => r.url.endsWith('/templates/preview')).flush({ channel: 'email', content: { Subject: 'Build' }, error: null, data: null });
+      await picking;
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const el: HTMLElement = fixture.nativeElement;
+
+      expect(materialLeft(el)).toEqual([]);
+      expect(el.querySelectorAll('juice-field juice-select').length).toBe(2);
+      expect(el.querySelectorAll('juice-field textarea[juiceInput]').length).toBe(2);
+      expect(el.querySelector('.template-body')!.textContent).toContain('Scriban: {{ data.field }}.');
+      expect(await axeEverywhere(() => [el])).toEqual([]);
+    } finally {
+      fixture.nativeElement.remove();
+    }
   });
 });

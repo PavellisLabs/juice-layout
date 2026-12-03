@@ -7,32 +7,26 @@
 
   <table class="preferences">
     <thead>
-      <tr><th>{{ 'Category' | translate }}</th><th>{{ 'Channel' | translate }}</th><th>{{ 'Mode' | translate }}</th><th></th></tr>
+      <tr><th>{{ 'Category' | translate }}</th><th>{{ 'Channel' | translate }}</th><th>{{ 'Mode' | translate }}</th><th><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ 'Actions' | translate }}</span></th></tr>
     </thead>
     <tbody>
       @for (row of rows(); track $index; let i = $index) {
         <tr>
           <td>
-            <mat-form-field subscriptSizing="dynamic">
-              <input matInput [ngModel]="row.category" (ngModelChange)="update(i, { category: $event })" [attr.aria-label]="'Category' | translate" required>
-            </mat-form-field>
+            <input juiceInput [ngModel]="row.category" (ngModelChange)="update(i, { category: $event })" [attr.aria-label]="'Category' | translate" required>
           </td>
           <td>
-            <mat-form-field subscriptSizing="dynamic">
-              <mat-select [ngModel]="row.channel" (ngModelChange)="update(i, { channel: $event })" [attr.aria-label]="'Channel' | translate">
-                @for (channel of channels; track channel) { <mat-option [value]="channel">{{ channel }}</mat-option> }
-              </mat-select>
-            </mat-form-field>
+            <juice-select [label]="'Channel' | translate" [ngModel]="row.channel" (ngModelChange)="update(i, { channel: $event })">
+              @for (channel of channels; track channel) { <juice-option [value]="channel">{{ channel }}</juice-option> }
+            </juice-select>
           </td>
           <td>
-            <mat-form-field subscriptSizing="dynamic">
-              <mat-select [ngModel]="row.mode" (ngModelChange)="update(i, { mode: $event })" [attr.aria-label]="'Mode' | translate">
-                @for (mode of modes; track mode) { <mat-option [value]="mode">{{ mode | translate }}</mat-option> }
-              </mat-select>
-            </mat-form-field>
+            <juice-select [label]="'Mode' | translate" [ngModel]="row.mode" (ngModelChange)="update(i, { mode: $event })">
+              @for (mode of modes; track mode) { <juice-option [value]="mode">{{ mode | translate }}</juice-option> }
+            </juice-select>
           </td>
           <td>
-            <button mat-icon-button type="button" (click)="remove(i)" [attr.aria-label]="'Remove' | translate"><mat-icon>delete</mat-icon></button>
+            <button juiceIconButton type="button" (click)="remove(i)" [attr.aria-label]="'Remove' | translate"><juice-icon name="delete" [size]="18" /></button>
           </td>
         </tr>
       } @empty {
@@ -41,35 +35,32 @@
     </tbody>
   </table>
   <div class="buttons">
-    <button mat-button type="button" (click)="add()" [disabled]="busy()"><mat-icon>add</mat-icon> {{ 'Add a preference' | translate }}</button>
-    <button mat-flat-button type="button" (click)="savePreferences()" [disabled]="busy()">{{ 'Save preferences' | translate }}</button>
+    <button juiceButton variant="ghost" type="button" (click)="add()" [disabled]="busy()"><juice-icon name="add" [size]="16" /> {{ 'Add a preference' | translate }}</button>
+    <button juiceButton variant="primary" type="button" (click)="savePreferences()" [disabled]="busy()">{{ 'Save preferences' | translate }}</button>
   </div>
 
   <h3>{{ 'Quiet hours' | translate }}</h3>
   <p>{{ 'During quiet hours email and other personal channels wait until they end; your inbox still gets everything.' | translate }}</p>
-  <mat-slide-toggle [checked]="quietOn()" (change)="quietOn.set($event.checked)">{{ 'Use quiet hours' | translate }}</mat-slide-toggle>
+  <label class="quiet-toggle"><input type="checkbox" juiceSwitch [checked]="quietOn()" (change)="quietOn.set($any($event.target).checked)" /> {{ 'Use quiet hours' | translate }}</label>
   @if (quietOn() && quiet(); as q) {
     <div class="quiet">
-      <mat-form-field>
-        <mat-label>{{ 'From' | translate }}</mat-label>
-        <input matInput type="time" [ngModel]="q.start" (ngModelChange)="setQuiet({ start: $event })" required>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ 'Until' | translate }}</mat-label>
-        <input matInput type="time" [ngModel]="q.end" (ngModelChange)="setQuiet({ end: $event })" required>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ 'Time zone' | translate }}</mat-label>
-        <input matInput [ngModel]="q.timeZone" (ngModelChange)="setQuiet({ timeZone: $event || null })" placeholder="Europe/Paris">
-      </mat-form-field>
+      <juice-field [label]="'From' | translate">
+        <input juiceInput type="time" [ngModel]="q.start" (ngModelChange)="setQuiet({ start: $event })" required>
+      </juice-field>
+      <juice-field [label]="'Until' | translate">
+        <input juiceInput type="time" [ngModel]="q.end" (ngModelChange)="setQuiet({ end: $event })" required>
+      </juice-field>
+      <juice-field [label]="'Time zone' | translate">
+        <input juiceInput [ngModel]="q.timeZone" (ngModelChange)="setQuiet({ timeZone: $event || null })" placeholder="Europe/Paris">
+      </juice-field>
       <div class="days" role="group" [attr.aria-label]="'Days' | translate">
         @for (day of days; track day) {
-          <mat-checkbox [checked]="quietDay(day)" (change)="toggleDay(day, $event.checked)">{{ day | translate }}</mat-checkbox>
+          <label class="day"><input type="checkbox" juiceCheckbox [checked]="quietDay(day)" (change)="toggleDay(day, $any($event.target).checked)" /> {{ day | translate }}</label>
         }
       </div>
     </div>
   }
   <div class="buttons">
-    <button mat-flat-button type="button" (click)="saveQuietHours()" [disabled]="busy()">{{ 'Save quiet hours' | translate }}</button>
+    <button juiceButton variant="primary" type="button" (click)="saveQuietHours()" [disabled]="busy()">{{ 'Save quiet hours' | translate }}</button>
   </div>
 </section>

@@ -1,17 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { JuiceIcon } from '@juice-js/icons';
+import { JuiceButton, JuiceCheckbox, JuiceField, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect, JuiceSwitch } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Preference, PreferenceMode, QuietHours } from '../../models';
 import { NotificationsApi } from '../../notifications-api.service';
 import { problemMessage } from '../problem';
+import { NOTIFICATIONS_ICON_PROVIDERS } from '../../notifications.icons';
 
 /** Days as the API names them, Monday first. */
 export const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -23,8 +19,8 @@ export const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as co
 @Component({
   selector: 'juice-notification-preferences',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatSlideToggleModule,
-    TranslatePipe],
+  imports: [FormsModule, JuiceButton, JuiceCheckbox, JuiceField, JuiceIcon, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect, JuiceSwitch, TranslatePipe],
+  providers: NOTIFICATIONS_ICON_PROVIDERS,
   templateUrl: './preferences.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

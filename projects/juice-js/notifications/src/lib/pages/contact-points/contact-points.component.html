@@ -11,25 +11,23 @@
         @if (point.health === 'failed') {
           <span class="contact-point-state failed">{{ 'Not delivering: verify it again' | translate }}</span>
         } @else if (point.verified) {
-          <span class="contact-point-state verified"><mat-icon inline>verified</mat-icon> {{ 'Verified' | translate }}</span>
+          <span class="contact-point-state verified"><juice-icon name="verified" [size]="16" /> {{ 'Verified' | translate }}</span>
         } @else {
           <span class="contact-point-state">{{ 'Not verified' | translate }}</span>
         }
         @if (!point.verified || point.health === 'failed') {
           @if (sent()[point.id]; as expires) {
-            <mat-form-field subscriptSizing="dynamic" class="contact-point-code">
-              <mat-label>{{ 'Code' | translate }}</mat-label>
-              <input matInput inputmode="numeric" autocomplete="one-time-code" maxlength="6" [ngModel]="codes()[point.id] ?? ''"
+            <juice-field class="contact-point-code" [label]="'Code' | translate" [hint]="('Valid until' | translate) + ' ' + (expires | date: 'shortTime')">
+              <input juiceInput inputmode="numeric" autocomplete="one-time-code" maxlength="6" [ngModel]="codes()[point.id] ?? ''"
                 (ngModelChange)="setCode(point.id, $event)" (keyup.enter)="verify(point)">
-              <mat-hint>{{ 'Valid until' | translate }} {{ expires | date: 'shortTime' }}</mat-hint>
-            </mat-form-field>
-            <button mat-flat-button type="button" (click)="verify(point)" [disabled]="busy()">{{ 'Verify' | translate }}</button>
+            </juice-field>
+            <button juiceButton variant="primary" type="button" (click)="verify(point)" [disabled]="busy()">{{ 'Verify' | translate }}</button>
           }
-          <button mat-button type="button" (click)="sendCode(point)" [disabled]="busy()">
+          <button juiceButton variant="ghost" type="button" (click)="sendCode(point)" [disabled]="busy()">
             {{ (sent()[point.id] ? 'Send another code' : 'Send a code') | translate }}
           </button>
         }
-        <button mat-icon-button type="button" (click)="remove(point)" [disabled]="busy()" [attr.aria-label]="'Remove' | translate"><mat-icon>delete</mat-icon></button>
+        <button juiceIconButton type="button" (click)="remove(point)" [disabled]="busy()" [attr.aria-label]="'Remove' | translate"><juice-icon name="delete" [size]="18" /></button>
       </li>
     } @empty {
       <li>{{ 'No addresses yet.' | translate }}</li>
@@ -37,20 +35,17 @@
   </ul>
 
   <form class="contact-point-add" (ngSubmit)="add()">
-    <mat-form-field>
-      <mat-label>{{ 'Add an email address' | translate }}</mat-label>
-      <input matInput type="email" name="address" autocomplete="email" [ngModel]="address()" (ngModelChange)="address.set($event)" required>
-    </mat-form-field>
-    <button mat-flat-button type="submit" [disabled]="busy() || !address().trim()">{{ 'Add' | translate }}</button>
+    <juice-field [label]="'Add an email address' | translate">
+      <input juiceInput type="email" name="address" autocomplete="email" [ngModel]="address()" (ngModelChange)="address.set($event)" required>
+    </juice-field>
+    <button juiceButton variant="primary" type="submit" [disabled]="busy() || !address().trim()">{{ 'Add' | translate }}</button>
   </form>
   @if (phoneNumbers) {
     <form class="contact-point-add" (ngSubmit)="add('sms')">
-      <mat-form-field>
-        <mat-label>{{ 'Add a phone number for SMS' | translate }}</mat-label>
-        <input matInput type="tel" name="phone" autocomplete="tel" placeholder="+84 90 123 4567" [ngModel]="phone()" (ngModelChange)="phone.set($event)" required>
-        <mat-hint>{{ 'With the country code, starting with +' | translate }}</mat-hint>
-      </mat-form-field>
-      <button mat-flat-button type="submit" [disabled]="busy() || !phone().trim()">{{ 'Add' | translate }}</button>
+      <juice-field [label]="'Add a phone number for SMS' | translate" [hint]="'With the country code, starting with +' | translate">
+        <input juiceInput type="tel" name="phone" autocomplete="tel" placeholder="+84 90 123 4567" [ngModel]="phone()" (ngModelChange)="phone.set($event)" required>
+      </juice-field>
+      <button juiceButton variant="primary" type="submit" [disabled]="busy() || !phone().trim()">{{ 'Add' | translate }}</button>
     </form>
   }
 </section>
@@ -67,9 +62,9 @@
           @if (point.health === 'failed') {
             <span class="contact-point-state failed">{{ 'Not delivering: link it again' | translate }}</span>
           } @else {
-            <span class="contact-point-state verified"><mat-icon inline>link</mat-icon> {{ 'Linked' | translate }}</span>
+            <span class="contact-point-state verified"><juice-icon name="link" [size]="16" /> {{ 'Linked' | translate }}</span>
           }
-          <button mat-icon-button type="button" (click)="remove(point)" [disabled]="busy()" [attr.aria-label]="'Remove' | translate"><mat-icon>delete</mat-icon></button>
+          <button juiceIconButton type="button" (click)="remove(point)" [disabled]="busy()" [attr.aria-label]="'Remove' | translate"><juice-icon name="delete" [size]="18" /></button>
         </li>
       } @empty {
         <li>{{ 'No chat accounts yet.' | translate }}</li>
@@ -85,15 +80,15 @@
           }
         </p>
         @if (telegramLink(code); as url) {
-          <a mat-stroked-button [href]="url" target="_blank" rel="noopener">{{ 'Open Telegram' | translate }}</a>
+          <a juiceButton [href]="url" target="_blank" rel="noopener">{{ 'Open Telegram' | translate }}</a>
         }
         <p class="hint">{{ 'Valid until' | translate }} {{ code.expiresAt | date: 'shortTime' }}</p>
-        <button mat-flat-button type="button" (click)="linked()" [disabled]="busy()">{{ 'I sent it' | translate }}</button>
+        <button juiceButton variant="primary" type="button" (click)="linked()" [disabled]="busy()">{{ 'I sent it' | translate }}</button>
       </div>
     }
     <div class="link-actions">
       @for (channel of linkChannels; track channel) {
-        <button mat-button type="button" (click)="linkAccount(channel)" [disabled]="busy()">{{ 'Link' | translate }} {{ channel }}</button>
+        <button juiceButton variant="ghost" type="button" (click)="linkAccount(channel)" [disabled]="busy()">{{ 'Link' | translate }} {{ channel }}</button>
       }
     </div>
   </section>

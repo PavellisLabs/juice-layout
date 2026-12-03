@@ -5,41 +5,36 @@
   @if (error()) { <p class="error" role="alert">{{ error()! | translate }}</p> }
 
   <div class="template-pick">
-    <mat-form-field>
-      <mat-label>{{ 'Type' | translate }}</mat-label>
-      <mat-select [value]="type()" (selectionChange)="pickType($event.value)">
+    <juice-field [label]="'Type' | translate">
+      <juice-select [value]="type()" (valueChange)="pickType($any($event))">
         @for (t of types(); track t.key) {
-          <mat-option [value]="t.key">{{ t.name }} ({{ t.key }} v{{ t.version }})</mat-option>
+          <juice-option [value]="t.key">{{ t.name }} ({{ t.key }} v{{ t.version }})</juice-option>
         }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>{{ 'Channel' | translate }}</mat-label>
-      <mat-select [value]="channel()" (selectionChange)="pickChannel($event.value)" [disabled]="!type()">
+      </juice-select>
+    </juice-field>
+    <juice-field [label]="'Channel' | translate">
+      <juice-select [value]="channel()" (valueChange)="pickChannel($any($event))" [disabled]="!type()">
         @for (c of channels(); track c.channel) {
-          <mat-option [value]="c.channel">{{ c.channel }}@if (c.overridden) { ({{ 'yours' | translate }}) }</mat-option>
+          <juice-option [value]="c.channel">{{ c.channel }}@if (c.overridden) { ({{ 'yours' | translate }}) }</juice-option>
         }
-      </mat-select>
-    </mat-form-field>
+      </juice-select>
+    </juice-field>
   </div>
 
   @if (template(); as t) {
     <div class="template-edit">
       <div class="template-source">
-        <mat-form-field class="template-body">
-          <mat-label>{{ (t.tenant ? "Your template" : "The application's template (edit to make it yours)") | translate }}</mat-label>
-          <textarea matInput rows="14" spellcheck="false" [ngModel]="body()" (ngModelChange)="body.set($event); saved.set(false)"></textarea>
-          <mat-hint>Scriban: <code ngNonBindable>{{ data.field }}</code>. {{ "A first line Subject: (email) or Title: (inbox, chat, push) sets the heading." | translate }}</mat-hint>
-        </mat-form-field>
-        <mat-form-field class="template-data">
-          <mat-label>{{ 'Sample data (JSON)' | translate }}</mat-label>
-          <textarea matInput rows="8" spellcheck="false" [ngModel]="data()" (ngModelChange)="data.set($event)"></textarea>
-        </mat-form-field>
+        <juice-field class="template-body" [label]="(t.tenant ? yourTemplate : appTemplate) | translate" [hint]="scribanHint + (headingHint | translate)">
+          <textarea juiceInput rows="14" spellcheck="false" [ngModel]="body()" (ngModelChange)="body.set($event); saved.set(false)"></textarea>
+        </juice-field>
+        <juice-field class="template-data" [label]="'Sample data (JSON)' | translate">
+          <textarea juiceInput rows="8" spellcheck="false" [ngModel]="data()" (ngModelChange)="data.set($event)"></textarea>
+        </juice-field>
         <div class="template-actions">
-          <button mat-button type="button" (click)="previewNow()" [disabled]="busy()">{{ 'Preview' | translate }}</button>
-          <button mat-flat-button type="button" (click)="save()" [disabled]="busy() || !body().trim()">{{ 'Save' | translate }}</button>
+          <button juiceButton variant="ghost" type="button" (click)="previewNow()" [disabled]="busy()">{{ 'Preview' | translate }}</button>
+          <button juiceButton variant="primary" type="button" (click)="save()" [disabled]="busy() || !body().trim()">{{ 'Save' | translate }}</button>
           @if (t.tenant) {
-            <button mat-button type="button" (click)="remove()" [disabled]="busy()">{{ "Use the application's template" | translate }}</button>
+            <button juiceButton variant="ghost" type="button" (click)="remove()" [disabled]="busy()">{{ "Use the application's template" | translate }}</button>
           }
           @if (saved()) { <span role="status">{{ 'Saved' | translate }}</span> }
         </div>
