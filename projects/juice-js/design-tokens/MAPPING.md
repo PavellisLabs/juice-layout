@@ -387,6 +387,16 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-badge-bad-fg` | `var(--juice-color-bad-emphasis)` |
 | `--juice-badge-info-bg` | `var(--juice-color-info-tint)` |
 | `--juice-badge-info-fg` | `var(--juice-color-info-emphasis)` |
+| `--juice-tabs-height` | `var(--juice-control-height-md)` |
+| `--juice-tabs-padding-x` | `var(--juice-space-3)` |
+| `--juice-tabs-font-size` | `var(--juice-text-sm)` |
+| `--juice-tabs-font-weight` | `var(--juice-weight-medium)` |
+| `--juice-tabs-fg` | `var(--juice-color-text-muted)` |
+| `--juice-tabs-selected-fg` | `var(--juice-color-text)` |
+| `--juice-tabs-indicator` | `var(--juice-color-accent)` |
+| `--juice-tabs-border` | `var(--juice-color-border)` |
+| `--juice-tabs-hover-bg` | `var(--juice-color-control-hover-bg)` |
+| `--juice-tabs-focus-ring` | `var(--juice-color-focus-ring)` |
 | `--juice-count-bg` | `var(--juice-color-accent-tint)` |
 | `--juice-count-fg` | `var(--juice-color-accent-emphasis)` |
 | `--juice-count-neutral-bg` | `var(--juice-color-neutral-tint)` |
