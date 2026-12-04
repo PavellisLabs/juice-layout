@@ -34,3 +34,4 @@ export { JuiceCount } from './lib/count/count';
 export type { JuiceCountTone } from './lib/count/count';
 export { JuiceVisuallyHidden } from './lib/core/visually-hidden';
 export { JuiceTab, JuiceTabs } from './lib/tabs/tabs';
+export { JuiceCard } from './lib/card/card';

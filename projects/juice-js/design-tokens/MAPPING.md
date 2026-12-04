@@ -397,6 +397,13 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-tabs-border` | `var(--juice-color-border)` |
 | `--juice-tabs-hover-bg` | `var(--juice-color-control-hover-bg)` |
 | `--juice-tabs-focus-ring` | `var(--juice-color-focus-ring)` |
+| `--juice-card-bg` | `var(--juice-color-surface)` |
+| `--juice-card-border` | `var(--juice-color-border)` |
+| `--juice-card-radius` | `var(--juice-radius-lg)` |
+| `--juice-card-padding-y` | `var(--juice-space-3)` |
+| `--juice-card-padding-x` | `var(--juice-space-4)` |
+| `--juice-card-hover-bg` | `var(--juice-color-control-hover-bg)` |
+| `--juice-card-focus-ring` | `var(--juice-color-focus-ring)` |
 | `--juice-count-bg` | `var(--juice-color-accent-tint)` |
 | `--juice-count-fg` | `var(--juice-color-accent-emphasis)` |
 | `--juice-count-neutral-bg` | `var(--juice-color-neutral-tint)` |
