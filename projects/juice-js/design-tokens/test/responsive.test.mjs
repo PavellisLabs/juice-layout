@@ -82,6 +82,8 @@ const touchMedia = rules.find((r) => r.media?.includes('pointer: coarse'));
 test('touch sizing: 44px targets and controls and 16px inputs under a coarse pointer, unless data-pointer="fine"', () => {
   assert.ok(touchMedia, 'a (pointer: coarse) block');
   assert.match(touchMedia.selector, /:root:where\(:not\(\[data-pointer="fine"\]\)\)/);
+  // A density region inside a fine region stays fine (#52); :where keeps the selector at (0,1,0).
+  assert.match(touchMedia.selector, /\[data-density\]:where\(:not\(\[data-pointer="fine"\] \*\)\)/);
   for (const d of [touchMedia.decls, rules.find((r) => r.selector?.startsWith('[data-pointer="touch"]'))?.decls]) {
     assert.ok(d, 'touch block');
     assert.equal(d.get('--juice-target-size'), '44px');

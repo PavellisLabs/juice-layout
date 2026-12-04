@@ -69,6 +69,32 @@ describe('JuiceResponsive', () => {
     expect(html().getAttribute('data-pointer')).toBe('fine');
   });
 
+  it('clears the attribute it set when the device stops being hybrid (a laptop folded into a tablet), and on destroy (#52)', () => {
+    const media = fakeMedia({ anyCoarse: true });
+    const r = TestBed.inject(JuiceResponsive);
+    press('touch');
+    expect(html().getAttribute('data-pointer')).toBe('touch');
+    media.set('coarse', true); // now coarse-primary: not hybrid
+    TestBed.tick();
+    expect(r.pointer()).toBe('touch');
+    expect(html().hasAttribute('data-pointer')).toBeFalse(); // CSS (pointer: coarse) sizes it now
+    media.set('coarse', false);
+    TestBed.tick();
+    press('pen');
+    expect(html().getAttribute('data-pointer')).toBe('fine');
+    TestBed.resetTestingModule();
+    expect(html().hasAttribute('data-pointer')).toBeFalse();
+  });
+
+  it('leaves an attribute the app set itself', () => {
+    html().setAttribute('data-pointer', 'fine');
+    fakeMedia({});
+    TestBed.inject(JuiceResponsive);
+    TestBed.tick();
+    TestBed.resetTestingModule();
+    expect(html().getAttribute('data-pointer')).toBe('fine');
+  });
+
   it('ignores the input type on a mouse-only device', () => {
     fakeMedia({});
     const r = TestBed.inject(JuiceResponsive);
