@@ -135,5 +135,7 @@ Unchanged: `LayoutConfig` fields, `LAYOUT_TOOLBAR_ITEMS`, `LAYOUT_PALETTES` (the
 - Shell parts for your own layouts: `<juice-shell>` (skip link, `[juiceShellHeader]`, `[juiceShellSidebar]`, main content),
   `<juice-header>`, `<juice-sidebar [(collapsed)]>`, `<juice-content>`, `<juice-side-panel [(open)] side="start|end">` (modal, focus
   trap, Escape, focus return), `<juice-split-panel orientation [(sizes)] storageKey>` (keyboard-resizable separator, bounded, remembered).
-- Primitives: `<juice-stack gap>`, `<juice-cluster gap>`, `<juice-page-header title>`.
+- Primitives: `<juice-stack gap>`, `<juice-cluster gap>`, `<juice-grid min gap>` (auto-fit columns at least `min` wide, one on a
+  phone), `<juice-page-header title>`.
+- Controls, tabs, cards, the chart frame and tables come from `@juice-js/ui`: see its README.
 - `<juice-standard-workspace>` is the preset (`PageComponent`).
