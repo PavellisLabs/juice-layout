@@ -402,6 +402,15 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-tabs-border` | `var(--juice-color-border)` |
 | `--juice-tabs-hover-bg` | `var(--juice-color-control-hover-bg)` |
 | `--juice-tabs-focus-ring` | `var(--juice-color-focus-ring)` |
+| `--juice-table-bg` | `var(--juice-color-surface)` |
+| `--juice-table-header-fg` | `var(--juice-color-text-muted)` |
+| `--juice-table-border` | `var(--juice-color-border)` |
+| `--juice-table-hover-bg` | `var(--juice-color-control-hover-bg)` |
+| `--juice-table-focus-ring` | `var(--juice-color-focus-ring)` |
+| `--juice-table-padding-y` | `var(--juice-space-2)` |
+| `--juice-table-padding-x` | `var(--juice-space-3)` |
+| `--juice-table-font-size` | `var(--juice-text-sm)` |
+| `--juice-table-edge-shadow` | `color-mix(in srgb, var(--juice-color-text) 18%, transparent)` |
 | `--juice-card-bg` | `var(--juice-color-surface)` |
 | `--juice-card-border` | `var(--juice-color-border)` |
 | `--juice-card-radius` | `var(--juice-radius-lg)` |
