@@ -304,10 +304,10 @@ export const COMPONENTS = {
     height: '12rem', 'height-compact': '9rem', text: c('text-muted'), grid: c('border'),
   },
   // A count on a control (unread items on a bell or a tab): an accent chip by default, since a count is news, not a fault.
-  // Neutral for a quiet tally; bad only for counts that really are alerts. The ring separates it from the icon it overlaps.
+  // Neutral for a quiet tally; bad only for counts that really are alerts. Its edge is its text colour: 3:1 on any surface.
   count: {
     bg: c('accent-tint'), fg: c('accent-emphasis'), 'neutral-bg': c('neutral-tint'), 'neutral-fg': c('neutral-emphasis'),
-    'bad-bg': c('bad-tint'), 'bad-fg': c('bad-emphasis'), ring: c('surface'), radius: 'var(--juice-radius-full)',
+    'bad-bg': c('bad-tint'), 'bad-fg': c('bad-emphasis'), radius: 'var(--juice-radius-full)',
     'min-size': '1.125rem', 'padding-x': 'var(--juice-space-1)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-semibold)',
   },
   progress: {
