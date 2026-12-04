@@ -77,7 +77,7 @@ export function tokensCss() {
   parts.push(block('[data-pointer="fine"]', layer({ ...DENSITY[DEFAULT_DENSITY], ...POINTER.fine })));
   for (const d of DENSITIES.filter((x) => x !== DEFAULT_DENSITY)) parts.push(block(`[data-density="${d}"]`, layer(DENSITY[d])));
   parts.push(block('[data-density="default"]', layer(DENSITY.default)));
-  parts.push(`@media (pointer: coarse) {\n${block('  :root:where(:not([data-pointer="fine"])),\n  :where(:root:not([data-pointer="fine"])) [data-density]', layer(POINTER.touch, '    '))}\n}`);
+  parts.push(`@media (pointer: coarse) {\n${block('  :root:where(:not([data-pointer="fine"])),\n  :where(:root:not([data-pointer="fine"])) [data-density]:where(:not([data-pointer="fine"] *))', layer(POINTER.touch, '    '))}\n}`);
   parts.push(block('[data-pointer="touch"],\n:where([data-pointer="touch"]) [data-density]', layer(POINTER.touch)));
   parts.push(`@media (prefers-reduced-motion: reduce) {\n${block('  :root', Object.keys(DURATIONS).map((k) => decl(`juice-duration-${k}`, '0ms', '    ')))}\n}`);
   parts.push(
