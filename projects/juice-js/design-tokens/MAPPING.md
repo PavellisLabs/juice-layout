@@ -428,7 +428,6 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-count-neutral-fg` | `var(--juice-color-neutral-emphasis)` |
 | `--juice-count-bad-bg` | `var(--juice-color-bad-tint)` |
 | `--juice-count-bad-fg` | `var(--juice-color-bad-emphasis)` |
-| `--juice-count-ring` | `var(--juice-color-surface)` |
 | `--juice-count-radius` | `var(--juice-radius-full)` |
 | `--juice-count-min-size` | `1.125rem` |
 | `--juice-count-padding-x` | `var(--juice-space-1)` |

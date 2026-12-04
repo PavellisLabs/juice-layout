@@ -49,7 +49,7 @@ export type JuiceCountTone = 'accent' | 'neutral' | 'bad';
       inset-block-start: 0;
       inset-inline-start: 55%;
       translate: 0 -15%;
-      box-shadow: 0 0 0 2px var(--juice-count-ring);
+      border: 1px solid var(--_fg); /* parts it from the icon on any surface (3:1) */
     }
     @media (forced-colors: active) { .juice-count { border: 1px solid CanvasText; } }
   `,
