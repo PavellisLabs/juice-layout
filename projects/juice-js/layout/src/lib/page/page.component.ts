@@ -1,5 +1,6 @@
 import {
-  Component, ChangeDetectionStrategy, DOCUMENT, DestroyRef, Signal, Type, computed, effect, inject, signal, untracked,
+  Component, ChangeDetectionStrategy, DOCUMENT, DestroyRef, Injector, Signal, Type, afterNextRender, computed, effect, inject, signal, untracked,
+  viewChild,
 } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
@@ -67,6 +68,8 @@ export class PageComponent {
   });
   /** Tablet: the rail unfolded over the content. Never remembered: the next visit starts folded. */
   readonly railOpen = signal(false);
+  private readonly shell = viewChild(JuiceShell);
+  private readonly injector = inject(Injector);
   /** Whether the menu shows labels: the remembered choice on a desktop, the overlay on a tablet. */
   readonly navExpanded = computed(() => (this.workspace() === 'tablet' ? this.railOpen() : this.service.menuOpen()));
 
@@ -157,9 +160,11 @@ export class PageComponent {
     else this.service.setMenuOpen(!collapsed);
   }
 
-  /** Tablet: following a link in the unfolded rail folds it again. */
+  /** Tablet: following a link in the unfolded rail folds it again and moves the focus to the page it opened. */
   public onRailNavigate(event: Event): void {
-    if (this.workspace() === 'tablet' && this.railOpen() && (event.target as Element | null)?.closest?.('a[href]')) this.railOpen.set(false);
+    if (this.workspace() !== 'tablet' || !this.railOpen() || !(event.target as Element | null)?.closest?.('a[href]')) return;
+    this.railOpen.set(false);
+    afterNextRender({ write: () => this.shell()?.skipToContent() }, { injector: this.injector });
   }
 
   /**
