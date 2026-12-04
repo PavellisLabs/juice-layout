@@ -281,6 +281,11 @@ export const COMPONENTS = {
   },
   // A count on a control (unread items on a bell or a tab): an accent chip by default, since a count is news, not a fault.
   // Neutral for a quiet tally; bad only for counts that really are alerts. The ring separates it from the icon it overlaps.
+  tabs: {
+    height: 'var(--juice-control-height-md)', 'padding-x': 'var(--juice-space-3)', 'font-size': 'var(--juice-text-sm)',
+    'font-weight': 'var(--juice-weight-medium)', fg: c('text-muted'), 'selected-fg': c('text'), indicator: c('accent'),
+    border: c('border'), 'hover-bg': c('control-hover-bg'), 'focus-ring': c('focus-ring'),
+  },
   count: {
     bg: c('accent-tint'), fg: c('accent-emphasis'), 'neutral-bg': c('neutral-tint'), 'neutral-fg': c('neutral-emphasis'),
     'bad-bg': c('bad-tint'), 'bad-fg': c('bad-emphasis'), ring: c('surface'), radius: 'var(--juice-radius-full)',
