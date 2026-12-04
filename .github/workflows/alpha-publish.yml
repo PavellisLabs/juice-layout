@@ -2,6 +2,7 @@ name: Publish alpha package to npmjs
 on:
   push:
     branches: [ alpha, beta ]
+  workflow_dispatch:
 
 env:
   NX_DAEMON: 'false'
