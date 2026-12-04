@@ -35,3 +35,5 @@ export type { JuiceCountTone } from './lib/count/count';
 export { JuiceVisuallyHidden } from './lib/core/visually-hidden';
 export { JuiceTab, JuiceTabs } from './lib/tabs/tabs';
 export { JuiceCard } from './lib/card/card';
+export { JuiceChartFrame, chartTheme } from './lib/chart/chart';
+export type { JuiceChartState, JuiceChartTheme } from './lib/chart/chart';

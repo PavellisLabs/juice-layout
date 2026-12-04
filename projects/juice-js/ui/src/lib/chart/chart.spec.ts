@@ -1,0 +1,69 @@
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { expectAxeCleanEverywhere, installTokens, resetTheme, setTheme } from '../testing.spec';
+import { JuiceChartFrame, JuiceChartState, chartTheme } from './chart';
+
+@Component({
+  imports: [JuiceChartFrame],
+  template: `
+    <juice-chart-frame label="Tỷ lệ lỗi" [state]="state()" summary="Tỷ lệ lỗi tăng từ 1% lên 3% trong 10 phút.">
+      <svg width="100%" height="100%" role="presentation"><line x1="0" y1="80%" x2="100%" y2="20%" stroke="currentColor" /></svg>
+    </juice-chart-frame>
+  `,
+})
+class Host {
+  state = signal<JuiceChartState>('loading');
+}
+
+describe('JuiceChartFrame', () => {
+  let f: ComponentFixture<Host>;
+  const el = () => f.nativeElement as HTMLElement;
+
+  beforeAll(installTokens);
+  beforeEach(() => {
+    f = TestBed.createComponent(Host);
+    document.body.appendChild(f.nativeElement);
+    f.detectChanges();
+  });
+  afterEach(() => f.nativeElement.remove());
+
+  it('is a figure captioned by its label, with a summary for screen readers', () => {
+    expect(el().querySelector('figure > figcaption')!.textContent!.trim()).toBe('Tỷ lệ lỗi');
+    expect(el().querySelector('[juiceVisuallyHidden]')!.textContent).toContain('3%');
+  });
+
+  it('keeps its height across loading, empty, error and ready, showing the plot only when ready', () => {
+    const body = el().querySelector<HTMLElement>('.juice-chart__body')!;
+    const height = body.offsetHeight;
+    expect(height).toBeGreaterThan(100);
+    for (const s of ['empty', 'error', 'ready'] as const) {
+      f.componentInstance.state.set(s);
+      f.detectChanges();
+      expect(body.offsetHeight).withContext(s).toBe(height);
+    }
+    expect(getComputedStyle(el().querySelector('.juice-chart__plot')!).visibility).toBe('visible');
+    f.componentInstance.state.set('error');
+    f.detectChanges();
+    expect(el().querySelector('[role=alert]')!.textContent).toContain('could not be loaded');
+    expect(getComputedStyle(el().querySelector('.juice-chart__plot')!).visibility).toBe('hidden');
+  });
+
+  it('chartTheme resolves the tokens to hex for the element\'s scheme, and follows a theme switch', () => {
+    setTheme('light');
+    const light = chartTheme(el());
+    expect(light.series.length).toBe(5);
+    expect(light.series.every((c) => /^#[0-9a-f]{6}$/.test(c))).toBeTrue();
+    expect(light.series[0]).toBe('#2563eb');
+    setTheme('dark');
+    expect(chartTheme(el()).series[0]).toBe('#338ced');
+    resetTheme();
+    expect(el().querySelectorAll('span[hidden]').length).toBe(0); // the probe is not left behind
+  });
+
+  it('passes axe in light and dark for every accent, loading and ready', async () => {
+    await expectAxeCleanEverywhere(() => f.nativeElement);
+    f.componentInstance.state.set('ready');
+    f.detectChanges();
+    await expectAxeCleanEverywhere(() => f.nativeElement);
+  });
+});

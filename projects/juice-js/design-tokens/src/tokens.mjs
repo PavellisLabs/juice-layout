@@ -92,6 +92,13 @@ export const COLORS = [
   ['bad-emphasis', ref('red', 800), ref('red', 300)],
   ['info-tint', ref('sky', 100), ref('sky', 900)],
   ['info-emphasis', ref('sky', 800), ref('sky', 300)],
+  // Chart series in a fixed order (never cycled), validated with the dataviz method on bg and surface: adjacent slots stay apart
+  // for colour-blind and normal vision, each at least 3:1; any three are apart all-pairs. No red, green or amber: those mean status.
+  ['chart-1', '#2563eb', '#338ced'],
+  ['chart-2', '#d9580f', '#e76624'],
+  ['chart-3', '#00957a', '#00a888'],
+  ['chart-4', '#6a4ce2', '#9887ef'],
+  ['chart-5', '#d6407e', '#e24d8b'],
   ['disabled-bg', n(100), n(800)],
   ['disabled-text', n(500), n(500)],
   // The edge of an unfilled control (checkbox, radio): the lightest grey that keeps 3:1 (WCAG 1.4.11) on bg, surface and
@@ -287,6 +294,9 @@ export const COMPONENTS = {
   card: {
     bg: c('surface'), border: c('border'), radius: 'var(--juice-radius-lg)', 'padding-y': 'var(--juice-space-3)',
     'padding-x': 'var(--juice-space-4)', 'hover-bg': c('control-hover-bg'), 'focus-ring': c('focus-ring'),
+  },
+  chart: {
+    height: '12rem', 'height-compact': '9rem', text: c('text-muted'), grid: c('border'),
   },
   // A count on a control (unread items on a bell or a tab): an accent chip by default, since a count is news, not a fault.
   // Neutral for a quiet tally; bad only for counts that really are alerts. The ring separates it from the icon it overlaps.
