@@ -37,3 +37,4 @@ export { JuiceTab, JuiceTabs } from './lib/tabs/tabs';
 export { JuiceCard } from './lib/card/card';
 export { JuiceChartFrame, chartTheme } from './lib/chart/chart';
 export type { JuiceChartState, JuiceChartTheme } from './lib/chart/chart';
+export { JuiceTable, JuiceTableScroll } from './lib/table/table';

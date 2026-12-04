@@ -291,6 +291,11 @@ export const COMPONENTS = {
     'font-weight': 'var(--juice-weight-medium)', fg: c('text-muted'), 'selected-fg': c('text'), indicator: c('accent'),
     border: c('border'), 'hover-bg': c('control-hover-bg'), 'focus-ring': c('focus-ring'),
   },
+  table: {
+    bg: c('surface'), 'header-fg': c('text-muted'), border: c('border'), 'hover-bg': c('control-hover-bg'), 'focus-ring': c('focus-ring'),
+    'padding-y': 'var(--juice-space-2)', 'padding-x': 'var(--juice-space-3)', 'font-size': 'var(--juice-text-sm)',
+    'edge-shadow': 'color-mix(in srgb, var(--juice-color-text) 18%, transparent)',
+  },
   card: {
     bg: c('surface'), border: c('border'), radius: 'var(--juice-radius-lg)', 'padding-y': 'var(--juice-space-3)',
     'padding-x': 'var(--juice-space-4)', 'hover-bg': c('control-hover-bg'), 'focus-ring': c('focus-ring'),
