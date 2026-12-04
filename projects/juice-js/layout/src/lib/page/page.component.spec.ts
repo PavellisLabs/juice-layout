@@ -342,6 +342,29 @@ describe('PageComponent on a tablet', () => {
     expect(localStorage.getItem(LayoutService.MENU_OPEN)).toBe('true');
   });
 
+  it('keeps the focus inside while it floats, and Escape folds it wherever the focus is (#52)', async () => {
+    const toggle = el().querySelector<HTMLButtonElement>('.juice-sidebar__toggle')!;
+    toggle.click();
+    await fixture.whenStable();
+    const sidebar = el().querySelector('juice-sidebar')!;
+    expect(sidebar.querySelectorAll('.cdk-focus-trap-anchor').length).toBe(2);
+    (document.activeElement as HTMLElement | null)?.blur();
+    key(document.body, 'Escape');
+    await fixture.whenStable();
+    expect(sidebar.classList).not.toContain('juice-sidebar--floating');
+    expect(sidebar.querySelectorAll('.cdk-focus-trap-anchor').length).toBe(0);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('following a link folds it and moves the focus to the page it opened (#52)', async () => {
+    el().querySelector<HTMLButtonElement>('.juice-sidebar__toggle')!.click();
+    await fixture.whenStable();
+    fixture.componentInstance.onRailNavigate({ target: el().querySelector('juice-nav-menu a') } as unknown as Event);
+    await fixture.whenStable();
+    expect(el().querySelector('juice-sidebar')!.classList).not.toContain('juice-sidebar--floating');
+    expect(document.activeElement?.id).toBe('main-content');
+  });
+
   it('a click on the scrim folds it', async () => {
     el().querySelector<HTMLButtonElement>('.juice-sidebar__toggle')!.click();
     await fixture.whenStable();

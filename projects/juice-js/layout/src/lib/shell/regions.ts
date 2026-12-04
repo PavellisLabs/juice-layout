@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, booleanAttribute, input, model, viewChild } from '@angular/core';
+import { FocusTrapFactory } from '@angular/cdk/a11y';
+import {
+  ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, ViewEncapsulation, booleanAttribute, effect, inject, input, model, viewChild,
+} from '@angular/core';
 import { JuiceIcon } from '@juice-js/icons';
 
 let nextId = 0;
@@ -39,7 +42,7 @@ export class JuiceHeader {}
  * `aria-expanded`. Two-way: `[(collapsed)]`.
  *
  * With `overlay` (the tablet workspace) the rail keeps its place and unfolding draws the full menu over the content instead of
- * pushing it: a scrim behind it, Escape or a click outside folds it again and the focus goes back to the toggle.
+ * pushing it: a scrim behind it, the focus kept inside, Escape or a click outside folds it again and the focus goes back to the toggle.
  */
 @Component({
   selector: 'juice-sidebar',
@@ -52,7 +55,6 @@ export class JuiceHeader {}
     '[class.juice-sidebar--overlay]': 'overlay()',
     '[class.juice-sidebar--floating]': 'overlay() && !collapsed()',
     '[attr.id]': 'id',
-    '(keydown.escape)': 'onEscape($event)',
   },
   template: `
     @if (overlay() && !collapsed()) {
@@ -122,17 +124,32 @@ export class JuiceSidebar {
 
   private readonly toggleButton = viewChild<ElementRef<HTMLButtonElement>>('toggleButton');
 
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const traps = inject(FocusTrapFactory);
+    const doc = inject(DOCUMENT);
+    // While it floats over the page, as a modal panel would: Tab stays in it and Escape folds it wherever the focus is.
+    effect((onCleanup) => {
+      if (!this.overlay() || this.collapsed()) return;
+      const trap = traps.create(host.querySelector<HTMLElement>('.juice-sidebar__panel')!);
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape') return;
+        e.stopPropagation();
+        this.fold();
+      };
+      doc.addEventListener('keydown', onKey, true);
+      onCleanup(() => {
+        trap.destroy();
+        doc.removeEventListener('keydown', onKey, true);
+      });
+    });
+  }
+
   /** Folds a floating menu and gives the focus back to its toggle. */
   fold(): void {
     if (this.collapsed()) return;
     this.collapsed.set(true);
     this.toggleButton()?.nativeElement.focus();
-  }
-
-  protected onEscape(event: Event): void {
-    if (!this.overlay() || this.collapsed()) return;
-    event.stopPropagation();
-    this.fold();
   }
 }
 
