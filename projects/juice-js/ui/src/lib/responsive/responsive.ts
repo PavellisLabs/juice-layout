@@ -1,6 +1,6 @@
 import {
-  DOCUMENT, DestroyRef, EnvironmentProviders, Injectable, InjectionToken, PLATFORM_ID, Signal, computed, inject, makeEnvironmentProviders,
-  signal,
+  DOCUMENT, DestroyRef, EnvironmentProviders, Injectable, InjectionToken, PLATFORM_ID, Signal, computed, effect, inject,
+  makeEnvironmentProviders, signal, untracked,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { JUICE_MEDIA, JuiceViewportSize } from './breakpoints';
@@ -68,10 +68,22 @@ export class JuiceResponsive {
   constructor() {
     if (!this.browser) return;
     const forced = this.options.pointer;
+    const root = this.doc.documentElement;
     if (forced === 'touch' || forced === 'fine') {
-      this.doc.documentElement.setAttribute('data-pointer', forced);
+      root.setAttribute('data-pointer', forced);
+      this.destroyRef.onDestroy(() => root.removeAttribute('data-pointer'));
       return;
     }
+    // Only the attribute this service set: cleared when the device stops being hybrid (a laptop folded into a tablet), and on destroy.
+    const clear = () => {
+      if (untracked(this.lastInput) === null) return;
+      this.lastInput.set(null);
+      root.removeAttribute('data-pointer');
+    };
+    effect(() => {
+      if (!this.hybrid()) clear();
+    });
+    this.destroyRef.onDestroy(clear);
     const onPointer = (e: PointerEvent) => {
       if (!this.hybrid()) return;
       const kind: JuicePointer = e.pointerType === 'touch' ? 'touch' : 'fine';
