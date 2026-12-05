@@ -16,9 +16,11 @@ Material-free, standalone, OnPush UI primitives for Juice apps. Components read 
 | `<juice-tabs label [(selected)]>` + `<juice-tab value label>` | manual activation; `selected` is a value (the first tab when null); panels' content is yours to render lazily |
 | `<juice-paginator [length] [(pageIndex)] [(pageSize)]>` | counted ("21–40 of 134") or cursor paging (`length` null, `hasNext`); give each its own `label` |
 | `[juiceTooltip]` | a short label on hover, keyboard focus or a long-press; the control's description, never its only information |
+| `button[juicePopover]="template"` | a non-modal panel anchored to the control (a short list, merged chart markers); focus moves in, Escape returns it |
 | `<juice-count [value] tone>` | a count on a control, 99+ and hidden at 0; aria-hidden, so the control's name says the number as drawn |
 | `[juiceCard]` | a card surface on any element; a link or button card is a dashboard tile |
-| `<juice-chart-frame label [state] summary>` + `chartTheme(el)` | a chart's caption, fixed height and loading/empty/error states; `chartTheme` gives a chart library the series and grid colours as hex |
+| `<juice-chart-frame label [state] summary>` + `chartTheme(el)` | a chart's caption, fixed height and loading/empty/error states; `[juiceChartMeta]` joins the caption (a state badge), `[juiceChartActions]` sits at its end; `chartTheme` gives a chart library the series, grid, band, band edge, reference, marker and crosshair colours as hex |
+| `<juice-delta [from] [to] format relative tone label>` | a change between two values: glyph, signed amount and both values, with a spoken sentence; its content (or "Not enough data") when a value is null |
 | `table[juiceTable]` (`juiceNum` cells) + `<juice-table-scroll label stickyFirst>` | a native table; the wrapper scrolls sideways with a sticky header (give it a `max-block-size`) and first column |
 | `JuiceDialog` | CDK dialogs sized sm/md/lg; full screen, a sheet or centred on a phone (`mobile`) |
 | `<juice-badge tone>`, `<juice-progress value>`, `<juice-spinner size label>` | status display |

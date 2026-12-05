@@ -311,6 +311,16 @@ export const COMPONENTS = {
   chart: {
     height: '12rem', 'height-compact': '9rem', text: c('text-muted'), grid: c('border'),
   },
+  // A change between two values (juice-delta): text in the page's colour unless the host gives it a tone. The glyph and words
+  // carry the direction, so the tone is never the only cue.
+  delta: {
+    fg: c('text'), 'ok-fg': c('ok-emphasis'), 'warn-fg': c('warn-emphasis'), 'bad-fg': c('bad-emphasis'), gap: 'var(--juice-space-1)',
+  },
+  // A popover: a non-modal panel anchored to the control that opened it.
+  popover: {
+    bg: c('surface-raised'), fg: c('text'), border: c('border'), radius: 'var(--juice-radius-md)', padding: 'var(--juice-space-3)',
+    shadow: 'var(--juice-shadow-2)', 'max-width': '20rem',
+  },
   // A count on a control (unread items on a bell or a tab): an accent chip by default, since a count is news, not a fault.
   // Neutral for a quiet tally; bad only for counts that really are alerts. Its edge is its text colour: 3:1 on any surface.
   count: {
