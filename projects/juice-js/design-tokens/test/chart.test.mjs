@@ -26,4 +26,19 @@ for (const mode of ['light', 'dark']) {
     }
     for (let i = 1; i < series.length; i++) assert.ok(distance(series[i - 1], series[i]) >= 15, `chart-${i} vs chart-${i + 1}`);
   });
+
+  test(`chart furniture, ${mode}`, () => {
+    const band = color(css, '--juice-color-chart-band', { mode });
+    for (const s of ['bg', 'surface', 'surface-raised']) {
+      const bg = color(css, `--juice-color-${s}`, { mode });
+      for (const t of ['band-edge', 'reference', 'marker', 'crosshair']) {
+        const c = color(css, `--juice-color-chart-${t}`, { mode });
+        assert.ok(contrast(c, bg) >= 3, `chart-${t} on ${s}: ${contrast(c, bg).toFixed(2)}`);
+      }
+    }
+    for (let i = 1; i <= 5; i++) {
+      const c = color(css, `--juice-color-chart-${i}`, { mode });
+      assert.ok(contrast(c, band) >= 3, `chart-${i} on the band: ${contrast(c, band).toFixed(2)}`);
+    }
+  });
 }

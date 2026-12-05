@@ -99,6 +99,14 @@ export const COLORS = [
   ['chart-3', '#00957a', '#00a888'],
   ['chart-4', '#6a4ce2', '#9887ef'],
   ['chart-5', '#d6407e', '#e24d8b'],
+  // Chart furniture, all neutral, so none reads as a series or a status. The band (a normal range) is a quiet fill under the
+  // series, decorative; its edges, the reference (centre) line, change markers and the crosshair keep 3:1 (WCAG 1.4.11), and
+  // every series keeps 3:1 on the band.
+  ['chart-band', n(100), n(800)],
+  ['chart-band-edge', '#8e8e97', '#76767f'],
+  ['chart-reference', n(600), n(300)],
+  ['chart-marker', n(700), n(200)],
+  ['chart-crosshair', n(500), n(500)],
   ['disabled-bg', n(100), n(800)],
   ['disabled-text', n(500), n(500)],
   // The edge of an unfilled control (checkbox, radio): the lightest grey that keeps 3:1 (WCAG 1.4.11) on bg, surface and
