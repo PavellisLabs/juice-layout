@@ -58,19 +58,21 @@ export interface JuiceChartTheme {
 
 const SERIES = ['--juice-color-chart-1', '--juice-color-chart-2', '--juice-color-chart-3', '--juice-color-chart-4', '--juice-color-chart-5'];
 let probe: HTMLElement | null = null;
-let pixel: CanvasRenderingContext2D | null = null;
+let canvas: HTMLCanvasElement | null = null;
 
 /** Resolves the chart tokens where `element` is (its light or dark scheme). Call it on each repaint; it reuses one probe. */
 export function chartTheme(element: Element): JuiceChartTheme {
   probe ??= Object.assign(document.createElement('span'), { hidden: true });
-  pixel ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  canvas ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+  const pixel = canvas.getContext('2d', { willReadFrequently: true }); // the same context each call
   element.appendChild(probe);
   const read = (name: string) => {
     probe!.style.color = `var(${name})`;
-    pixel!.clearRect(0, 0, 1, 1);
-    pixel!.fillStyle = getComputedStyle(probe!).color; // the browser may write it as color(srgb …): a pixel normalises it
-    pixel!.fillRect(0, 0, 1, 1);
-    const [r, g, b] = pixel!.getImageData(0, 0, 1, 1).data;
+    if (!pixel) return getComputedStyle(probe!).color; // no 2D canvas (jsdom, a server): the colour as the browser gives it
+    pixel.clearRect(0, 0, 1, 1);
+    pixel.fillStyle = getComputedStyle(probe!).color; // the browser may write it as color(srgb …): a pixel normalises it
+    pixel.fillRect(0, 0, 1, 1);
+    const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
     return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   };
   const theme = { text: read('--juice-chart-text'), grid: read('--juice-chart-grid'), series: SERIES.map(read) };
