@@ -6,7 +6,7 @@ export interface PageCrumb { label: string; link?: readonly unknown[] | string }
 
 /**
  * The header of a page that isn't about one environment or time range (a module's page, the notification pages): the way back, the title as
- * the page's h1, a line under it, and the page's actions on the right (project them in, filters too). Shared by the Juice Consoles; its
+ * the page's h1, a line under it, and the page's actions on the right (project them in, filters too). Shared by the Juice apps; its
  * styles are `@use '@juice-js/layout/page-header'` (classes .jc-page-header, .jc-page-title, .jc-page-subtitle, .jc-crumb, .jc-crumb-sep,
  * .jc-spacer, .jc-sr-only), which read only CSS variables, each with a fallback.
  */
