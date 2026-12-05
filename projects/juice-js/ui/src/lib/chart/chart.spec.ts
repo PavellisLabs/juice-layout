@@ -7,6 +7,8 @@ import { JuiceChartFrame, JuiceChartState, chartTheme } from './chart';
   imports: [JuiceChartFrame],
   template: `
     <juice-chart-frame label="Tỷ lệ lỗi" [state]="state()" summary="Tỷ lệ lỗi tăng từ 1% lên 3% trong 10 phút.">
+      <span juiceChartMeta>Learning · 3 of 7 days</span>
+      <button juiceChartActions type="button">Show as table</button>
       <svg width="100%" height="100%" role="presentation"><line x1="0" y1="80%" x2="100%" y2="20%" stroke="currentColor" /></svg>
     </juice-chart-frame>
   `,
@@ -28,8 +30,20 @@ describe('JuiceChartFrame', () => {
   afterEach(() => f.nativeElement.remove());
 
   it('is a figure captioned by its label, with a summary for screen readers', () => {
-    expect(el().querySelector('figure > figcaption')!.textContent!.trim()).toBe('Tỷ lệ lỗi');
+    expect(el().querySelector('figure > figcaption')!.textContent!.trim()).toMatch(/^Tỷ lệ lỗi/);
     expect(el().querySelector('[juiceVisuallyHidden]')!.textContent).toContain('3%');
+  });
+
+  it('puts a meta element in the caption and an action at its end, outside the caption and the plot', () => {
+    const caption = el().querySelector('figcaption')!;
+    expect(caption.querySelector('[juiceChartMeta]')).not.toBeNull();
+    expect(caption.textContent).toContain('3 of 7 days');
+    const action = el().querySelector('.juice-chart__actions > button')!;
+    expect(caption.contains(action)).toBeFalse();
+    expect(el().querySelector('.juice-chart__plot')!.contains(action)).toBeFalse();
+    const [c, a] = [caption.getBoundingClientRect(), action.getBoundingClientRect()];
+    expect(a.left).toBeGreaterThanOrEqual(c.right - 1); // on the caption's row, at its end
+    expect(Math.abs(a.top + a.height / 2 - (c.top + c.height / 2))).toBeLessThan(c.height);
   });
 
   it('keeps its height across loading, empty, error and ready, showing the plot only when ready', () => {
@@ -54,8 +68,13 @@ describe('JuiceChartFrame', () => {
     expect(light.series.length).toBe(5);
     expect(light.series.every((c) => /^#[0-9a-f]{6}$/.test(c))).toBeTrue();
     expect(light.series[0]).toBe('#2563eb');
+    expect(light.bandEdge).toBe('#8e8e97');
+    expect([light.band, light.reference, light.marker, light.crosshair].every((c) => /^#[0-9a-f]{6}$/.test(c))).toBeTrue();
     setTheme('dark');
-    expect(chartTheme(el()).series[0]).toBe('#338ced');
+    const dark = chartTheme(el());
+    expect(dark.series[0]).toBe('#338ced');
+    expect(dark.bandEdge).toBe('#76767f');
+    expect(dark.band).not.toBe(light.band);
     resetTheme();
     expect(el().querySelectorAll('span[hidden]').length).toBe(0); // the probe is not left behind
   });
