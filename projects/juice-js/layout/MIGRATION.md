@@ -129,6 +129,8 @@ Unchanged: `LayoutConfig` fields, `LAYOUT_TOOLBAR_ITEMS`, `LAYOUT_PALETTES` (the
    with token overrides, for example `:root { --juice-sidebar-width: 15rem; --juice-header-height: 3rem; }`.
 8. **Tests.** Specs that declared layout components move them to `imports`. Specs that found menu rows by `mat-list-item` use
    `.juice-nav__item`.
+9. **Pages moving from Material to `@juice-js/ui`.** On an `ngModel` input, `[name]="expr"` binds only to NgModel's `name` input;
+   `matInput` copied it onto the element, `juiceInput` doesn't. Add `[attr.name]="expr"` where code or tests find the input by name.
 
 ## New in 3.0
 
