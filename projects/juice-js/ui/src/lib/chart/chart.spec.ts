@@ -60,6 +60,13 @@ describe('JuiceChartFrame', () => {
     expect(el().querySelectorAll('span[hidden]').length).toBe(0); // the probe is not left behind
   });
 
+  it('chartTheme without a 2D canvas (jsdom, a server) gives the colours as the browser computes them', () => {
+    setTheme('light');
+    spyOn(HTMLCanvasElement.prototype, 'getContext').and.returnValue(null);
+    expect(chartTheme(el()).series[0]).toBe('rgb(37, 99, 235)'); // #2563eb
+    resetTheme();
+  });
+
   it('passes axe in light and dark for every accent, loading and ready', async () => {
     await expectAxeCleanEverywhere(() => f.nativeElement);
     f.componentInstance.state.set('ready');
