@@ -69,7 +69,9 @@ const RADIO_STYLES = `
     color: var(--juice-radio-label-fg);
     cursor: pointer;
   }
+  /* 1lh is the element's own line height: the circle takes the label's font, so it is the label's line. */
   :where(label:has(> input[type='radio'][juiceRadio])) > input[type='radio'][juiceRadio] {
+    font: inherit;
     margin-block-start: calc((1lh - var(--juice-radio-size)) / 2);
   }
   :where(label:has(> input[type='radio'][juiceRadio]:disabled)) { color: var(--juice-radio-label-disabled-fg); cursor: not-allowed; }

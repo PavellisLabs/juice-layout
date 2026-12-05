@@ -1,11 +1,11 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
-import { JuiceButton, JuiceCheckbox, JuiceField, JuiceFieldError, JuiceIconButton, JuiceInput, JuiceOption, JuiceSelect } from '@juice-js/ui';
+import { JuiceButton, JuiceCheckbox, JuiceField, JuiceFieldError, JuiceIconButton, JuiceInput, JuiceOption, JuiceRadio, JuiceSelect } from '@juice-js/ui';
 import { themePanels } from '../support/theme-panels';
 
 const meta: Meta = {
   title: 'UI/Forms',
-  decorators: [moduleMetadata({ imports: [FormsModule, JuiceField, JuiceFieldError, JuiceInput, JuiceSelect, JuiceOption, JuiceCheckbox, JuiceButton, JuiceIconButton] })],
+  decorators: [moduleMetadata({ imports: [FormsModule, JuiceField, JuiceFieldError, JuiceInput, JuiceSelect, JuiceOption, JuiceCheckbox, JuiceRadio, JuiceButton, JuiceIconButton] })],
 };
 export default meta;
 type S = StoryObj;
@@ -46,6 +46,29 @@ export const Checkbox: S = {
       <label><input type="checkbox" juiceCheckbox disabled /> Disabled</label>
       <label><input type="checkbox" juiceCheckbox disabled checked /> Disabled, checked</label></div>`,
   }),
+};
+
+/** A checkbox or radio in its label sits centred on the label's first line, also when the label wraps. */
+export const SelectionFirstLine: S = {
+  render: () => ({
+    // The browser's own input font, as in an app without a CSS reset (the preview's Tailwind preflight gives inputs the page's).
+    styles: [':where(.sfl) input { font: revert; }'],
+    template: `<div class="sfl" style="display:grid;gap:12px;max-width:260px">
+      <label><input type="checkbox" juiceCheckbox /> Every week</label>
+      <label><input type="checkbox" juiceCheckbox /> Notify the on-call engineer when an alert stays unacknowledged</label>
+      <label><input type="radio" juiceRadio name="sfl" /> Only this rule</label>
+      <label><input type="radio" juiceRadio name="sfl" /> Every alert on this service, whatever rule raised it</label></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    for (const label of Array.from(canvasElement.querySelectorAll('label'))) {
+      const box = label.querySelector('input')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(label.lastChild!);
+      const line = range.getClientRects()[0];
+      const off = line.top + line.height / 2 - (box.top + box.height / 2);
+      if (Math.abs(off) > 1) throw new Error(`"${label.textContent!.trim()}": the control is ${off.toFixed(1)}px off its first line`);
+    }
+  },
 };
 
 /** Every state side by side in both themes. Hover, focus and pressed are forced with storybook-addon-pseudo-states. */
