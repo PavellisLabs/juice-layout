@@ -44,8 +44,12 @@ const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'));
 const stories = Object.values(index.entries).filter((e) => e.type === 'story');
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
+// A story's console errors: a play function that throws is reported only there.
+let consoleErrors = [];
+page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
 
 async function check(id, mode, accent, inject) {
+  consoleErrors = [];
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=mode:${mode};accent:${accent}`, { waitUntil: 'networkidle0' });
   await page.waitForSelector('#storybook-root > *, #storybook-root:not(:empty)', { timeout: 15000 });
   await page.evaluate(() => document.fonts.ready);
@@ -60,7 +64,7 @@ async function check(id, mode, accent, inject) {
   await page.evaluate(axeSource);
   // Storybook's a11y addon runs axe in the preview after a story renders (and after its play function), and axe refuses
   // a second concurrent run. Wait for that run to finish instead of failing the story on a race.
-  return page.evaluate(async () => {
+  const violations = await page.evaluate(async () => {
     for (let attempt = 0; ; attempt++) {
       try {
         const r = await axe.run('#storybook-root', { rules: { region: { enabled: false } } });
@@ -71,6 +75,7 @@ async function check(id, mode, accent, inject) {
       }
     }
   });
+  return [...consoleErrors.map((e) => `console error: ${e}`), ...violations];
 }
 
 // Findings owned by another slice, reported as warnings until fixed (remove the entry with the fix).

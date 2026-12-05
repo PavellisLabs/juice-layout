@@ -117,7 +117,9 @@ const CHECKBOX_STYLES = `
     height: var(--juice-target-size);
     transform: translate(-50%, -50%);
   }
+  /* 1lh is the element's own line height: the box takes the label's font, so it is the label's line. */
   :where(label:has(> input[type='checkbox'][juiceCheckbox])) > input[type='checkbox'][juiceCheckbox] {
+    font: inherit;
     margin-block-start: calc((1lh - var(--juice-checkbox-size)) / 2);
   }
   :where(label:has(> input[type='checkbox'][juiceCheckbox]:disabled)) {
