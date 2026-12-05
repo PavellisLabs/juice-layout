@@ -6,7 +6,8 @@ export type JuiceChartState = 'ready' | 'loading' | 'empty' | 'error';
 
 /**
  * A chart's frame: caption, a fixed-height plot (nothing shifts while it loads) and its loading, empty and error states. Draw any
- * chart library into the content with `chartTheme()`; `summary` tells screen readers what the chart shows.
+ * chart library into the content with `chartTheme()`; `summary` tells screen readers what the chart shows. An element marked
+ * `juiceChartMeta` joins the caption (a state such as "Learning"); one marked `juiceChartActions` sits at the caption's end.
  */
 @Component({
   selector: 'juice-chart-frame',
@@ -15,7 +16,8 @@ export type JuiceChartState = 'ready' | 'loading' | 'empty' | 'error';
   imports: [JuiceProgress, JuiceVisuallyHidden],
   template: `
     <figure class="juice-chart">
-      <figcaption class="juice-chart__label">{{ label() }}</figcaption>
+      <figcaption class="juice-chart__label">{{ label() }}<ng-content select="[juiceChartMeta]" /></figcaption>
+      <div class="juice-chart__actions"><ng-content select="[juiceChartActions]" /></div>
       <div class="juice-chart__body">
         <div class="juice-chart__plot" [class.juice-chart__plot--hidden]="state() !== 'ready'"><ng-content /></div>
         @switch (state()) {
@@ -29,9 +31,13 @@ export type JuiceChartState = 'ready' | 'loading' | 'empty' | 'error';
   `,
   styles: `
     juice-chart-frame { display: block; container-type: inline-size; }
-    .juice-chart { margin: 0; }
-    .juice-chart__label { margin-block-end: var(--juice-space-2); color: var(--juice-color-text); font-size: var(--juice-text-sm); font-weight: var(--juice-weight-medium); }
-    .juice-chart__body { position: relative; block-size: var(--juice-chart-height); }
+    .juice-chart { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--juice-space-2); margin: 0; }
+    .juice-chart__label {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--juice-space-2);
+      color: var(--juice-color-text); font-size: var(--juice-text-sm); font-weight: var(--juice-weight-medium);
+    }
+    .juice-chart__actions { display: flex; gap: var(--juice-space-1); }
+    .juice-chart__body { grid-column: 1 / -1; position: relative; block-size: var(--juice-chart-height); }
     .juice-chart__plot { block-size: 100%; }
     .juice-chart__plot--hidden { visibility: hidden; }
     .juice-chart__state {
@@ -54,6 +60,13 @@ export interface JuiceChartTheme {
   text: string;
   grid: string;
   series: string[];
+  /** A normal range's fill, its edges and its centre line. */
+  band: string;
+  bandEdge: string;
+  reference: string;
+  /** A change marker's line and glyph. */
+  marker: string;
+  crosshair: string;
 }
 
 const SERIES = ['--juice-color-chart-1', '--juice-color-chart-2', '--juice-color-chart-3', '--juice-color-chart-4', '--juice-color-chart-5'];
@@ -75,7 +88,11 @@ export function chartTheme(element: Element): JuiceChartTheme {
     const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
     return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   };
-  const theme = { text: read('--juice-chart-text'), grid: read('--juice-chart-grid'), series: SERIES.map(read) };
+  const theme = {
+    text: read('--juice-chart-text'), grid: read('--juice-chart-grid'), series: SERIES.map(read),
+    band: read('--juice-color-chart-band'), bandEdge: read('--juice-color-chart-band-edge'), reference: read('--juice-color-chart-reference'),
+    marker: read('--juice-color-chart-marker'), crosshair: read('--juice-color-chart-crosshair'),
+  };
   probe.remove();
   return theme;
 }
