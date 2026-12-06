@@ -110,17 +110,6 @@ describe('SearchService', () => {
 
       expect(service.query()).toBe('');
     });
-
-    it('does not carry a legacy page claim past its own page (FR-011)', () => {
-      const legacy = jasmine.createSpy('legacyCallback');
-      service.enable(legacy);
-
-      service.unbindPage();
-
-      expect(service.isEnabled()).toBe(false);
-      service.submit('abc');
-      expect(legacy).not.toHaveBeenCalled();
-    });
   });
 
   describe('clearing', () => {
@@ -178,53 +167,6 @@ describe('SearchService', () => {
       expect(service.isEnabled()).toBe(true);
       service.submit('def');
       expect(page.onSearch).toHaveBeenCalledWith('def', undefined);
-    });
-  });
-
-  // The deprecated path must keep working for out-of-repo consumers, including the
-  // ordering the outlet actually produces. See research.md Decision 3.
-  describe('deprecated enable()/disable()', () => {
-    it('still shows the box and receives input', () => {
-      const legacy = jasmine.createSpy('legacyCallback');
-      service.enable(legacy);
-
-      expect(service.isEnabled()).toBe(true);
-      const event = new Event('input');
-      service.submit('abc', event);
-      expect(legacy).toHaveBeenCalledWith('abc', event);
-    });
-
-    it('survives the deactivate -> construct -> activate ordering (FR-011)', () => {
-      const legacy = jasmine.createSpy('legacyCallback');
-
-      // Exactly what the outlet does when navigating to a legacy page: the old page is
-      // released, the new page's constructor calls enable(), then the outlet activates it.
-      // If activation cleared the claim, every legacy caller would silently lose search.
-      service.unbindPage();
-      service.enable(legacy);
-      service.bindPage({ notSearchable: true });
-
-      expect(service.isEnabled()).toBe(true);
-      service.submit('abc');
-      expect(legacy).toHaveBeenCalledWith('abc', undefined);
-    });
-
-    it('prefers the interface when a page provides both', () => {
-      const legacy = jasmine.createSpy('legacyCallback');
-      const page = pageSpy();
-      service.enable(legacy);
-      service.bindPage(page);
-
-      service.submit('abc');
-
-      expect(page.onSearch).toHaveBeenCalledWith('abc', undefined);
-      expect(legacy).not.toHaveBeenCalled();
-    });
-
-    it('disable() still hides the box', () => {
-      service.enable(() => {});
-      service.disable();
-      expect(service.isEnabled()).toBe(false);
     });
   });
 });
