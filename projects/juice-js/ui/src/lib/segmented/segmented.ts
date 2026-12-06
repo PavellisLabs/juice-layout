@@ -80,7 +80,8 @@ class JuiceSegmentedStyles {}
   },
 })
 export class JuiceSegment {
-  readonly value = input.required<string>();
+  /** Not `input.required`: a segment from an `@for` gets its value after earlier segments have read the group's (#94); unset, it matches nothing. */
+  readonly value = input<string>();
   /** Not selectable; skipped by the arrow keys. */
   readonly disabled = input(false, { transform: booleanAttribute });
   private readonly group = inject(forwardRef(() => JuiceSegmented), { optional: true });
@@ -93,7 +94,8 @@ export class JuiceSegment {
   }
 
   protected select(): void {
-    if (!this.isDisabled()) this.group?.choose(this.value());
+    const value = this.value();
+    if (!this.isDisabled() && value !== undefined) this.group?.choose(value);
   }
 }
 
@@ -143,7 +145,8 @@ export class JuiceSegmented implements ControlValueAccessor {
     this.roving.bindActiveIndex(index);
     this.roving.activeChange.subscribe((i) => {
       const s = this.segments()[i];
-      if (s && !this.isDisabled()) this.choose(s.value());
+      const value = s?.value();
+      if (value !== undefined && !this.isDisabled()) this.choose(value);
     });
   }
 
