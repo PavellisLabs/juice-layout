@@ -106,3 +106,30 @@ describe('JuiceSegmented', () => {
     await expectAxeCleanEverywhere(() => f.nativeElement);
   });
 });
+
+// #94: segments from an @for get their value one view at a time, after earlier ones already read the group's tab stop.
+@Component({
+  imports: [JuiceSegment, JuiceSegmented],
+  template: `
+    <juice-segmented aria-label="Window" [(value)]="window">
+      @for (w of windows; track w) { <button juiceSegment [value]="w">{{ w }}</button> }
+    </juice-segmented>
+  `,
+})
+class ForHost {
+  windows = ['15m', '30m', '1h'];
+  window = signal<string | null>('30m');
+}
+
+describe('JuiceSegmented with @for segments', () => {
+  it('renders, checks the selected one and selects on click', () => {
+    const f = TestBed.createComponent(ForHost);
+    f.detectChanges();
+    const segs = Array.from((f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[juiceSegment]'));
+    expect(segs.map((s) => s.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+    expect(segs.map((s) => s.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+    segs[2].click();
+    f.detectChanges();
+    expect(f.componentInstance.window()).toBe('1h');
+  });
+});
