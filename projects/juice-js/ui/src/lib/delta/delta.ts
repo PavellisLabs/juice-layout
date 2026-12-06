@@ -19,18 +19,17 @@ export type JuiceDeltaTone = 'neutral' | 'ok' | 'warn' | 'bad';
   host: { class: 'juice-delta', '[attr.data-tone]': 'tone()' },
   template: `
     @if (change(); as c) {
-      <span aria-hidden="true"><span class="juice-delta__glyph">{{ c.glyph }}</span> {{ c.amount }} ({{ c.from }} → {{ c.to }})</span>
+      <span class="juice-delta__shown" aria-hidden="true"><span>{{ c.glyph }} {{ c.amount }}</span>&ngsp;<span>({{ c.from }} → {{ c.to }})</span></span>
       <span juiceVisuallyHidden>{{ c.spoken }}</span>
     } @else {
       <ng-content>Not enough data</ng-content>
     }
   `,
   styles: `
-    .juice-delta {
-      --_fg: var(--juice-delta-fg);
-      display: inline-flex; align-items: baseline; gap: var(--juice-delta-gap);
-      color: var(--_fg); font-variant-numeric: tabular-nums; white-space: nowrap;
-    }
+    .juice-delta { --_fg: var(--juice-delta-fg); color: var(--_fg); font-variant-numeric: tabular-nums; }
+    /* The amount and the two values each stay whole; on a narrow screen the values wrap under the amount. */
+    .juice-delta__shown { display: inline-flex; flex-wrap: wrap; column-gap: var(--juice-delta-gap); }
+    .juice-delta__shown > span { white-space: nowrap; }
     .juice-delta[data-tone='ok'] { --_fg: var(--juice-delta-ok-fg); }
     .juice-delta[data-tone='warn'] { --_fg: var(--juice-delta-warn-fg); }
     .juice-delta[data-tone='bad'] { --_fg: var(--juice-delta-bad-fg); }
