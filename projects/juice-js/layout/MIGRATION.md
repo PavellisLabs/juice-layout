@@ -73,8 +73,12 @@ to 3.0. 2.5.x fixes come from `master` while it is on 2.x, then from the `2.x` b
     ```
     The properties and their defaults are listed in the `@juice-js/notifications` README (Colours).
 
+15. **Deprecated APIs are gone.** `SearchService.enable()`, `disable()` and `callback()` (deprecated in 2.x) are removed: a page
+    implements `SearchablePage` (`onSearch`), the shell binds and releases it, and the search box calls `submit()`.
+    `JuiceField.hintId` and `errorId` are removed too; use `messageId`, which carries the hint or the status message.
+
 Unchanged: `LayoutConfig` fields, `LAYOUT_TOOLBAR_ITEMS`, `LAYOUT_PALETTES` (the name), `MenuBadgeService`, `PageSwitcherService`,
-`SearchService` (with the deprecated `enable()`), `SearchablePage`, `DevGuard`, `IS_PRODUCTION`, the `[tooltip]` directive and
+`SearchService`, `SearchablePage`, `DevGuard`, `IS_PRODUCTION`, the `[tooltip]` directive and
 `TooltipModule`, `jc-page-header` (also `juice-page-header` now) with `@juice-js/layout/page-header`, the storage keys
 `IS_DARK_MODE`, `JUICE_PALETTE` and `IS_MENU_OPEN`, the skip link and the `#main-content` target.
 

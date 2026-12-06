@@ -89,7 +89,7 @@ export class OrdersComponent implements SearchablePage {
 }
 ```
 
-`onSearch` fires on every keystroke. Clearing the box calls `onSearch('')`. `SearchService.enable()` and `disable()` are deprecated.
+`onSearch` fires on every keystroke. Clearing the box calls `onSearch('')`.
 
 ## Toolbar items
 
