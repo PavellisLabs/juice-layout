@@ -234,10 +234,6 @@ export class JuiceField implements JuiceFieldControl {
   readonly messageId = `${this.controlId}-message`;
   readonly counterId = `${this.controlId}-counter`;
   readonly labelId = `${this.controlId}-label`;
-  /** @deprecated since 3.0: the hint and the status message share one element; use `messageId`. */
-  readonly hintId = this.messageId;
-  /** @deprecated since 3.0: use `messageId`. */
-  readonly errorId = this.messageId;
 
   /** Length and `maxlength` of the projected control, reported by `[juiceInput]`. */
   readonly length = signal(0);
