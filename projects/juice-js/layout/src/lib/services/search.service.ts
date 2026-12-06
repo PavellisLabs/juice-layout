@@ -17,17 +17,13 @@ export class SearchService {
   private readonly _page = signal<SearchablePage | null>(null);
   private readonly _query = signal<string>('');
 
-  /** Set only by the deprecated {@link enable}. */
-  private readonly _legacyCallback = signal<Function | null>(null);
 
   /**
    * Whether the toolbar should offer search — true iff a page is bound.
    *
    * Derived, with no setter: presence cannot be set independently of page support.
    */
-  readonly isEnabled: Signal<boolean> = computed(
-    () => this._page() !== null || this._legacyCallback() !== null
-  );
+  readonly isEnabled: Signal<boolean> = computed(() => this._page() !== null);
 
   /** What the user has currently typed for the displayed page. */
   readonly query: Signal<string> = this._query.asReadonly();
@@ -50,7 +46,6 @@ export class SearchService {
    */
   public unbindPage(): void {
     this._page.set(null);
-    this._legacyCallback.set(null);
     this._query.set('');
   }
 
@@ -58,40 +53,6 @@ export class SearchService {
   public submit(query: string, event?: Event): void {
     this._query.set(query);
 
-    const page = this._page();
-    if (page) {
-      page.onSearch(query, event);
-      return;
-    }
-
-    const legacy = this._legacyCallback();
-    if (legacy) {
-      legacy(query, event);
-    }
-  }
-
-  /**
-   * @deprecated Implement {@link SearchablePage} on the page component instead — it ties
-   * the declaration to the handler, so search cannot be claimed without being served.
-   * Still functional; scheduled for removal in the next major.
-   */
-  public enable(callback: Function) {
-    this._legacyCallback.set(callback);
-  }
-
-  /**
-   * @deprecated The shell now revokes automatically when the page changes; there is
-   * nothing to call. Still functional; scheduled for removal in the next major.
-   */
-  public disable() {
-    this._page.set(null);
-    this._legacyCallback.set(null);
-  }
-
-  /**
-   * @deprecated Renamed to {@link submit}, which also records the query for the box.
-   */
-  public callback(searchText: string | null, event: any) {
-    this.submit(searchText ?? '', event);
+    this._page()?.onSearch(query, event);
   }
 }
