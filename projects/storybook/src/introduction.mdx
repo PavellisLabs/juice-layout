@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Juice UI
+
+Pavellis's design system for Angular apps: design tokens, icons, components and an app shell, with no Angular Material.
+
+## What is here
+
+- **Tokens:** colour, type, space, radius and motion as CSS custom properties, in light and dark and three accents
+  (indigo, teal, violet). The toolbar above switches the mode, the accent and the density for every story.
+- **UI:** the components of `@juice-js/ui`: buttons, fields, selects, checkboxes, radios, switches, tabs, tables, paginators,
+  dialogs, tooltips, popovers, badges, deltas and the chart frame.
+- **Layout:** the app shell of `@juice-js/layout` (header, side menu, page switcher) and its primitives.
+
+## What every story is held to
+
+Each story is checked on every build, in both modes and every accent:
+
+- **Accessibility:** axe finds no violations; text reaches 4.5:1 and controls and graphics 3:1 against their surface.
+- **Responsive:** nothing scrolls sideways at 320, 375, 768 or 1440 px; targets are at least 24 px with a mouse and 44 px with touch.
+- **Behaviour:** a story's own `play` check (keyboard, focus, what it shows) passes; a failing one fails the build.
+
+## Using it
+
+Install and set up the shell as in the `@juice-js/layout` README; moving from 2.x (Material) is in its `MIGRATION.md`.
+Each component's inputs are in the `@juice-js/ui` README and on its stories here.
