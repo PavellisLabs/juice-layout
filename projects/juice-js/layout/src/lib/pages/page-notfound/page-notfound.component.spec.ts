@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { PageNotfoundComponent } from './page-notfound.component';
 
@@ -9,7 +10,7 @@ describe('PageNotfoundComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [PageNotfoundComponent],
-      providers: [provideTranslateService()]
+      providers: [provideTranslateService(), provideRouter([])]
     });
     fixture = TestBed.createComponent(PageNotfoundComponent);
     component = fixture.componentInstance;
