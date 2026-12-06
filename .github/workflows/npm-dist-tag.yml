@@ -18,7 +18,7 @@ on:
         description: 'Package names after @juice-js/, space or comma separated'
         required: false
         type: string
-        default: 'core localize layout auth tenant notifications'
+        default: 'design-tokens icons ui core localize layout auth tenant notifications'
 
 permissions:
   contents: read
