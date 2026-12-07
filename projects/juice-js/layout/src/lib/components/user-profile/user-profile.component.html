@@ -1,5 +1,5 @@
 @if (authenticated) {
-    <button type="button" class="user-image" (click)="onClick()" [attr.aria-label]="'Profile' | translate">
+    <button type="button" class="user-image" (click)="onClick()" [attr.aria-label]="(imageUrl && !imageFailed) || !initials ? ('Profile' | translate) : initials + ', ' + ('Profile' | translate)">
         @if (imageUrl && !imageFailed) {
             <img [src]="imageUrl" alt="" (error)="onImageError()"/>
         } @else if (initials) {

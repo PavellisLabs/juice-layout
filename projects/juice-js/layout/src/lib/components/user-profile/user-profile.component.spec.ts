@@ -65,4 +65,24 @@ describe('UserProfileComponent', () => {
 
     expect(host().querySelector('.login-button')).toBeTruthy();
   });
+
+  it('names the avatar button with the initials it shows, so the name contains the visible text (axe label-content-name-mismatch, #97)', () => {
+    oauth.getIdentityClaims.and.returnValue({ name: 'Ada Lovelace' });
+    oauth.loadUserProfile.and.rejectWith(new Error('no profile'));   // no picture anywhere: the initials stay
+    signedIn = true;
+    events.next({ type: 'token_received' } as OAuthEvent);
+    fixture.detectChanges();
+
+    const button = host().querySelector('button.user-image')!;
+    expect(button.textContent?.trim()).toBe('AL');
+    expect(button.getAttribute('aria-label')).toBe('AL, Profile');
+  });
+
+  it('keeps the plain name when a picture shows instead of initials', () => {
+    signedIn = true;
+    events.next({ type: 'token_received' } as OAuthEvent);
+    fixture.detectChanges();
+
+    expect(host().querySelector('button.user-image')?.getAttribute('aria-label')).toBe('Profile');
+  });
 });
