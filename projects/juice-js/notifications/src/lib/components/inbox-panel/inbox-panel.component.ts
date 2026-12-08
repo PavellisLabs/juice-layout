@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, inject, input, output } from '@angular/core';
 import { JuiceIcon } from '@juice-js/icons';
-import { JuiceButton, JuiceIconButton, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden } from '@juice-js/ui';
+import { JuiceButton, JuiceIconButton, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InboxService } from '../../inbox.service';
 import { InboxItem, canAcknowledge, canAct, chosenAction } from '../../models';
@@ -13,7 +13,7 @@ let nextTitle = 0;
 @Component({
   selector: 'juice-inbox-panel',
   standalone: true,
-  imports: [DatePipe, JuiceButton, JuiceIconButton, JuiceIcon, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden, TranslatePipe],
+  imports: [DatePipe, JuiceButton, JuiceIconButton, JuiceIcon, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden, TranslatePipe],
   providers: NOTIFICATIONS_ICON_PROVIDERS,
   templateUrl: './inbox-panel.component.html',
   styleUrl: './inbox-panel.component.scss',

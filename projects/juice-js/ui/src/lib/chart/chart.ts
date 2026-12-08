@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
 import { JuiceVisuallyHidden } from '../core/visually-hidden';
-import { JuiceProgress } from '../feedback/feedback';
+import { JuiceSpinner } from '../feedback/feedback';
 
 export type JuiceChartState = 'ready' | 'loading' | 'empty' | 'error';
 
@@ -13,7 +13,7 @@ export type JuiceChartState = 'ready' | 'loading' | 'empty' | 'error';
   selector: 'juice-chart-frame',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [JuiceProgress, JuiceVisuallyHidden],
+  imports: [JuiceSpinner, JuiceVisuallyHidden],
   template: `
     <figure class="juice-chart">
       <figcaption class="juice-chart__label">{{ label() }}<ng-content select="[juiceChartMeta]" /></figcaption>
@@ -21,7 +21,7 @@ export type JuiceChartState = 'ready' | 'loading' | 'empty' | 'error';
       <div class="juice-chart__body">
         <div class="juice-chart__plot" [class.juice-chart__plot--hidden]="state() !== 'ready'"><ng-content /></div>
         @switch (state()) {
-          @case ('loading') { <juice-progress class="juice-chart__state" [label]="label()" /> }
+          @case ('loading') { <juice-spinner class="juice-chart__state" size="lg" [label]="label()" /> }
           @case ('empty') { <p class="juice-chart__state">{{ emptyText() }}</p> }
           @case ('error') { <p class="juice-chart__state" role="alert">{{ errorText() }}</p> }
         }

@@ -244,6 +244,11 @@
   }
 }
 
+.inbox-spinner {
+  display: flex;
+  padding: 24px 4px;
+}
+
 .inbox-empty,
 .inbox-error {
   padding: 16px 4px;
