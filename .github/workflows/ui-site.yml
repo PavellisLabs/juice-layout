@@ -1,0 +1,62 @@
+name: UI site
+
+# The public Juice UI Storybook at ui.pavellis.com, on Cloudflare Pages like pavellis.com (pavellis-site's deploy.yml).
+# Production follows master, which semantic-release publishes from, so the site shows the latest stable packages.
+# Skipped until CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID reach this repository.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: ui-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: ui-site
+      url: https://ui.pavellis.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build:libs
+        env:
+          NX_DAEMON: 'false'
+          NX_NO_CLOUD: 'true'
+      - run: npx nx run storybook:build-storybook
+        env:
+          NX_DAEMON: 'false'
+          NX_NO_CLOUD: 'true'
+      - name: Check Cloudflare secrets
+        id: secrets
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::warning::CLOUDFLARE_API_TOKEN is not set; skipping deploy"; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Create the Pages project if missing
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if npx --yes wrangler@4 pages project list | grep -qw juice-ui; then
+            echo "Pages project juice-ui exists"
+          else
+            npx --yes wrangler@4 pages project create juice-ui --production-branch=master
+          fi
+      - name: Deploy to Cloudflare Pages
+        if: steps.secrets.outputs.ok == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/storybook --project-name=juice-ui --branch=master
