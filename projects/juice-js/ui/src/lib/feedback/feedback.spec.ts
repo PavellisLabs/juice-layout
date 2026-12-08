@@ -92,6 +92,10 @@ describe('feedback parts', () => {
     expect(s.getAttribute('role')).toBe('status');
     expect(s.textContent).toContain('Fetching rows');
     expect(s.getAttribute('data-size')).toBe('lg');
+    const mark = s.querySelector('svg.juice-spinner__mark')!;
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.querySelectorAll('rect.juice-spinner__bar').length).toBe(3);
+    expect(mark.querySelector('circle.juice-spinner__dot')).toBeTruthy();
   });
 
   it('empty state shows icon, title, description and the projected action', () => {

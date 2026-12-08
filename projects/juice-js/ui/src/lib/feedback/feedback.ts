@@ -41,22 +41,29 @@ const STYLES = `
   @keyframes juice-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
   juice-spinner { display: inline-flex; flex: none; align-items: center; justify-content: center; }
-  .juice-spinner__ring {
-    box-sizing: border-box;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 2px solid var(--juice-color-border-strong);
-    border-top-color: var(--juice-color-accent);
-    border-radius: var(--juice-radius-full);
-    animation: juice-spinner-spin 800ms linear infinite;
+  /* The waterfall: three bars draw in from their left edge in turn, hold, and fade; the dot pulses with them. */
+  .juice-spinner__mark { display: block; width: 1.5rem; height: 1.5rem; }
+  juice-spinner[data-size='sm'] .juice-spinner__mark { width: 1rem; height: 1rem; }
+  juice-spinner[data-size='lg'] .juice-spinner__mark { width: 2.5rem; height: 2.5rem; }
+  .juice-spinner__bar {
+    fill: var(--juice-color-accent);
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: juice-spinner-bar 1.5s cubic-bezier(.4, 0, .2, 1) infinite backwards;
   }
-  juice-spinner[data-size='sm'] .juice-spinner__ring { width: 1rem; height: 1rem; }
-  juice-spinner[data-size='lg'] .juice-spinner__ring { width: 2.5rem; height: 2.5rem; border-width: 3px; }
+  .juice-spinner__bar--ink { fill: var(--juice-color-text); animation-delay: .15s; }
+  .juice-spinner__bar--last { animation-delay: .3s; }
+  .juice-spinner__dot { fill: #d9f36a; stroke: var(--juice-color-text); stroke-width: 1.5; animation: juice-spinner-dot 1.5s ease-in-out .3s infinite backwards; }
   @media (prefers-reduced-motion: reduce) {
-    .juice-spinner__ring { animation-duration: 3s; }
+    .juice-spinner__bar, .juice-spinner__dot { animation: none; }
     juice-progress[data-indeterminate] .juice-progress__bar { animation-duration: 4s; }
   }
-  @keyframes juice-spinner-spin { to { transform: rotate(360deg); } }
+  @keyframes juice-spinner-bar {
+    0% { transform: scaleX(0); opacity: 1; }
+    45%, 72% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  @keyframes juice-spinner-dot { 0%, 100% { opacity: .12; } 50% { opacity: 1; } }
 
   .juice-state {
     display: flex;
@@ -122,7 +129,12 @@ export class JuiceProgress {
 @Component({
   selector: 'juice-spinner',
   imports: [JuiceVisuallyHidden],
-  template: `<span class="juice-spinner__ring" aria-hidden="true"></span><span juiceVisuallyHidden>{{ label() }}</span>`,
+  template: `<svg class="juice-spinner__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect class="juice-spinner__bar" x="8" y="16" width="30" height="7" rx="3.5" />
+      <rect class="juice-spinner__bar juice-spinner__bar--ink" x="18" y="28" width="26" height="7" rx="3.5" />
+      <rect class="juice-spinner__bar juice-spinner__bar--last" x="28" y="40" width="20" height="7" rx="3.5" />
+      <circle class="juice-spinner__dot" cx="55" cy="43.5" r="4" />
+    </svg><span juiceVisuallyHidden>{{ label() }}</span>`,
   ...COMMON,
   host: { role: 'status', '[attr.data-size]': 'size()' },
 })
