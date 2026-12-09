@@ -25,6 +25,8 @@ export class PageSwitcherComponent {
   /** Whether the last row runs the app's lookup on what was typed. */
   readonly hasGoTo = computed(() => !!this.goTo.provider && !!this.query().trim());
   readonly goToOutcome = signal<JuiceGoToOutcome | null>(null);
+  /** The list's rows: the matching pages, then the lookup. With none there is no list (a listbox needs options). */
+  readonly rows = computed(() => this.results().length + (this.hasGoTo() ? 1 : 0));
 
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
@@ -37,7 +39,7 @@ export class PageSwitcherComponent {
   onKeydown(e: KeyboardEvent) {
     // Keys that confirm or move within an input method's (IME) composition are the IME's.
     if (e.isComposing) return;
-    const count = this.results().length + (this.hasGoTo() ? 1 : 0);
+    const count = this.rows();
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();

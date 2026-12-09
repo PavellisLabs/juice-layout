@@ -59,7 +59,6 @@ li {
     .group { color: var(--juice-color-text-muted); font-size: .85em; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .keys { margin-left: auto; display: flex; gap: 4px; flex: none; }
     &.selected { background: var(--juice-color-accent-subtle); }
-    &.empty { cursor: default; color: var(--juice-color-text-muted); justify-content: center; }
 }
 
 kbd {
@@ -75,3 +74,12 @@ kbd {
 }
 
 .hint { flex: none; }
+
+// "No pages match", and what the go-to lookup found nothing for (hidden while there is nothing to say).
+.empty {
+    margin: 0;
+    padding: 10px 16px;
+    color: var(--juice-color-text-muted);
+    text-align: center;
+    &:empty { display: none; }
+}

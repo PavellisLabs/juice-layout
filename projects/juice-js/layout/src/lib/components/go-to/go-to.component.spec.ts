@@ -120,7 +120,8 @@ describe('PageSwitcherComponent with a lookup', () => {
     enter(el);
     await settle();
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid=page-switcher-go-to]')!.textContent).toContain('Nothing found');
+    expect(el.querySelector('[data-testid=page-switcher-go-to-outcome]')!.textContent).toContain('Nothing found for “xyz”');
+    expect(el.querySelector('[role=listbox] [role=status]')).toBeNull();
     expect(close).not.toHaveBeenCalled();
   });
 
@@ -131,5 +132,9 @@ describe('PageSwitcherComponent with a lookup', () => {
     fixture.detectChanges();
     expect(el.querySelector('[data-testid=page-switcher-go-to]')).toBeNull();
     expect(el.textContent).toContain('No pages match');
+    // A listbox needs options: with none there is no list, and the field says it controls nothing.
+    expect(el.querySelector('[role=listbox]')).toBeNull();
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(input.getAttribute('aria-controls')).toBeNull();
   });
 });
