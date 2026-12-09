@@ -1,0 +1,44 @@
+// The search bar's look (search-bar.component.scss): narrow until used, wider while typing. What it found nothing for sits under it, over the page.
+.go-to {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 180px;
+    margin: 0 var(--juice-space-2);
+    transition: width var(--juice-duration-normal) var(--juice-ease-standard);
+    &:focus-within { width: 240px; }
+
+    input {
+        box-sizing: border-box;
+        width: 100%;
+        height: var(--juice-control-height-sm);
+        min-height: max(2rem, var(--juice-target-size));
+        padding: 0 .75em 0 2.25em;
+        border: 1px solid var(--juice-color-border);
+        border-radius: var(--juice-radius-full);
+        background: var(--juice-color-surface-sunken);
+        color: var(--juice-color-text);
+        font: inherit;
+        font-size: var(--juice-text-sm);
+        &:focus { outline: none; }
+        &:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: 2px; }
+    }
+
+    .icon {
+        position: absolute;
+        left: .75em;
+        color: var(--juice-color-text-muted);
+        pointer-events: none;
+    }
+
+    .message {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin: var(--juice-space-1) 0 0;
+        color: var(--juice-color-text-muted);
+        font-size: var(--juice-text-xs);
+        white-space: nowrap;
+        &:empty { display: none; }
+    }
+}

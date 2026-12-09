@@ -16,6 +16,7 @@ import { PageSwitcherService } from '../services/page-switcher.service';
 import { PageSwitcherComponent } from '../components/page-switcher/page-switcher.component';
 import { NavMenuComponent } from '../components/nav-menu/nav-menu.component';
 import { SearchBarComponent } from '../components/search-bar/search-bar.component';
+import { GoToComponent } from '../components/go-to/go-to.component';
 import { PaletteSwitchComponent } from '../components/palette-switch/palette-switch.component';
 import { DarkModeComponent } from '../components/dark-mode/dark-mode.component';
 import { UserProfileComponent } from '../components/user-profile/user-profile.component';
@@ -32,7 +33,7 @@ export type JuiceWorkspace = 'desktop' | 'tablet' | 'mobile';
 const RAIL_WIDTH = 64;
 
 /**
- * The standard workspace: the route shell of a Juice app. The header (brand, search, page switcher, the app's toolbar items,
+ * The standard workspace: the route shell of a Juice app. The header (brand, search, the app's go-to lookup, page switcher, the app's toolbar items,
  * accent, theme, profile), the side menu (folded or not, remembered under `IS_MENU_OPEN`; a panel over the page on a phone) and the
  * routed page. Use it as a route's component: `{ path: '', component: PageComponent, children: [...] }`.
  */
@@ -42,7 +43,7 @@ const RAIL_WIDTH = 64;
     styleUrls: ['./page.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet, RouterLink, NgComponentOutlet, TranslatePipe, JuiceIcon, JuiceIconButton, JuiceShell, JuiceHeader,
-      JuiceSidebar, JuiceSidePanel, NavMenuComponent, SearchBarComponent, PaletteSwitchComponent, DarkModeComponent,
+      JuiceSidebar, JuiceSidePanel, NavMenuComponent, SearchBarComponent, GoToComponent, PaletteSwitchComponent, DarkModeComponent,
       UserProfileComponent, HeaderMoreComponent, BottomNavComponent],
 })
 export class PageComponent {

@@ -25,7 +25,22 @@
         }
       </li>
     } @empty {
-      <li class="empty" role="presentation">{{ 'No pages match' | translate }}</li>
+      @if (!hasGoTo()) { <li class="empty" role="presentation">{{ 'No pages match' | translate }}</li> }
+    }
+    @if (hasGoTo()) {
+      @let i = results().length;
+      <li role="option" data-testid="page-switcher-go-to" [id]="optionId(i)" [attr.aria-selected]="i === selected()" [class.selected]="i === selected()"
+        (mousemove)="selected.set(i)" (mousedown)="$event.preventDefault()" (click)="runGoTo()">
+        <juice-icon name="chevron-right" [size]="18" />
+        <span class="label">{{ query().trim() }}</span>
+        <span class="group" role="status">
+          @switch (goToOutcome()) {
+            @case ('none') { {{ 'Nothing found' | translate }} }
+            @case ('failed') { {{ 'The lookup failed' | translate }} }
+            @default { {{ goTo.provider!.placeholder }} }
+          }
+        </span>
+      </li>
     }
   </ul>
 </div>
