@@ -49,10 +49,10 @@ export interface ILayoutConfig{
     pageSwitcher?: boolean;
     /**
      * The accents the viewer can switch between (the palette button beside the dark mode switch). Each id must be an accent the
-     * stylesheet defines (`[data-accent=<id>]`; the tokens ship indigo, teal and violet). Default: those three. With one, no button.
+     * stylesheet defines (`[data-accent=<id>]`; the tokens ship pavellis, indigo, teal and violet). Default: those four. With one, no button.
      */
     palettes?: LayoutPalette[];
-    /** The accent before the viewer picks one. Default indigo. */
+    /** The accent before the viewer picks one. Default pavellis. */
     defaultPalette?: string;
     /**
      * Whether the shell marks its content area as the page's main landmark (`<main>`). Set false when the pages
@@ -82,7 +82,7 @@ export interface LayoutPalette {
     color: string;
 }
 
-/** The accents the design tokens ship: indigo (the default), teal and violet. */
+/** The accents the design tokens ship: pavellis (the default), indigo, teal and violet. */
 export const LAYOUT_PALETTES: readonly LayoutPalette[] = JUICE_ACCENTS;
 
 export const IS_PRODUCTION = new InjectionToken<boolean>('production');

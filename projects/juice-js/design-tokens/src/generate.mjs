@@ -1,7 +1,7 @@
 // Pure generators: token data in, file contents out. build.mjs writes them; the tests read what was written.
 import {
-  ACCENTS, BRIDGE_COLORS, BRIDGE_DENSITY, BRIDGE_CORNERS, BRIDGE_LEVELS, BRIDGE_STATES, BRIDGE_TYPE, COLORS, COMPAT, COMPONENTS, DEFAULT_ACCENT, HALF_STEPS, halfStep,
-  DEFAULT_DENSITY, DENSITIES, DENSITY, DURATIONS, EASES, FONTS, JC, LEADING, RADIUS, RAMPS, SHADOWS, SHADOW_COLORS, SPACE, STEPS, TEXT,
+  ACCENT_PARTNER, ACCENTS, BRAND, BRAND_GRADIENT, BRIDGE_COLORS, BRIDGE_DENSITY, BRIDGE_CORNERS, BRIDGE_LEVELS, BRIDGE_STATES, BRIDGE_TYPE, COLORS, COMPAT, COMPONENTS, DEFAULT_ACCENT, HALF_STEPS, halfStep,
+  DEFAULT_DENSITY, DENSITIES, DENSITY, DURATIONS, EASES, FONTS, JC, LEADING, PALETTES, RADIUS, RAMPS, SHADOWS, SHADOW_COLORS, SPACE, STEPS, TEXT,
   WEIGHTS, Z, BREAKPOINTS, CONTAINER_BREAKPOINTS, MOBILE_FLOOR, MOBILE_MIN, POINTER, em,
 } from './tokens.mjs';
 
@@ -27,17 +27,32 @@ const layer = (values, indent = '  ') => {
 const accentRefs = (ramp) => [
   ...STEPS.map((s) => decl(`juice-ref-accent-${s}`, `var(--juice-ref-${ramp}-${s})`)),
   ...HALF_STEPS.map((h) => decl(`juice-ref-accent-${h}`, halfStep(ramp, h))),
+  decl('juice-ref-accent-partner', `var(--juice-ref-brand-${ACCENT_PARTNER[ramp]})`),
 ];
+/** An accent's neutral ramp and Tier 2 colours: its palette's (PALETTES) over the shared ones. */
+const paletteDecls = (accent) => {
+  const { neutral = RAMPS.neutral, colors = [] } = PALETTES[accent] ?? {};
+  const own = new Map(colors.map(([name, light, dark]) => [name, [light, dark]]));
+  return [
+    ...STEPS.map((s, i) => decl(`juice-ref-neutral-${s}`, neutral[i])),
+    ...COLORS.map(([name, light, dark]) => decl(`juice-color-${name}`, `light-dark(${(own.get(name) ?? [light, dark]).join(', ')})`)),
+  ];
+};
+const accentSelector = (accents) => accents.flatMap((a) => [`:root[data-accent="${a}"]`, `:root[data-juice-palette="${a}"]`]).join(',\n');
 
 export function tokensCss() {
   const root = [];
   root.push('  color-scheme: light;');
   root.push('  /* Tier 1: raw ramps */');
-  for (const [ramp, values] of Object.entries(RAMPS)) STEPS.forEach((s, i) => root.push(decl(`juice-ref-${ramp}-${s}`, values[i])));
-  root.push('  /* Tier 1: the active accent (indigo unless data-accent / data-juice-palette says otherwise) */');
+  for (const [ramp, values] of Object.entries(RAMPS)) {
+    if (ramp !== 'neutral') STEPS.forEach((s, i) => root.push(decl(`juice-ref-${ramp}-${s}`, values[i])));
+  }
+  for (const [k, v] of Object.entries(BRAND)) root.push(decl(`juice-ref-brand-${k}`, v));
+  root.push(decl('juice-brand-gradient', BRAND_GRADIENT));
+  root.push(`  /* Tier 1: the active accent (${DEFAULT_ACCENT} unless data-accent / data-juice-palette says otherwise) */`);
   root.push(...accentRefs(DEFAULT_ACCENT));
-  root.push('  /* Tier 2: colours, light-dark() pairs that follow color-scheme */');
-  for (const [name, light, dark] of COLORS) root.push(decl(`juice-color-${name}`, `light-dark(${light}, ${dark})`));
+  root.push('  /* Tier 1 neutrals and Tier 2 colours (light-dark() pairs that follow color-scheme) of the default palette */');
+  root.push(...paletteDecls(DEFAULT_ACCENT));
   for (const [name, light, dark] of SHADOW_COLORS) root.push(decl(`juice-${name}`, `light-dark(${light}, ${dark})`));
   root.push('  /* Tier 2: space, radius, shadow, motion, type, layers */');
   for (const [k, px] of Object.entries(SPACE)) root.push(decl(`juice-space-${k}`, px === 0 ? '0' : `${px}px`));
@@ -65,6 +80,9 @@ export function tokensCss() {
     block('[data-theme="light"]', ['  color-scheme: light;']),
     block('[data-theme="dark"],\nbody.dark', ['  color-scheme: dark;']),
   ];
+  // Neutrals and Tier 2 colours: one block for the accents that share them, one per palette that brings its own.
+  parts.push(block(accentSelector(ACCENTS.filter((a) => !PALETTES[a])), paletteDecls(ACCENTS.find((a) => !PALETTES[a]))));
+  for (const p of Object.keys(PALETTES)) parts.push(block(accentSelector([p]), paletteDecls(p)));
   for (const accent of ACCENTS.filter((a) => a !== DEFAULT_ACCENT)) {
     parts.push(block(`:root[data-accent="${accent}"],\n:root[data-juice-palette="${accent}"]`, accentRefs(accent)));
   }
@@ -290,6 +308,11 @@ export function mappingMd() {
   out.push('## Tier 2: system tokens', '', row('Token', 'Light', 'Dark'), row('---', '---', '---'));
   for (const [name, light, dark] of COLORS) out.push(row(code(`--juice-color-${name}`), code(light), code(dark)));
   for (const [name, light, dark] of SHADOW_COLORS) out.push(row(code(`--juice-${name}`), code(light), code(dark)));
+  out.push('', `Brand colours (art, charts and the spinner, never text): ${Object.entries(BRAND).map(([k, v]) => `${code(`--juice-ref-brand-${k}`)} ${v}`).join(', ')}; ${code('--juice-brand-gradient')} ${code(BRAND_GRADIENT)}.`);
+  for (const [p, { neutral, colors }] of Object.entries(PALETTES)) {
+    out.push('', `The ${p} palette replaces ${code('--juice-ref-neutral-{50..950}')} with ${neutral.join(', ')} and these:`, '', row('Token', 'Light', 'Dark'), row('---', '---', '---'));
+    for (const [name, light, dark] of colors) out.push(row(code(`--juice-color-${name}`), code(light), code(dark)));
+  }
   out.push('', row('Token', 'Value'), row('---', '---'));
   for (const [k, px] of Object.entries(SPACE)) out.push(row(code(`--juice-space-${k}`), px === 0 ? '0' : `${px}px`));
   for (const [k, v] of Object.entries(RADIUS)) out.push(row(code(`--juice-radius-${k}`), v));

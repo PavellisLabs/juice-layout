@@ -89,7 +89,7 @@ export class ThemeService {
   private resolveDefaults(): State {
     const o = this.options;
     const mode = JUICE_THEME_MODES.includes(o.defaultMode as JuiceThemeMode) ? o.defaultMode! : 'system';
-    const fallback = this.knownAccent('indigo') ? 'indigo' : this.accents[0].id;
+    const fallback = this.knownAccent('pavellis') ? 'pavellis' : this.accents[0].id;
     const accent = o.defaultAccent && this.knownAccent(o.defaultAccent) ? o.defaultAccent : fallback;
     const density = JUICE_DENSITIES.includes(o.defaultDensity as JuiceDensity) ? o.defaultDensity! : 'default';
     return { mode, accent, density };

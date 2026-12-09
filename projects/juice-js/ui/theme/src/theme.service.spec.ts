@@ -35,14 +35,14 @@ describe('ThemeService', () => {
   beforeEach(clean);
   afterEach(clean);
 
-  it('fresh load without storage gives system + indigo + default and writes nothing', () => {
+  it('fresh load without storage gives system + pavellis + default and writes nothing', () => {
     fakeMedia(false);
     const t = create();
     expect(t.mode()).toBe('system');
-    expect(t.accent()).toBe('indigo');
+    expect(t.accent()).toBe('pavellis');
     expect(t.density()).toBe('default');
     expect(html().getAttribute('data-theme')).toBe('light');
-    expect(html().getAttribute('data-accent')).toBe('indigo');
+    expect(html().getAttribute('data-accent')).toBe('pavellis');
     expect(html().getAttribute('data-density')).toBe('default');
     expect(localStorage.getItem(KEY)).toBeNull();
   });
@@ -118,9 +118,9 @@ describe('ThemeService', () => {
       fakeMedia(false);
       localStorage.setItem(KEY, raw);
       const t = create();
-      expect(t.accent()).toBe('indigo');
-      expect(html().getAttribute('data-accent')).toBe('indigo');
-      expect(html().getAttribute('data-juice-palette')).toBe('indigo');
+      expect(t.accent()).toBe('pavellis');
+      expect(html().getAttribute('data-accent')).toBe('pavellis');
+      expect(html().getAttribute('data-juice-palette')).toBe('pavellis');
       if (name !== 'removed accent' && name !== 'script accent' && name !== '10k accent') expect(t.mode()).toBe('system');
       for (const a of ['data-theme', 'data-accent', 'data-density', 'data-juice-palette']) {
         expect(html().getAttribute(a)).toMatch(/^[a-z]{4,12}$/);
@@ -133,7 +133,7 @@ describe('ThemeService', () => {
     localStorage.setItem('JUICE_PALETTE', '"><script>');
     localStorage.setItem('IS_DARK_MODE', 'x'.repeat(10_000));
     const t = create();
-    expect(t.accent()).toBe('indigo');
+    expect(t.accent()).toBe('pavellis');
     expect(t.mode()).toBe('system');
     expect(localStorage.getItem(KEY)).toBeNull();
   });
@@ -203,8 +203,8 @@ describe('ThemeService', () => {
     window.dispatchEvent(new StorageEvent('storage', { key: 'unrelated', newValue: JSON.stringify({ v: 1, mode: 'light', accent: 'teal', density: 'default' }) }));
     expect(t.mode()).toBe('dark');
     window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: '{"v":1,"mode":"dark","accent":"<script>","density":"default"}' }));
-    expect(t.accent()).toBe('indigo');
-    expect(html().getAttribute('data-accent')).toBe('indigo');
+    expect(t.accent()).toBe('pavellis');
+    expect(html().getAttribute('data-accent')).toBe('pavellis');
   });
 
   it('applies legacy-key storage events from a 2.x writer', () => {
@@ -222,7 +222,7 @@ describe('ThemeService', () => {
     t.setAccent('<script>');
     t.setMode('purple' as never);
     t.setDensity('huge' as never);
-    expect([t.mode(), t.accent(), t.density()]).toEqual(['system', 'indigo', 'default']);
+    expect([t.mode(), t.accent(), t.density()]).toEqual(['system', 'pavellis', 'default']);
   });
 
   it('toggle flips the resolved scheme to an explicit mode', () => {

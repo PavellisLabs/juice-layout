@@ -2,7 +2,7 @@
 // tones that must never be confused (Degraded / Failing, Neutral / Info, Info / Accent) stay apart.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACCENTS } from '../src/tokens.mjs';
+import { ACCENTS, PALETTES } from '../src/tokens.mjs';
 import { tokensCss } from '../src/generate.mjs';
 import { color, contrast } from './helpers.mjs';
 
@@ -61,10 +61,10 @@ for (const mode of ['light', 'dark']) {
   });
 }
 
-test('semantic tones do not follow the accent; only the accent badge does', () => {
+test('semantic tones do not follow the accent within a palette; only the accent badge does', () => {
   for (const mode of ['light', 'dark']) {
     for (const tone of TONES.filter((t) => t !== 'accent')) {
-      const values = new Set(ACCENTS.map((accent) => JSON.stringify(pair(tone, mode, accent))));
+      const values = new Set(ACCENTS.filter((a) => !PALETTES[a]).map((accent) => JSON.stringify(pair(tone, mode, accent))));
       assert.equal(values.size, 1, `${tone} (${mode}) changes with the accent`);
     }
     assert.equal(new Set(ACCENTS.map((accent) => pair('accent', mode, accent).bg)).size, ACCENTS.length);
