@@ -67,7 +67,7 @@ export const Progress: S = {
 };
 
 export const Spinner: S = {
-  render: () => ({ template: `<div style="display:flex;flex-wrap:wrap;gap:16px;color:var(--juice-color-text)"><juice-spinner size="sm" /><juice-spinner /><juice-spinner size="lg" /></div>` }),
+  render: () => ({ template: `<div style="display:flex;flex-wrap:wrap;gap:16px;color:var(--juice-color-text)"><juice-spinner size="sm" /><juice-spinner /><juice-spinner size="lg" /><juice-spinner variant="brand" size="sm" /><juice-spinner variant="brand" /><juice-spinner variant="brand" size="lg" /><button juiceButton variant="primary" loading>Saving</button><button juiceButton loading>Saving</button></div>` }),
 };
 
 export const EmptyState: S = {
