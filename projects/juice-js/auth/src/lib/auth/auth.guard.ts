@@ -1,11 +1,11 @@
 import {Injectable, Optional} from '@angular/core';
 import {ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
 import {OAuthService} from 'angular-oauth2-oidc';
-import {from} from "rxjs";
-import {map} from "rxjs/operators";
-import { AuthModuleConfig } from './auth-module.config';
+import {from, of} from "rxjs";
+import {catchError, map} from "rxjs/operators";
 import { TenantService } from '@juice-js/core';
 import { AuthTokenRefresher } from './auth-token-refresher';
+import { AuthReentry } from './auth-reentry';
 
 @Injectable({
   providedIn: 'root'
@@ -13,13 +13,9 @@ import { AuthTokenRefresher } from './auth-token-refresher';
 export class AuthGuard  {
   path: string;
   constructor(private router: Router, private oauthService: OAuthService,
-    private options: AuthModuleConfig, @Optional() private tenantService: TenantService,
-    private refresher: AuthTokenRefresher){
-      this.path = new URL(this.options.basePath).pathname;
-      if(tenantService){
-        var identifier = '/' + tenantService.currentTenant?.identifier||'';
-        this.path = this.path.replace('/:tenant', identifier);
-      }
+    @Optional() private tenantService: TenantService,
+    private refresher: AuthTokenRefresher, private reentry: AuthReentry){
+      this.path = reentry.path;
   }
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
@@ -33,8 +29,10 @@ export class AuthGuard  {
           return this.authorize(route);
         }
 
-        return this.router.createUrlTree([`${this.path}/login`], {queryParams: {returnUrl: state.url}});
-      })
+        return this.reentry.loginTree(state.url);
+      }),
+      // A failed restore (discovery or the callback unreachable) would cancel the navigation silently: sign in instead.
+      catchError(() => of(this.reentry.loginTree(state.url)))
     )
   }
 

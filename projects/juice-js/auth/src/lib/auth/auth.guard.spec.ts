@@ -178,6 +178,15 @@ describe('AuthGuard (auth flow, Angular 22 / oauth2-oidc@22)', () => {
     expect((result as { __urlTree?: boolean }).__urlTree).toBeTrue();
   });
 
+  it('redirects to /login, not a silently cancelled navigation, when restoring the session throws (#103)', async () => {
+    oauth.loadDiscoveryDocumentAndTryLogin.and.rejectWith(new Error('discovery unreachable'));
+
+    const result = await resolve(guard.canActivate(routeWithRoles(undefined), state));
+
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/portal/login'], { queryParams: { returnUrl: '/secure/page' } });
+    expect((result as { __urlTree?: boolean }).__urlTree).toBeTrue();
+  });
+
   it('supports array-valued role claims (grants when any role matches)', async () => {
     sessionValid = true;
     oauth.getIdentityClaims.and.returnValue({ role: ['editor', 'admin'] });

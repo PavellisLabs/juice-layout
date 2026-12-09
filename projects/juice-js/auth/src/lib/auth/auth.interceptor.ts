@@ -5,18 +5,20 @@ import { Observable, from, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { AuthModuleConfig } from './auth-module.config';
 import { AuthTokenRefresher } from './auth-token-refresher';
+import { AuthReentry } from './auth-reentry';
 
 let warnedUnrestricted = false;
 
 /**
  * Adds `Authorization: Bearer …` to requests for {@link AuthModuleConfig.allowedUrls} (the app's own origin when that
  * is unset). With a refresh token stored, an expired token is renewed before the request, and a 401 renews it and
- * retries once.
+ * retries once. A 401 that can't be renewed means the session is over: the user is sent to sign in again (#103).
  */
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
-  constructor(private auth: OAuthService, private options: AuthModuleConfig, private refresher: AuthTokenRefresher) {}
+  constructor(private auth: OAuthService, private options: AuthModuleConfig, private refresher: AuthTokenRefresher,
+    private reentry: AuthReentry) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (!this.isAllowed(req.url)) {
@@ -34,12 +36,20 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return first$.pipe(
       catchError((error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401 && this.refresher.canRefresh()) {
-          return from(this.refresher.refresh()).pipe(
-            switchMap((renewed) => renewed ? send() : throwError(() => error))
-          );
+        if (!(error instanceof HttpErrorResponse && error.status === 401)) {
+          return throwError(() => error);
         }
-        return throwError(() => error);
+        // A token still valid here that the API refuses (another audience or issuer) is not an ended session: signing in
+        // again would bring back the same token and loop.
+        const sessionEnded = () => {
+          if (!this.auth.hasValidAccessToken()) {
+            this.reentry.signInAgain();
+          }
+          return throwError(() => error);
+        };
+        return this.refresher.canRefresh()
+          ? from(this.refresher.refresh()).pipe(switchMap((renewed) => renewed ? send() : sessionEnded()))
+          : sessionEnded();
       })
     );
   }
