@@ -1,31 +1,49 @@
 <div class="switcher" (keydown)="onKeydown($event)">
   <div class="field">
     <juice-icon name="search" [size]="18" />
-    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
-      aria-controls="juice-page-switcher-list" autocomplete="off" spellcheck="false"
+    <input type="text" role="combobox" aria-autocomplete="list" [attr.aria-expanded]="rows() > 0"
+      [attr.aria-controls]="rows() ? 'juice-page-switcher-list' : null" autocomplete="off" spellcheck="false"
       [attr.aria-label]="'Go to page' | translate"
-      [attr.aria-activedescendant]="results()[selected()] ? optionId(selected()) : null"
+      [attr.aria-activedescendant]="selected() < rows() ? optionId(selected()) : null"
       [placeholder]="'Go to page…' | translate" [value]="query()"
       (input)="onInput($any($event.target).value)">
     <kbd class="hint">Esc</kbd>
   </div>
-  <ul #list id="juice-page-switcher-list" role="listbox" [attr.aria-label]="'Pages' | translate">
-    @for (page of results(); track page.id + page.routerLink; let i = $index) {
-      <li role="option" [id]="optionId(i)" [attr.aria-selected]="i === selected()" [class.selected]="i === selected()"
-        (mousemove)="selected.set(i)" (mousedown)="$event.preventDefault()" (click)="service.go(page)">
-        <juice-icon [name]="page.icon" [size]="18" />
-        <span class="label">{{ page.label }}</span>
-        @if (page.group) {
-          <span class="group">{{ page.group }}</span>
-        }
-        @if (page.shortcut) {
-          <span class="keys" [attr.aria-label]="('Shortcut' | translate) + ' ' + page.shortcut">
-            @for (key of keys(page.shortcut); track $index) { <kbd>{{ key }}</kbd> }
-          </span>
-        }
-      </li>
-    } @empty {
-      <li class="empty" role="presentation">{{ 'No pages match' | translate }}</li>
+  @if (rows()) {
+    <ul #list id="juice-page-switcher-list" role="listbox" [attr.aria-label]="'Pages' | translate">
+      @for (page of results(); track page.id + page.routerLink; let i = $index) {
+        <li role="option" [id]="optionId(i)" [attr.aria-selected]="i === selected()" [class.selected]="i === selected()"
+          (mousemove)="selected.set(i)" (mousedown)="$event.preventDefault()" (click)="service.go(page)">
+          <juice-icon [name]="page.icon" [size]="18" />
+          <span class="label">{{ page.label }}</span>
+          @if (page.group) {
+            <span class="group">{{ page.group }}</span>
+          }
+          @if (page.shortcut) {
+            <span class="keys" [attr.aria-label]="('Shortcut' | translate) + ' ' + page.shortcut">
+              @for (key of keys(page.shortcut); track $index) { <kbd>{{ key }}</kbd> }
+            </span>
+          }
+        </li>
+      }
+      @if (hasGoTo()) {
+        @let i = results().length;
+        <li role="option" data-testid="page-switcher-go-to" [id]="optionId(i)" [attr.aria-selected]="i === selected()" [class.selected]="i === selected()"
+          (mousemove)="selected.set(i)" (mousedown)="$event.preventDefault()" (click)="runGoTo()">
+          <juice-icon name="chevron-right" [size]="18" />
+          <span class="label">{{ query().trim() }}</span>
+          <span class="group">{{ goTo.provider!.placeholder }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">{{ 'No pages match' | translate }}</p>
+  }
+  <!-- What the go-to lookup found nothing for, or that it failed: announced, and shown under the list. -->
+  <p class="empty" role="status" data-testid="page-switcher-go-to-outcome">
+    @switch (goToOutcome()) {
+      @case ('none') { {{ 'Nothing found for' | translate }} “{{ query().trim() }}” }
+      @case ('failed') { {{ 'The lookup failed' | translate }} }
     }
-  </ul>
+  </p>
 </div>
