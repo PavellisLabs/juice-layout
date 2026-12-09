@@ -21,7 +21,7 @@ Fonts are not bundled: add `@fontsource-variable/inter` and `@fontsource-variabl
 
 ## Layers
 
-- **Tier 1 raw:** `--juice-ref-{neutral|indigo|teal|violet|green|amber|red|blue}-{50..950}` and `--juice-ref-accent-*` (the active accent).
+- **Tier 1 raw:** `--juice-ref-{neutral|indigo|teal|violet|pavellis|green|amber|red|blue|sky}-{50..950}` and `--juice-ref-accent-*` (the active accent); `--juice-ref-brand-{cyan,blue,violet}` and `--juice-brand-gradient`, the Pavellis brand colours, for art, charts and the spinner only, never text.
 - **Tier 2 system:** `--juice-color-*` (light-dark() pairs, they follow `color-scheme`), `--juice-space-*`, `--juice-radius-*`, `--juice-shadow-*`, `--juice-duration-*`, `--juice-ease-*`, `--juice-font-*`, `--juice-text-*`, `--juice-leading-*`, `--juice-weight-*`, `--juice-control-height-*`, `--juice-z-*`.
 - **Tier 3 component:** `--juice-{button,field,listbox,checkbox,badge,progress,sidebar,header,panel}-*`, each defaulting to a Tier 2 token. Components read these.
 - **Compat:** the 2.x names (`--juice-bg`, `--juice-surface`, `--juice-text`, `--juice-muted`, `--juice-accent`, ...) and the Console scale `--jc-*`.
@@ -33,17 +33,24 @@ Fonts are not bundled: add `@fontsource-variable/inter` and `@fontsource-variabl
 | Attribute | Values | Default |
 |---|---|---|
 | `data-theme` | `light`, `dark` (also `body.dark` for the 2.x dark switch) | light |
-| `data-accent` or `data-juice-palette` | `indigo`, `teal`, `violet` | indigo |
+| `data-accent` or `data-juice-palette` | `pavellis`, `indigo`, `teal`, `violet` | pavellis |
 | `data-density` | `compact`, `default`, `comfortable` | default |
 
 Values are case-sensitive (`Teal` does not match). An unknown value falls back to the default. In light mode the teal accent uses the lightest step that meets WCAG AA with white text (`#13806f`); `#25B9A7` is the brand swatch and the dark-mode accent.
+
+**Palettes.** Pavellis is a palette, not only an accent: it also brings its own neutral ramp (`--juice-ref-neutral-*`, cool
+blue-greys) and status colours, listed in `PALETTES` (tokens.mjs) and in MAPPING.md. Indigo, teal and violet share the grey
+neutrals and the shared status colours. Where an owner token missed AA in the slot it maps to, the slot takes the nearest
+passing value of the same hue: light text-muted is the owner's secondary (the owner's muted, 3.6:1, is `disabled-text`
+only); border-strong is #858C9F / #68718E (the owner's #C8D0E2 / #414A68 are 1.5:1 / 2.1:1); text-subtle is #686F84; the
+dark accent is #8781F9 (the owner's #7770F5 is 3.8:1 on the dark raised surface) with #0B0D1B text on it.
 
 Under `prefers-reduced-motion: reduce` every `--juice-duration-*` is `0ms`. Shadows use light-dark() colours, so they need no dark overrides.
 
 ## Interaction tokens
 
 One rule per kind of control, not one colour shift everywhere. Every pair below is checked by the contrast tests in all
-three accents and both themes, and shown live with its measured ratio in Storybook (Foundations / Interaction).
+four accents and both themes, and shown live with its measured ratio in Storybook (Foundations / Interaction).
 
 | Control | Rest | Hover | Pressed | Focus | Disabled |
 |---|---|---|---|---|---|

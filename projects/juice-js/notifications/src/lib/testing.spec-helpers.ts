@@ -70,7 +70,7 @@ export async function axeEverywhere(roots: () => Element[]): Promise<string[]> {
   }
   const out: string[] = [];
   for (const mode of ['light', 'dark']) {
-    for (const accent of ['indigo', 'teal', 'violet']) {
+    for (const accent of ['pavellis', 'indigo', 'teal', 'violet']) {
       document.documentElement.setAttribute('data-theme', mode);
       document.documentElement.setAttribute('data-accent', accent);
       await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => undefined)));

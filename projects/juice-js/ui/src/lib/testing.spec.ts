@@ -15,7 +15,7 @@ export function installTokens(): void {
 
 export type Mode = 'light' | 'dark';
 export const MODES: Mode[] = ['light', 'dark'];
-export const ACCENTS = ['indigo', 'teal', 'violet'];
+export const ACCENTS = ['pavellis', 'indigo', 'teal', 'violet'];
 
 export function setTheme(mode: Mode, accent = 'indigo'): void {
   installTokens();

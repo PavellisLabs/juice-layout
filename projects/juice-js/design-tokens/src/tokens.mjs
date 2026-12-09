@@ -15,11 +15,24 @@ export const RAMPS = {
   blue: ['#eff6ff', '#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a', '#172554'],
   // Sky: the informational tint, kept apart from the indigo accent (an Info badge must never read as an Accent one).
   sky: ['#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#0ea5e9', '#0284c7', '#0369a1', '#075985', '#0c4a6e', '#082f49'],
+  // Pavellis (owner's token set, 9 Dec 2026): 600 is the light primary, 700 its hover, 400 the dark primary (#7770F5 lifted
+  // to #8781F9 so accent text keeps 4.5:1 on the dark elevated surface); the other steps are interpolated.
+  pavellis: ['#f0f0ff', '#e4e3ff', '#cdcaff', '#aeaafd', '#8781f9', '#6a62ee', '#5147d9', '#4338ca', '#372fa3', '#2f2a80', '#1d1a4b'],
 };
 
-/** The accents a viewer can pick; the first is the default (Q5). */
-export const ACCENTS = ['indigo', 'teal', 'violet'];
-export const DEFAULT_ACCENT = 'indigo';
+/** The Pavellis brand colours: art, charts and the spinner only, never text (brand blue is 3.3:1 on white). */
+export const BRAND = { cyan: '#43e5f5', blue: '#438bff', violet: '#9651f4' };
+/**
+ * Per accent, the brand colour drawn beside it (the spinner's last bar): the one perceptually furthest from the accent, so the
+ * two never read as one colour (OKLab distance, light and dark: violet 10-13 from pavellis and indigo, 30 from teal; violet
+ * against the violet accent is 7, so that accent takes blue, 12-18). Both keep 3:1 on every surface.
+ */
+export const ACCENT_PARTNER = { pavellis: 'violet', indigo: 'violet', teal: 'violet', violet: 'blue' };
+export const BRAND_GRADIENT = `linear-gradient(110deg, ${BRAND.cyan} 0%, ${BRAND.blue} 52%, ${BRAND.violet} 100%)`;
+
+/** The accents a viewer can pick; the first is the default (owner, 9 Dec 2026: Pavellis, with the earlier three beside it). */
+export const ACCENTS = ['pavellis', 'indigo', 'teal', 'violet'];
+export const DEFAULT_ACCENT = 'pavellis';
 export const DENSITIES = ['compact', 'default', 'comfortable'];
 export const DEFAULT_DENSITY = 'default';
 
@@ -136,6 +149,49 @@ export const COLORS = [
   // with the selected state.
   ['item-hover', n(100), n(700)],
 ];
+
+/**
+ * Palettes that bring their own neutrals and status colours, not only an accent. An accent listed here uses its neutral ramp
+ * (for --juice-ref-neutral-*) and these Tier 2 values over COLORS; every other accent keeps the neutral ramp and COLORS.
+ * Pavellis: the owner's light and dark tokens. Where one missed AA in the slot it maps to, the slot takes the nearest passing
+ * value of the same hue (border-strong, text-subtle, the dark accent) and the owner's value keeps a slot where it passes
+ * (the owner's muted is disabled-text; the owner's border-strong is neutral 300).
+ */
+export const PALETTES = {
+  pavellis: {
+    // bg, surface-subtle, border, the owner's border-strong, a mix, muted, secondary, dark border-strong, dark border, dark surface, dark bg
+    neutral: ['#f7f8fc', '#f1f3fa', '#e2e6f0', '#c8d0e2', '#a2a9bd', '#7b8297', '#5d6478', '#414a68', '#2b3358', '#111429', '#0b0d1b'],
+    colors: [
+      ['bg', n(50), n(950)],
+      ['surface', '#ffffff', n(900)],
+      ['surface-raised', '#ffffff', '#202747'],
+      ['surface-sunken', n(100), '#181d38'],
+      ['overlay', 'rgb(11 13 27 / 0.5)', 'rgb(0 0 0 / 0.7)'],
+      ['border', n(200), n(800)],
+      ['border-strong', '#858c9f', '#68718e'],
+      ['text', '#171a2b', '#f4f6ff'],
+      ['text-muted', n(600), '#b0b8d4'],
+      ['text-subtle', '#686f84', n(400)],
+      ['accent-hover', a(700), '#918bff'],
+      ['accent-hover-subtle', a(700), '#918bff'],
+      ['focus-ring', '#7067f5', '#a5a0ff'],
+      ['ok', '#137a52', '#55d6a0'],
+      ['warn', '#8a4b08', '#ffc56b'],
+      ['bad', '#b4233d', '#ff758b'],
+      ['info', '#1768a8', '#65b9ff'],
+      ['ok-subtle', '#e8f7ef', '#12372d'],
+      ['warn-subtle', '#fff4df', '#3c2b16'],
+      ['bad-subtle', '#fff0f2', '#401c29'],
+      ['info-subtle', '#eaf4ff', '#142e49'],
+      ['chart-band-edge', '#858c9f', '#68718e'],
+      ['disabled-text', n(500), '#858eaf'],
+      ['control-border', '#858c9f', '#68718e'],
+      // One step deeper than the shared rule in light: neutral 100 is 1.04:1 on this bg, too faint to read as hover.
+      ['control-hover-bg', n(200), mixHex('#202747', '#414a68')],
+      ['control-active-bg', n(300), n(700)],
+    ],
+  },
+};
 
 export const SPACE = { 0: 0, '0-5': 2, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 };
 export const RADIUS = { xs: '2px', sm: '4px', md: '6px', lg: '8px', xl: '12px', full: '9999px' };

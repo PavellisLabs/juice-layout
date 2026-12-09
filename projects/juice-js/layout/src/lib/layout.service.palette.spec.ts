@@ -20,11 +20,11 @@ describe('LayoutService palettes (delegating to ThemeService)', () => {
   beforeEach(resetTheme);
   afterEach(resetTheme);
 
-  it('starts on indigo, the default accent, and writes it on <html>', () => {
+  it('starts on pavellis, the default accent, and writes it on <html>', () => {
     const service = create();
-    expect(service.palette()).toBe('indigo');
-    expect(root.getAttribute('data-accent')).toBe('indigo');
-    expect(root.getAttribute('data-juice-palette')).toBe('indigo');
+    expect(service.palette()).toBe('pavellis');
+    expect(root.getAttribute('data-accent')).toBe('pavellis');
+    expect(root.getAttribute('data-juice-palette')).toBe('pavellis');
   });
 
   it('applies the configured default', () => {
@@ -70,9 +70,9 @@ describe('LayoutService palettes (delegating to ThemeService)', () => {
     expect(root.getAttribute('data-accent')).toBe('teal');
   });
 
-  it('offers the built-in palettes (indigo first) when the config has none', () => {
+  it('offers the built-in palettes (pavellis first) when the config has none', () => {
     TestBed.configureTestingModule({ providers: [{ provide: LayoutConfig, useValue: { brand: 'x' } }] });
-    expect(TestBed.inject(LayoutService).palettes().map(p => p.id)).toEqual(['indigo', 'teal', 'violet']);
+    expect(TestBed.inject(LayoutService).palettes().map(p => p.id)).toEqual(['pavellis', 'indigo', 'teal', 'violet']);
   });
 
   it('the dark mode API drives ThemeService: Auto, Light, Dark in turn', () => {
@@ -145,8 +145,8 @@ describe('LayoutService and a 2.x app on the same origin', () => {
     localStorage.setItem('JUICE_PALETTE', '<script>');
     localStorage.setItem('IS_DARK_MODE', '"purple"');
     const v3 = start();
-    expect(v3.palette()).toBe('indigo');
+    expect(v3.palette()).toBe('pavellis');
     expect(v3.getThemeMode()).toBe(ThemeMode.Auto);
-    expect(document.documentElement.getAttribute('data-accent')).toBe('indigo');
+    expect(document.documentElement.getAttribute('data-accent')).toBe('pavellis');
   });
 });

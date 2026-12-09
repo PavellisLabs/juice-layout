@@ -17,7 +17,7 @@ const arg = (name, dflt) => {
   return i > 0 ? process.argv[i + 1].split(',') : dflt;
 };
 const modes = arg('modes', ['light', 'dark']);
-const accents = arg('accents', ['indigo', 'teal', 'violet']);
+const accents = arg('accents', ['pavellis', 'indigo', 'teal', 'violet']);
 
 const CHROME = [
   process.env.CHROME_BIN,
