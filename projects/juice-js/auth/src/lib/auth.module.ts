@@ -63,7 +63,9 @@ export class AuthModule {
           provide: AuthConfig,
           useFactory: (tenantService: TenantService) : AuthConfig => {
             // Create config from options
-            var authConfig = new AuthConfig(options);
+            // The client's clock skew stays within the API's (JwtBearer allows 5 min): with angular-oauth2-oidc's 600 s, a
+            // token the API already refuses still counted as valid, so the guard let navigations through to 401s (#103).
+            var authConfig = new AuthConfig({ clockSkewInSec: 60, ...options });
             // Replace :tenant with the current tenant
             if(tenantService){
               let identifier = '/' + tenantService.currentTenant?.identifier||'';
