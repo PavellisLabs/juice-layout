@@ -52,8 +52,8 @@ const STYLES = `
     animation: juice-spinner-bar 1.5s cubic-bezier(.4, 0, .2, 1) infinite backwards;
   }
   .juice-spinner__bar--ink { fill: var(--juice-color-text); animation-delay: .15s; }
-  .juice-spinner__bar--last { animation-delay: .3s; }
-  .juice-spinner__dot { fill: #d9f36a; stroke: var(--juice-color-text); stroke-width: 1.5; animation: juice-spinner-dot 1.5s ease-in-out .3s infinite backwards; }
+  .juice-spinner__bar--last { fill: var(--juice-ref-accent-partner); animation-delay: .3s; }
+  .juice-spinner__dot { fill: var(--juice-ref-brand-cyan); stroke: var(--juice-color-text); stroke-width: 1.5; animation: juice-spinner-dot 1.5s ease-in-out .3s infinite backwards; }
   @media (prefers-reduced-motion: reduce) {
     .juice-spinner__bar, .juice-spinner__dot { animation: none; }
     juice-progress[data-indeterminate] .juice-progress__bar { animation-duration: 4s; }
