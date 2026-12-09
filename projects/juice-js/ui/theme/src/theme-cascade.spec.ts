@@ -18,6 +18,9 @@ const rgb = (hex: string) => {
 };
 const LIGHT_TEXT = rgb('#09090b');
 const DARK_TEXT = rgb('#fafafa');
+// The default palette (pavellis) brings its own neutrals; indigo, teal and violet share the grey ones above.
+const DEFAULT_LIGHT_TEXT = rgb('#171a2b');
+const DEFAULT_DARK_TEXT = rgb('#f4f6ff');
 
 describe('theme cascade', () => {
   let style: HTMLStyleElement;
@@ -52,21 +55,21 @@ describe('theme cascade', () => {
   });
 
   it('is light with nothing set', () => {
-    expect(colour('probe-text')).toBe(LIGHT_TEXT);
+    expect(colour('probe-text')).toBe(DEFAULT_LIGHT_TEXT);
   });
 
   it('body.dark alone darkens a nested element and the bridge', () => {
     const light = colour('probe-bridge');
     document.body.classList.add('dark');
-    expect(colour('probe-text')).toBe(DARK_TEXT);
+    expect(colour('probe-text')).toBe(DEFAULT_DARK_TEXT);
     expect(colour('probe-bridge')).not.toBe(light);
-    expect(colour('probe-bridge')).toBe(rgb('#818cf8'));
+    expect(colour('probe-bridge')).toBe(rgb('#8781f9'));
   });
 
   it('[data-theme=dark] alone darkens a nested element and the bridge', () => {
     root.setAttribute('data-theme', 'dark');
-    expect(colour('probe-text')).toBe(DARK_TEXT);
-    expect(colour('probe-bridge')).toBe(rgb('#818cf8'));
+    expect(colour('probe-text')).toBe(DEFAULT_DARK_TEXT);
+    expect(colour('probe-bridge')).toBe(rgb('#8781f9'));
   });
 
   it('data-accent alone changes the accent, in light and dark', () => {
@@ -98,7 +101,7 @@ describe('theme cascade', () => {
     spyOn(window, 'matchMedia').and.returnValue({ matches: false, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList);
     TestBed.configureTestingModule({ providers: [provideJuiceTheme()] });
     const t = TestBed.inject(ThemeService);
-    expect(colour('probe-text')).toBe(LIGHT_TEXT);
+    expect(colour('probe-text')).toBe(DEFAULT_LIGHT_TEXT);
     t.setMode('dark');
     t.setAccent('teal');
     expect(colour('probe-text')).toBe(DARK_TEXT);
