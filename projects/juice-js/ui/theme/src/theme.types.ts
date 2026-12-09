@@ -6,7 +6,7 @@ export type JuiceDensity = 'compact' | 'default' | 'comfortable';
 export interface JuiceAccent {
   id: string;
   name: string;
-  /** The brand swatch (also the dark-mode accent); the stylesheet picks the AA-safe light-mode step. */
+  /** The swatch in the palette menu, any CSS background (Pavellis shows the brand gradient); the stylesheet picks the AA-safe steps. */
   color: string;
 }
 
@@ -22,6 +22,7 @@ export interface JuiceThemeOptions {
 }
 
 export const JUICE_ACCENTS: readonly JuiceAccent[] = [
+  { id: 'pavellis', name: 'Pavellis', color: 'linear-gradient(110deg, #43e5f5 0%, #438bff 52%, #9651f4 100%)' },
   { id: 'indigo', name: 'Indigo', color: '#4f46e5' },
   { id: 'teal', name: 'Teal', color: '#25b9a7' },
   { id: 'violet', name: 'Violet', color: '#7c3aed' },

@@ -207,7 +207,7 @@ describe('PageComponent on a phone', () => {
     await fixture.whenStable();
     const menu = document.querySelector<HTMLElement>('.juice-menu--more')!;
     expect(menu.getAttribute('role')).toBe('menu');
-    expect(menu.querySelectorAll('[role="menuitemradio"]').length).toBe(6); // 3 modes + 3 accents
+    expect(menu.querySelectorAll('[role="menuitemradio"]').length).toBe(7); // 3 modes + 4 accents
     expect(menu.querySelectorAll('[role="menuitemradio"][aria-checked="true"]').length).toBe(2);
     const dark = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')).find(b => b.textContent?.includes('Dark'))!;
     dark.click();

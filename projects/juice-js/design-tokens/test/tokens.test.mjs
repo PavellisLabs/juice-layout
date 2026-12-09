@@ -38,19 +38,19 @@ test('every accent defines all 11 steps, and the accent refs follow data-accent 
   for (const ramp of Object.keys(RAMPS)) for (const s of STEPS) assert.ok(names.has(`--juice-ref-${ramp}-${s}`));
 });
 
-test('indigo is the default accent', () => {
+test('pavellis is the default accent', () => {
   const d = declsFor(css, { accent: 'none-such' });
-  assert.equal(resolveValue(d.get('--juice-ref-accent-600'), d, 'light'), RAMPS.indigo[6]);
+  assert.equal(resolveValue(d.get('--juice-ref-accent-600'), d, 'light'), RAMPS.pavellis[6]);
 });
 
-test('accent ids are case-sensitive and an unknown accent falls back to indigo', () => {
+test('accent ids are case-sensitive and an unknown accent falls back to pavellis', () => {
   const sels = parseRules(css).map((r) => r.selector).join(' | ');
   assert.ok(sels.includes('[data-accent="teal"]'));
   assert.ok(!/\[data-accent="Teal"\]/i.test(sels.replace(/"teal"/g, '')), 'no case-insensitive match');
   assert.ok(!/ i\]/.test(sels), 'no case-insensitivity flag');
   for (const odd of ['Teal', 'TEAL', 'pink', '<script>']) {
     const d = declsFor(css, { accent: odd });
-    assert.equal(resolveValue(d.get('--juice-ref-accent-600'), d, 'light'), RAMPS.indigo[6], odd);
+    assert.equal(resolveValue(d.get('--juice-ref-accent-600'), d, 'light'), RAMPS.pavellis[6], odd);
   }
 });
 
@@ -98,6 +98,11 @@ for (const accent of ACCENTS) {
         aa('text-subtle', bg);
       }
       aa('disabled-on-fill', 'disabled-fill', 1.5);
+      // The accent's brand partner (the spinner's last bar) is a visible shape on every surface.
+      for (const bg of ['bg', 'surface', 'surface-raised']) {
+        const r = contrast(color(css, '--juice-ref-accent-partner', { mode, accent }), c(bg));
+        assert.ok(r >= 3, `accent-partner on ${bg}: ${r.toFixed(2)} < 3`);
+      }
       aa('text', 'item-hover');
       aa('text', 'accent-subtle');
       aa('accent-emphasis', 'accent-subtle');
