@@ -25,6 +25,8 @@ import { JuiceButton } from '../button/button';
     <juice-progress id="det" [value]="value()" label="Upload" />
     <juice-progress id="ind" label="Working" />
     <juice-spinner id="sp" size="lg" label="Fetching rows" />
+    <juice-spinner id="brand1" variant="brand" />
+    <juice-spinner id="brand2" variant="brand" label="Loading page" />
     <juice-empty-state icon="inbox" title="No items" description="Nothing here yet.">
       <button juiceButton variant="primary">Create</button>
     </juice-empty-state>
@@ -92,6 +94,29 @@ describe('feedback parts', () => {
     expect(s.getAttribute('role')).toBe('status');
     expect(s.textContent).toContain('Fetching rows');
     expect(s.getAttribute('data-size')).toBe('lg');
+    const mark = s.querySelector('svg.juice-spinner__mark')!;
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.querySelectorAll('rect.juice-spinner__bar').length).toBe(3);
+    expect(mark.querySelector('circle.juice-spinner__dot')).toBeTruthy();
+    expect(s.getAttribute('data-variant')).toBe('waterfall');
+  });
+
+  it('brand spinner draws the logo loader, keeps its label, and gives each spinner its own gradients', () => {
+    const { el } = create();
+    const [a, b] = ['#brand1', '#brand2'].map((id) => el.querySelector(id)!);
+    expect(a.getAttribute('data-variant')).toBe('brand');
+    expect(a.getAttribute('role')).toBe('status');
+    expect(b.textContent).toContain('Loading page');
+    const mark = a.querySelector('svg.juice-spinner__mark')!;
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.querySelector('.juice-spinner__arc')).toBeTruthy();
+    expect(mark.querySelector('path.juice-spinner__outer')).toBeTruthy();
+    expect(mark.querySelector('path.juice-spinner__inner')).toBeTruthy();
+    expect(mark.querySelector('circle.juice-spinner__point')).toBeTruthy();
+    expect(mark.querySelector('rect.juice-spinner__bar')).toBeNull();
+    const ids = [...el.querySelectorAll('juice-spinner [id]')].map((g) => g.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(a.querySelector('.juice-spinner__arc path')!.getAttribute('stroke')).toBe(`url(#${a.querySelector('linearGradient')!.id})`);
   });
 
   it('empty state shows icon, title, description and the projected action', () => {
