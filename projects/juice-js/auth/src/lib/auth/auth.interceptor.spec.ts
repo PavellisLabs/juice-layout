@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AuthInterceptor } from './auth.interceptor';
 import { AuthModuleConfig } from './auth-module.config';
+import { AuthReentry } from './auth-reentry';
 import { appRelativeUrl } from '../pages/login-completed/login-completed.component';
 
 describe('AuthInterceptor', () => {
@@ -13,6 +14,7 @@ describe('AuthInterceptor', () => {
   let backend: HttpTestingController;
   let oauth: jasmine.SpyObj<OAuthService>;
   let token: string | null;
+  let reentry: jasmine.SpyObj<AuthReentry>;
 
   function setup(config: Partial<AuthModuleConfig>) {
     token = 't1';
@@ -24,8 +26,10 @@ describe('AuthInterceptor', () => {
     oauth.getRefreshToken.and.returnValue(null as never);
     Object.assign(oauth, { issuer: 'https://id.test', tokenEndpoint: 'https://id.test/connect/token', discoveryDocumentLoaded: true });
 
+    reentry = jasmine.createSpyObj<AuthReentry>('AuthReentry', ['signInAgain']);
     TestBed.configureTestingModule({
       providers: [
+        { provide: AuthReentry, useValue: reentry },
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
         { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
@@ -103,15 +107,40 @@ describe('AuthInterceptor', () => {
     retry.flush({ ok: true });
     expect(await call).toEqual({ ok: true });
     expect(oauth.refreshToken).toHaveBeenCalledTimes(1);
+    expect(reentry.signInAgain).not.toHaveBeenCalled();
   });
 
-  it('passes a 401 through when there is no refresh token', async () => {
+  it('on a 401 with no refresh token, sends the user to sign in again and still fails the call', async () => {
     setup({ allowedUrls: ['https://api.test'] });
     const call = firstValueFrom(http.get('https://api.test/items'));
 
     backend.expectOne('https://api.test/items').flush('', { status: 401, statusText: 'Unauthorized' });
 
     await expectAsync(call).toBeRejected();
+    expect(reentry.signInAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('on a 401 whose refresh is refused (the IdP ended the session), sends the user to sign in again', async () => {
+    setup({ allowedUrls: ['https://api.test'] });
+    oauth.getRefreshToken.and.returnValue('r1');
+    oauth.refreshToken.and.rejectWith(new Error('invalid_grant'));
+    const call = firstValueFrom(http.get('https://api.test/items'));
+
+    backend.expectOne('https://api.test/items').flush('', { status: 401, statusText: 'Unauthorized' });
+
+    await expectAsync(call).toBeRejected();
+    expect(reentry.signInAgain).toHaveBeenCalledTimes(1);
+    backend.expectNone('https://api.test/items');
+  });
+
+  it('leaves other errors to the caller', async () => {
+    setup({ allowedUrls: ['https://api.test'] });
+    const call = firstValueFrom(http.get('https://api.test/items'));
+
+    backend.expectOne('https://api.test/items').flush('', { status: 403, statusText: 'Forbidden' });
+
+    await expectAsync(call).toBeRejected();
+    expect(reentry.signInAgain).not.toHaveBeenCalled();
   });
 });
 
