@@ -20,6 +20,30 @@ class ShellHost {
   collapsed = signal(false);
 }
 
+/** A tall page in a 300px box, ending in visually hidden text placed absolutely with no positioned ancestor of its own. */
+@Component({
+  imports: [JuiceShell],
+  template: `
+    <div class="box" style="height: 300px; overflow: auto">
+      <juice-shell>
+        <div style="height: 2000px">Tall page</div>
+        <span class="hidden-text" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Leads to a failure</span>
+      </juice-shell>
+    </div>`,
+})
+class TallPageHost {}
+
+describe('JuiceShell content pane (#106)', () => {
+  it('holds what a page places absolutely, so a long page scrolls inside it and never stretches what holds the shell', () => {
+    const fixture = TestBed.createComponent(TallPageHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const box = el.querySelector<HTMLElement>('.box')!;
+    expect(el.querySelector<HTMLElement>('.hidden-text')!.offsetParent).toBe(el.querySelector('.juice-shell__content'));
+    expect(box.scrollHeight).toBe(box.clientHeight);
+  });
+});
+
 describe('JuiceShell', () => {
   let fixture: ComponentFixture<ShellHost>;
   const el = () => fixture.nativeElement as HTMLElement;
