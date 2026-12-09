@@ -10,6 +10,7 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
+import { WATERFALL_MARK, WATERFALL_STYLES } from '../feedback/waterfall';
 
 export type JuiceButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type JuiceButtonSize = 'sm' | 'md' | 'lg';
@@ -98,17 +99,11 @@ const BUTTON_STYLES = `
     cursor: not-allowed;
   }
   [juiceButton][data-loading] { cursor: progress; }
-  .juice-button__spinner {
-    box-sizing: border-box;
-    width: 1em;
-    height: 1em;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: var(--juice-radius-full);
-    animation: juice-button-spin 700ms linear infinite;
-  }
-  @media (prefers-reduced-motion: reduce) { .juice-button__spinner { animation-duration: 3s; } }
-  @keyframes juice-button-spin { to { transform: rotate(360deg); } }
+  /* The busy icon is the waterfall, in the button's own text colour so it reads on every fill. */
+  .juice-button__spinner { display: block; flex: none; width: 1em; height: 1em; }
+  ${WATERFALL_STYLES}
+  .juice-button__spinner .juice-spinner__bar { fill: currentColor; }
+  .juice-button__spinner .juice-spinner__dot { fill: var(--juice-ref-brand-cyan); stroke: currentColor; }
 `;
 
 /**
@@ -117,7 +112,7 @@ const BUTTON_STYLES = `
  */
 @Component({
   selector: 'button[juiceButton], a[juiceButton]',
-  template: `@if (loading()) {<span class="juice-button__spinner" aria-hidden="true"></span>}<span class="juice-button__label"><ng-content /></span>`,
+  template: `@if (loading()) {<svg class="juice-button__spinner" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${WATERFALL_MARK}</svg>}<span class="juice-button__label"><ng-content /></span>`,
   styles: BUTTON_STYLES,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

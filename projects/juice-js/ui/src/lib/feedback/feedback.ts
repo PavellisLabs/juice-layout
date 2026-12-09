@@ -10,9 +10,14 @@ import {
 import { JuiceIcon } from '@juice-js/icons';
 import { JuiceButton } from '../button/button';
 import { JuiceVisuallyHidden } from '../core/visually-hidden';
+import { WATERFALL_MARK, WATERFALL_STYLES } from './waterfall';
 
 export type JuiceBadgeTone = 'neutral' | 'accent' | 'ok' | 'warn' | 'bad' | 'info';
 export type JuiceSpinnerSize = 'sm' | 'md' | 'lg';
+/** waterfall: a component or button is loading. brand: a page is loading (the Pavellis logo loader of the site hero). */
+export type JuiceSpinnerVariant = 'waterfall' | 'brand';
+
+let nextSpinner = 0;
 
 const STYLES = `
   juice-badge {
@@ -41,22 +46,32 @@ const STYLES = `
   @keyframes juice-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
   juice-spinner { display: inline-flex; flex: none; align-items: center; justify-content: center; }
-  .juice-spinner__ring {
-    box-sizing: border-box;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 2px solid var(--juice-color-border-strong);
-    border-top-color: var(--juice-color-accent);
-    border-radius: var(--juice-radius-full);
-    animation: juice-spinner-spin 800ms linear infinite;
-  }
-  juice-spinner[data-size='sm'] .juice-spinner__ring { width: 1rem; height: 1rem; }
-  juice-spinner[data-size='lg'] .juice-spinner__ring { width: 2.5rem; height: 2.5rem; border-width: 3px; }
+  /* The waterfall: three bars draw in from their left edge in turn, hold, and fade; the dot pulses with them. */
+  .juice-spinner__mark { display: block; width: 1.5rem; height: 1.5rem; }
+  juice-spinner[data-size='sm'] .juice-spinner__mark { width: 1rem; height: 1rem; }
+  juice-spinner[data-size='lg'] .juice-spinner__mark { width: 2.5rem; height: 2.5rem; }
+  ${WATERFALL_STYLES}
+  juice-spinner .juice-spinner__bar { fill: var(--juice-color-accent); }
+  juice-spinner .juice-spinner__bar--ink { fill: var(--juice-color-text); }
+  juice-spinner .juice-spinner__bar--last { fill: var(--juice-ref-accent-partner); }
+  juice-spinner .juice-spinner__dot { fill: var(--juice-ref-brand-cyan); stroke: var(--juice-color-text); }
+  /* The brand loader: mark B traces itself inside a turning ring, one 2.4 s cycle, over a hub lit only in dark. */
+  juice-spinner[data-variant='brand'] .juice-spinner__mark { width: 4rem; height: 4rem; }
+  juice-spinner[data-variant='brand'][data-size='sm'] .juice-spinner__mark { width: 2.5rem; height: 2.5rem; }
+  juice-spinner[data-variant='brand'][data-size='lg'] .juice-spinner__mark { width: 6rem; height: 6rem; }
+  .juice-spinner__arc { transform-origin: 60px 60px; animation: juice-spinner-spin 2.4s linear infinite; }
+  .juice-spinner__outer { stroke-dasharray: 140 140; animation: juice-spinner-draw-o 2.4s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .juice-spinner__inner { stroke-dasharray: 70 70; animation: juice-spinner-draw-i 2.4s .2s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .juice-spinner__point { animation: juice-spinner-blink 2.4s infinite; }
+  @keyframes juice-spinner-spin { to { transform: rotate(360deg); } }
+  @keyframes juice-spinner-draw-o { 0% { stroke-dashoffset: 140; } 45%, 72% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -140; } }
+  @keyframes juice-spinner-draw-i { 0% { stroke-dashoffset: 70; } 45%, 72% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -70; } }
+  @keyframes juice-spinner-blink { 0%, 38% { opacity: .15; } 48%, 74% { opacity: 1; } 100% { opacity: .15; } }
   @media (prefers-reduced-motion: reduce) {
-    .juice-spinner__ring { animation-duration: 3s; }
+    /* The brand loader holds its finished frame: the logo drawn, the point lit, the ring still. */
+    .juice-spinner__arc, .juice-spinner__outer, .juice-spinner__inner, .juice-spinner__point { animation: none; stroke-dasharray: none; }
     juice-progress[data-indeterminate] .juice-progress__bar { animation-duration: 4s; }
   }
-  @keyframes juice-spinner-spin { to { transform: rotate(360deg); } }
 
   .juice-state {
     display: flex;
@@ -122,12 +137,43 @@ export class JuiceProgress {
 @Component({
   selector: 'juice-spinner',
   imports: [JuiceVisuallyHidden],
-  template: `<span class="juice-spinner__ring" aria-hidden="true"></span><span juiceVisuallyHidden>{{ label() }}</span>`,
+  template: `@if (variant() === 'brand') {
+      <svg class="juice-spinner__mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient [attr.id]="id + '-hub'" cx=".35" cy=".3" r=".8">
+            <stop offset="0" style="stop-color: light-dark(transparent, #2a2f6e)" />
+            <stop offset=".55" style="stop-color: light-dark(transparent, #161a40)" />
+            <stop offset="1" style="stop-color: light-dark(transparent, #0b0d1b)" />
+          </radialGradient>
+          <linearGradient [attr.id]="id + '-ring'" gradientUnits="userSpaceOnUse" x1="14" y1="60" x2="106" y2="60">
+            <stop offset="0" style="stop-color: var(--juice-ref-brand-cyan)" />
+            <stop offset=".52" style="stop-color: var(--juice-ref-brand-blue)" />
+            <stop offset="1" style="stop-color: var(--juice-ref-brand-violet)" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="38" [attr.fill]="'url(#' + id + '-hub)'" />
+        <circle cx="60" cy="60" r="46" fill="none" style="stroke: var(--juice-color-border)" stroke-width="1.5" />
+        <g class="juice-spinner__arc">
+          <path d="M14 60a46 46 0 0 1 92 0" fill="none" [attr.stroke]="'url(#' + id + '-ring)'" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="106" cy="60" r="3" style="fill: var(--juice-ref-brand-violet)" />
+        </g>
+        <svg x="37" y="35.2" width="46" height="49.5" viewBox="16 4 52 56" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+          <path class="juice-spinner__outer" d="M22 53V11h20c12 0 20 7 20 18s-8 18-20 18H22" style="stroke: var(--juice-color-text)" />
+          <path class="juice-spinner__inner" d="M22 37h20c4 0 7-3 7-8s-3-8-7-8H22" style="stroke: var(--juice-ref-brand-blue)" />
+          <circle class="juice-spinner__point" cx="59" cy="53" r="4" style="fill: var(--juice-ref-brand-cyan)" />
+        </svg>
+      </svg>
+    } @else {
+      <svg class="juice-spinner__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${WATERFALL_MARK}</svg>
+    }<span juiceVisuallyHidden>{{ label() }}</span>`,
   ...COMMON,
-  host: { role: 'status', '[attr.data-size]': 'size()' },
+  host: { role: 'status', '[attr.data-size]': 'size()', '[attr.data-variant]': 'variant()' },
 })
 export class JuiceSpinner {
+  /** Gradient ids, unique per spinner (an SVG url() resolves document-wide). */
+  protected readonly id = `juice-spinner-${nextSpinner++}`;
   readonly size = input<JuiceSpinnerSize>('md');
+  readonly variant = input<JuiceSpinnerVariant>('waterfall');
   readonly label = input('Loading');
 }
 

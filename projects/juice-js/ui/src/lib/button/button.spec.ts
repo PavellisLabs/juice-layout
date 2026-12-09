@@ -58,6 +58,10 @@ describe('JuiceButton', () => {
     f.componentInstance.loading.set(true);
     f.detectChanges();
     expect(btn.getAttribute('aria-busy')).toBe('true');
+    const icon = btn.querySelector('svg.juice-button__spinner')!;
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelectorAll('rect').length).toBe(3);
+    expect(btn.textContent!.trim()).toBe('Save');
     btn.click();
     btn.click();
     expect(f.componentInstance.clicks).toBe(0);

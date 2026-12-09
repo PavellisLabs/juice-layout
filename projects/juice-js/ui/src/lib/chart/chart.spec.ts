@@ -31,7 +31,7 @@ describe('JuiceChartFrame', () => {
 
   it('is a figure captioned by its label, with a summary for screen readers', () => {
     expect(el().querySelector('figure > figcaption')!.textContent!.trim()).toMatch(/^Tỷ lệ lỗi/);
-    expect(el().querySelector('[juiceVisuallyHidden]')!.textContent).toContain('3%');
+    expect(el().querySelector('figure > p[juiceVisuallyHidden]')!.textContent).toContain('3%');
   });
 
   it('puts a meta element in the caption and an action at its end, outside the caption and the plot', () => {
@@ -44,6 +44,14 @@ describe('JuiceChartFrame', () => {
     const [c, a] = [caption.getBoundingClientRect(), action.getBoundingClientRect()];
     expect(a.left).toBeGreaterThanOrEqual(c.right - 1); // on the caption's row, at its end
     expect(Math.abs(a.top + a.height / 2 - (c.top + c.height / 2))).toBeLessThan(c.height);
+  });
+
+  it('loading shows the spinner, labelled with the chart, centred in the plot area', () => {
+    const spinner = el().querySelector<HTMLElement>('.juice-chart__body juice-spinner')!;
+    expect(spinner.getAttribute('role')).toBe('status');
+    expect(spinner.getAttribute('data-size')).toBe('lg');
+    expect(spinner.textContent).toContain('Tỷ lệ lỗi');
+    expect(el().querySelector('juice-progress')).toBeNull();
   });
 
   it('keeps its height across loading, empty, error and ready, showing the plot only when ready', () => {
