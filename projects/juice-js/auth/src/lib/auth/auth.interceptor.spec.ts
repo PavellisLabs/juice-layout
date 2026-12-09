@@ -112,6 +112,7 @@ describe('AuthInterceptor', () => {
 
   it('on a 401 with no refresh token, sends the user to sign in again and still fails the call', async () => {
     setup({ allowedUrls: ['https://api.test'] });
+    oauth.hasValidAccessToken.and.returnValue(false);
     const call = firstValueFrom(http.get('https://api.test/items'));
 
     backend.expectOne('https://api.test/items').flush('', { status: 401, statusText: 'Unauthorized' });
@@ -126,11 +127,23 @@ describe('AuthInterceptor', () => {
     oauth.refreshToken.and.rejectWith(new Error('invalid_grant'));
     const call = firstValueFrom(http.get('https://api.test/items'));
 
-    backend.expectOne('https://api.test/items').flush('', { status: 401, statusText: 'Unauthorized' });
+    const req = backend.expectOne('https://api.test/items');
+    token = null; // expired by the time the 401 comes back
+    req.flush('', { status: 401, statusText: 'Unauthorized' });
 
     await expectAsync(call).toBeRejected();
     expect(reentry.signInAgain).toHaveBeenCalledTimes(1);
     backend.expectNone('https://api.test/items');
+  });
+
+  it('does not sign in again when the API refuses a token still valid here (no loop on another audience or issuer)', async () => {
+    setup({ allowedUrls: ['https://api.test'] });
+    const call = firstValueFrom(http.get('https://api.test/items'));
+
+    backend.expectOne('https://api.test/items').flush('', { status: 401, statusText: 'Unauthorized' });
+
+    await expectAsync(call).toBeRejected();
+    expect(reentry.signInAgain).not.toHaveBeenCalled();
   });
 
   it('leaves other errors to the caller', async () => {

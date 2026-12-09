@@ -20,7 +20,7 @@ export class AuthReentry {
     @Optional() tenantService: TenantService) {
     this.path = new URL(options.basePath).pathname;
     if (tenantService) {
-      const identifier = '/' + tenantService.currentTenant?.identifier || '';
+      const identifier = '/' + (tenantService.currentTenant?.identifier ?? '');
       this.path = this.path.replace('/:tenant', identifier);
     }
   }

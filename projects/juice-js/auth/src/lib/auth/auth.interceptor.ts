@@ -39,8 +39,12 @@ export class AuthInterceptor implements HttpInterceptor {
         if (!(error instanceof HttpErrorResponse && error.status === 401)) {
           return throwError(() => error);
         }
+        // A token still valid here that the API refuses (another audience or issuer) is not an ended session: signing in
+        // again would bring back the same token and loop.
         const sessionEnded = () => {
-          this.reentry.signInAgain();
+          if (!this.auth.hasValidAccessToken()) {
+            this.reentry.signInAgain();
+          }
           return throwError(() => error);
         };
         return this.refresher.canRefresh()
