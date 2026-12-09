@@ -24,8 +24,10 @@
     }
   </juice-segmented>
 
+  <!-- A first load (nothing listed yet) shows the spinner; a reload above listed items keeps the thin bar. -->
   @if (inbox.loading()) {
-    <juice-progress class="inbox-progress" [label]="'Loading' | translate" />
+    @if (inbox.items().length) { <juice-progress class="inbox-progress" [label]="'Loading' | translate" /> }
+    @else { <juice-spinner class="inbox-spinner" size="lg" [label]="'Loading' | translate" /> }
   }
   @if (inbox.error()) {
     <p class="inbox-error" role="alert">{{ 'Notifications could not be loaded.' | translate }}

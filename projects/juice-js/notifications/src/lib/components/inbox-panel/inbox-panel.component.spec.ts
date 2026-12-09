@@ -126,6 +126,31 @@ describe('InboxPanelComponent', () => {
   const OPEN = { state: 'open' as const, outcome: null, acknowledgedBy: null, resolvedAt: null };
   const ACTIONS = [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }];
 
+  it('a first load shows the spinner; a reload above listed items keeps the thin bar', async () => {
+    TestBed.configureTestingModule({
+      imports: [InboxPanelComponent],
+      providers: [...providers(new FakeHub(), jwt({ platform_tenant: TENANT })), provideNoopAnimations()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const inbox = TestBed.inject(InboxService);
+    inbox.start();
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    const fixture = TestBed.createComponent(InboxPanelComponent);
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('juice-spinner.inbox-spinner')).not.toBeNull();
+    expect(element.querySelector('juice-progress')).toBeNull();
+
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([item('a')]);
+    inbox.reload();
+    fixture.detectChanges();
+    expect(element.querySelector('juice-progress.inbox-progress')).not.toBeNull();
+    expect(element.querySelector('juice-spinner')).toBeNull();
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0));
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([item('a')]);
+    http.verify();
+  });
+
   async function setup(page: InboxItem[], acknowledge?: boolean) {
     const token = jwt({ platform_tenant: TENANT });
     TestBed.configureTestingModule({
