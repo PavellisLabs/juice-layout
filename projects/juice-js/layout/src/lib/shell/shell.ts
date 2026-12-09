@@ -51,7 +51,9 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, bool
     juice-shell > .juice-skip-link:focus { top: var(--juice-space-2); }
     juice-shell > .juice-skip-link:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: 2px; }
     .juice-shell__body { display: flex; flex: 1 1 auto; min-height: 0; position: relative; }
-    .juice-shell__content { flex: 1 1 auto; min-width: 0; overflow: auto; }
+    /* position: relative makes the content the containing block of what a page places absolutely (screen-reader-only text, say), so
+       that stays inside its scroll and never stretches the document past the shell (#106). */
+    .juice-shell__content { flex: 1 1 auto; min-width: 0; overflow: auto; position: relative; }
     /* The focus target of the skip link: no ring around the whole page. */
     .juice-shell__content:focus { outline: none; }
   `,
