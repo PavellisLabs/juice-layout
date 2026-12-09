@@ -17,6 +17,7 @@
       <span class="brand">{{ service.brandName() }}</span>
     }
     <juice-search-bar></juice-search-bar>
+    @if (!isMobile) { <juice-go-to></juice-go-to> }
     <span class="juice-header__spacer"></span>
     @if (switcher.isEnabled && !isMobile) {
       <button type="button" juiceIconButton (click)="switcher.open()" data-testid="page-switcher-open"
