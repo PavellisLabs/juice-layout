@@ -32,7 +32,7 @@ const preview: Preview = {
     },
     accent: {
       description: 'Accent',
-      toolbar: { title: 'Accent', icon: 'paintbrush', dynamicTitle: true, items: ['indigo', 'teal', 'violet'] },
+      toolbar: { title: 'Accent', icon: 'paintbrush', dynamicTitle: true, items: ['pavellis', 'indigo', 'teal', 'violet'] },
     },
     density: {
       description: 'Density',
@@ -43,7 +43,7 @@ const preview: Preview = {
       toolbar: { title: 'Pointer', icon: 'pointerhand', dynamicTitle: true, items: ['auto', 'touch', 'fine'] },
     },
   },
-  initialGlobals: { mode: 'light', accent: 'indigo', density: 'default', pointer: 'auto' },
+  initialGlobals: { mode: 'light', accent: 'pavellis', density: 'default', pointer: 'auto' },
   decorators: [
     (story, context) => {
       apply(context.globals['mode'] as Mode, context.globals['accent'] as string, context.globals['density'] as string, context.globals['pointer'] as string);

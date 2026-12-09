@@ -29,7 +29,7 @@ export const Semantic: StoryObj = {
 /** Tier 1 ramps. The accent ramp follows the toolbar accent. */
 export const Ramps: StoryObj = {
   render: () => ({
-    props: { steps: STEPS, ramps: ['accent', 'neutral', 'indigo', 'teal', 'violet', 'green', 'amber', 'red', 'blue'] },
+    props: { steps: STEPS, ramps: ['accent', 'neutral', 'pavellis', 'indigo', 'teal', 'violet', 'green', 'amber', 'red', 'blue'] },
     template: `
       @for (r of ramps; track r) {
         <div style="font-size:12px;color:var(--juice-color-text);margin-bottom:8px">{{ r }}
