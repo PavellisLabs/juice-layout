@@ -232,7 +232,8 @@ export const Z = { dropdown: '1000', overlay: '1100', modal: '1200', toast: '130
  */
 export const BREAKPOINTS = { tablet: 768, desktop: 1024, wide: 1440 };
 /** Container-query steps (px): a component reads its own container, not the viewport. lg: where the detail layout splits. */
-export const CONTAINER_BREAKPOINTS = { sm: 480, md: 768, lg: 960 };
+// detail-split: where a detail layout puts the detail beside the main pane (owner 10 Dec: a 1024 px laptop splits).
+export const CONTAINER_BREAKPOINTS = { sm: 480, md: 768, 'detail-split': 900, lg: 960 };
 /** The narrowest width the layouts are designed for, and the one they must not break at. */
 export const MOBILE_MIN = 360;
 export const MOBILE_FLOOR = 320;

@@ -201,6 +201,7 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | --- | --- | --- |
 | sm | 480 | `@container (width >= 30em)` |
 | md | 768 | `@container (width >= 48em)` |
+| detail-split | 900 | `@container (width >= 56.25em)` |
 | lg | 960 | `@container (width >= 60em)` |
 
 ## Tier 3: component tokens (each defaults to a Tier 2 token)
