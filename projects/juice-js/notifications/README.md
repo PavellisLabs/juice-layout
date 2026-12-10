@@ -79,8 +79,8 @@ an Angular Material theme, is gone with Material (see MIGRATION.md in `@juice-js
 `…/notifications/preferences` (a mode per category and channel, and quiet hours) and `…/notifications/contact-points` (add an email address,
 or a phone number with `phoneNumbers`, receive a code, verify it; link chat accounts with `linkChannels`).
 
-`…/notifications/templates` is for the tenant's admins: pick a type and a channel, edit its text (Scriban), preview it with sample data, save
-it as the tenant's own or go back to the application's.
+Tenant admins edit templates in the Notifications Console, served by Juice.Notifications, on its type page
+(`/tenants/{id}/types/{key}`). The templates page that was here (`…/notifications/templates`) is gone; link there instead.
 
 ## Web Push
 
