@@ -3,11 +3,9 @@ import {
   ViewEncapsulation, afterNextRender, computed, contentChild, effect, inject, input, model, output, signal, untracked, viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { JUICE_CONTAINER_BREAKPOINTS } from '@juice-js/ui';
 import { JuiceScrollRegion } from './scroll-region';
 import { JuiceSidePanel } from './side-panel';
-
-/** The layout's own width from which the detail sits beside the main pane: a 1024 px laptop splits, a tablet gets the drawer. */
-const SPLIT_MIN_WIDTH = 900;
 
 /** The detail pane's content: `<ng-template juiceDetail>…</ng-template>`. */
 @Directive({ selector: 'ng-template[juiceDetail]' })
@@ -16,7 +14,7 @@ export class JuiceDetail {
 }
 
 /**
- * A main pane and a detail pane (layout README "Layout"): side by side when the layout itself is at least 900 px wide
+ * A main pane and a detail pane (layout README "Layout"): side by side when the layout itself is at least the `detail-split` container step wide (900 px)
  * (its own width, not the viewport: an open sidebar counts), else the detail opens as a drawer (`juice-side-panel`, a sheet on a phone).
  * Both panes are named y scroll regions. From the tablet step up the layout fills the visible content below a sticky page header; below
  * it the panes flow and only the page scrolls.
@@ -72,7 +70,7 @@ export class JuiceDetailLayout {
   readonly detailClosed = output<void>();
 
   private readonly width = signal(0);
-  readonly mode = computed<'split' | 'drawer'>(() => (this.width() >= SPLIT_MIN_WIDTH ? 'split' : 'drawer'));
+  readonly mode = computed<'split' | 'drawer'>(() => (this.width() >= JUICE_CONTAINER_BREAKPOINTS['detail-split'] ? 'split' : 'drawer'));
   protected readonly split = computed(() => this.detailOpen() && this.mode() === 'split');
   protected readonly drawerOpen = computed(() => this.detailOpen() && this.mode() === 'drawer');
 

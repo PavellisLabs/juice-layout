@@ -11,6 +11,7 @@ export const JUICE_BREAKPOINTS = {
 export const JUICE_CONTAINER_BREAKPOINTS = {
   sm: 480,
   md: 768,
+  'detail-split': 900,
   lg: 960
 } as const;
 
@@ -33,6 +34,7 @@ export const JUICE_MEDIA = {
 export const JUICE_CONTAINER = {
   sm: '30em',
   md: '48em',
+  'detail-split': '56.25em',
   lg: '60em'
 } as const;
 
