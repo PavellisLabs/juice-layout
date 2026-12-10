@@ -76,6 +76,9 @@ to 3.0. 2.5.x fixes come from `master` while it is on 2.x, then from the `2.x` b
 15. **Deprecated APIs are gone.** `SearchService.enable()`, `disable()` and `callback()` (deprecated in 2.x) are removed: a page
     implements `SearchablePage` (`onSearch`), the shell binds and releases it, and the search box calls `submit()`.
     `JuiceField.hintId` and `errorId` are removed too; use `messageId`, which carries the hint or the status message.
+16. **`@juice-js/notifications` has no templates page.** `…/notifications/templates`, `TemplatesComponent`, the
+    `NotificationsApi` template calls and the `TenantType`, `TenantTemplate` and `TemplatePreview` models are removed. Tenant
+    admins edit templates in the Notifications Console's type page (`/tenants/{id}/types/{key}`); link there instead.
 
 Unchanged: `LayoutConfig` fields, `LAYOUT_TOOLBAR_ITEMS`, `LAYOUT_PALETTES` (the name), `MenuBadgeService`, `PageSwitcherService`,
 `SearchService`, `SearchablePage`, `DevGuard`, `IS_PRODUCTION`, the `[tooltip]` directive and
