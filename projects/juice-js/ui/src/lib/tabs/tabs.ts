@@ -43,7 +43,7 @@ export class JuiceTab {
   encapsulation: ViewEncapsulation.None,
   imports: [JuiceRovingFocus, JuiceRovingItem],
   template: `
-    <div class="juice-tabs__list" role="tablist" [attr.aria-label]="label()" juiceRovingFocus [activeIndex]="index()">
+    <div class="juice-tabs__list" role="tablist" data-juice-scroll="x" [attr.aria-label]="label()" juiceRovingFocus [activeIndex]="index()">
       @for (tab of tabs(); track tab.value(); let i = $index) {
         <button #tab type="button" role="tab" class="juice-tabs__tab" juiceRovingItem [id]="tab.tabId"
           [attr.aria-selected]="i === index()" [attr.aria-controls]="tab.panelId" (click)="selected.set(tab.value())">{{ tab.label() }}</button>
