@@ -1,23 +1,37 @@
 #!/usr/bin/env node
-// Responsive check over the static Storybook build (dist/storybook): every story at 320, 375, 768 and 1440px, with a mouse and
+// Responsive check over the static Storybook build (dist/storybook): every story at 320, 375, 768, 1024, 1280 and 1440px, with a mouse and
 // (up to 1023px) with touch emulation. Fails when
-//   - the page scrolls sideways (only a component that owns wide content may scroll, inside itself), or
+//   - the layout contract breaks (layoutViolations: the page or the shell content scrolls sideways, an unmarked box overflows sideways,
+//     a box scrolls on y without being a named scroll region, a control is cut by its container), or
 //   - a visible control's target is under 24x24 with a mouse or 44x44 with touch (WCAG 2.5.8 / the touch layer), counting the
 //     invisible hit area the controls draw (::before/::after) and a wrapping <label>. Links inside running text are exempt.
-// Self-tests: an injected 600px-wide block must be reported as overflow, and an injected 16px button as a small target.
-// Usage: node projects/storybook/tools/responsive-check.mjs [--widths 320,375,768,1440] [--stories <id-substring>]
+// Self-tests: an injected 2000px-wide block must be reported, and an injected 16px button as a small target.
+// Usage: node projects/storybook/tools/responsive-check.mjs [--widths 320,375,768,1024,1280,1440] [--stories <id-substring>] [--plan]
+//   --plan lists the runs (story, width, pointer) without a browser.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
-import puppeteer from 'puppeteer-core';
+import { layoutViolations } from '../../juice-js/layout/testing/layout-check.mjs';
 
 const root = resolve('dist/storybook');
 const arg = (name, dflt) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : dflt;
 };
-const widths = arg('widths', '320,375,768,1440').split(',').map(Number);
+const widths = arg('widths', '320,375,768,1024,1280,1440').split(',').map(Number);
 const filter = arg('stories', '');
+if (!existsSync(join(root, 'index.json'))) {
+  console.error(`dist/storybook is missing (no ${join(root, 'index.json')}): run "npm run build-storybook" first`);
+  process.exit(2);
+}
+const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'));
+const stories = Object.values(index.entries).filter((e) => e.type === 'story' && e.id.includes(filter));
+const plan = stories.flatMap((s) => widths.flatMap((width) => (width < 1024 ? [false, true] : [false]).map((touch) => ({ id: s.id, width, touch }))));
+if (process.argv.includes('--plan')) {
+  for (const r of plan) console.log(`${r.id} ${r.width} ${r.touch ? 'touch' : 'mouse'}`);
+  process.exit(0);
+}
+const { default: puppeteer } = await import('puppeteer-core');
 const CHROME = [
   process.env.CHROME_BIN,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -26,7 +40,6 @@ const CHROME = [
   '/usr/bin/chromium',
 ].find((p) => p && existsSync(p));
 if (!CHROME) throw new Error('No Chrome found: set CHROME_BIN');
-if (!existsSync(join(root, 'index.json'))) throw new Error('dist/storybook is missing: run build-storybook first');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = createServer((req, res) => {
@@ -38,16 +51,13 @@ const server = createServer((req, res) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'));
 // Docs-only foundations (swatch tables, the interaction grid) are reference sheets, not layouts: they are exempt from the target
 // check, never from the overflow check.
 const REFERENCE = /^foundations-|--docs$/;
-const stories = Object.values(index.entries).filter((e) => e.type === 'story' && e.id.includes(filter));
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--force-prefers-no-reduced-motion'] });
 
-/** Measures the page as it is: overflow and controls under the minimum target. */
+/** Controls under the minimum target, as the page is. */
 function measure(min) {
-  const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
   const sel = 'button, a[href], input:not([type=hidden]), textarea, select, [role=button], [role=option], [role=menuitem], [role=menuitemradio], [role=tab], [role=switch], [role=checkbox]';
   const small = [];
   for (const el of document.querySelectorAll(sel)) {
@@ -75,7 +85,7 @@ function measure(min) {
       small.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} "${name}" ${Math.round(w)}x${Math.round(h)}`);
     }
   }
-  return { overflow, small };
+  return small;
 }
 
 async function check(id, width, touch, inject) {
@@ -97,31 +107,29 @@ async function check(id, width, touch, inject) {
       document.getElementById('storybook-root').append(wide, tiny);
     });
   }
-  const result = await page.evaluate(measure, touch ? 44 : 24);
+  const small = await page.evaluate(measure, touch ? 44 : 24);
+  // The function's own source, run in the page (page.evaluate sends only that).
+  const violations = await page.evaluate(`(${layoutViolations})(document)`);
   await page.close();
-  return result;
+  return { small, violations };
 }
 
 let failures = 0;
 let runs = 0;
 const self = await check(stories[0].id, 375, true, true);
-if (self.overflow <= 0 || !self.small.some((s) => s.includes('16x16'))) {
+if (!self.violations.some((v) => v.kind === 'doc-x') || !self.small.some((s) => s.includes('16x16'))) {
   console.error('SELF-TEST FAILED: an injected overflow or a 16px target was not reported', JSON.stringify(self));
   failures++;
 }
-for (const s of stories) {
-  for (const width of widths) {
-    for (const touch of width < 1024 ? [false, true] : [false]) {
-      runs++;
-      const { overflow, small } = await check(s.id, width, touch, false);
-      const problems = [];
-      if (overflow > 0) problems.push(`page scrolls sideways by ${overflow}px`);
-      if (!REFERENCE.test(s.id) && small.length) problems.push(`targets under ${touch ? 44 : 24}px: ${small.slice(0, 6).join('; ')}${small.length > 6 ? ` (+${small.length - 6})` : ''}`);
-      if (problems.length) {
-        failures++;
-        console.error(`FAIL ${s.id} [${width}px, ${touch ? 'touch' : 'mouse'}]\n  ${problems.join('\n  ')}`);
-      }
-    }
+for (const { id, width, touch } of plan) {
+  runs++;
+  const { small, violations } = await check(id, width, touch, false);
+  const problems = violations.slice(0, 6).map((v) => `${v.kind} ${v.selector} (${v.px}px)`);
+  if (violations.length > 6) problems.push(`(+${violations.length - 6} more)`);
+  if (!REFERENCE.test(id) && small.length) problems.push(`targets under ${touch ? 44 : 24}px: ${small.slice(0, 6).join('; ')}${small.length > 6 ? ` (+${small.length - 6})` : ''}`);
+  if (problems.length) {
+    failures++;
+    console.error(`FAIL ${id} [${width}px, ${touch ? 'touch' : 'mouse'}]\n  ${problems.join('\n  ')}`);
   }
 }
 await browser.close();
