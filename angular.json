@@ -199,6 +199,9 @@
             "polyfills": [
               "zone.js",
               "zone.js/testing"
+            ],
+            "styles": [
+              "dist/juice-js/design-tokens/css/juice.css"
             ]
           }
         }

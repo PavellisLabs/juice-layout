@@ -43,6 +43,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, bool
       left: var(--juice-space-2);
       top: -100px;
       z-index: var(--juice-z-toast);
+      /* The pointer's target size: 44 px on touch. */
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      min-block-size: var(--juice-target-size);
       padding: var(--juice-space-2) var(--juice-space-4);
       border-radius: var(--juice-radius-md);
       background: var(--juice-color-accent);
@@ -53,7 +58,9 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, bool
     .juice-shell__body { display: flex; flex: 1 1 auto; min-height: 0; position: relative; }
     /* position: relative makes the content the containing block of what a page places absolutely (screen-reader-only text, say), so
        that stays inside its scroll and never stretches the document past the shell (#106). */
-    .juice-shell__content { flex: 1 1 auto; min-width: 0; overflow: auto; position: relative; }
+    /* The one page scroll, and a named size container: a page sizes itself to it (100cqb is the visible content height, without the header
+       or the bottom nav), never to the viewport. Its size comes from the flex layout, so the containment changes nothing else. */
+    .juice-shell__content { flex: 1 1 auto; min-width: 0; overflow: auto; position: relative; container: juice-content / size; }
     /* The focus target of the skip link: no ring around the whole page. */
     .juice-shell__content:focus { outline: none; }
   `,

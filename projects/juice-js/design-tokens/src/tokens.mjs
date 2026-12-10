@@ -231,8 +231,8 @@ export const Z = { dropdown: '1000', overlay: '1100', modal: '1200', toast: '130
  * each other and switch earlier when the reader enlarges the browser font. No CSS custom property: var() is invalid in @media.
  */
 export const BREAKPOINTS = { tablet: 768, desktop: 1024, wide: 1440 };
-/** Container-query steps (px): a component reads its own container, not the viewport. */
-export const CONTAINER_BREAKPOINTS = { sm: 480, md: 768 };
+/** Container-query steps (px): a component reads its own container, not the viewport. lg: where the detail layout splits. */
+export const CONTAINER_BREAKPOINTS = { sm: 480, md: 768, lg: 960 };
 /** The narrowest width the layouts are designed for, and the one they must not break at. */
 export const MOBILE_MIN = 360;
 export const MOBILE_FLOOR = 320;
@@ -398,6 +398,13 @@ export const COMPONENTS = {
     bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-2)', radius: 'var(--juice-radius-lg)',
     padding: 'var(--juice-space-4)', 'header-bg': c('surface'), 'resize-handle': c('border-strong'),
   },
+  // The layout frame (layout README "Layout"): the page's padding, the detail pane's width, a callout's cap before it scrolls.
+  page: {
+    'padding-block-start': 'var(--juice-space-3)', 'padding-inline': 'var(--juice-space-5)', 'padding-block-end': 'var(--juice-space-10)',
+    gap: 'var(--juice-space-3)', 'header-bg': c('bg'),
+  },
+  detail: { width: 'clamp(20rem, 35%, 30rem)', gap: 'var(--juice-space-3)', 'pane-min-block-size': '20rem' },
+  callout: { 'max-block-size': 'min(40cqb, 20rem)', bg: c('surface'), border: c('border'), radius: 'var(--juice-radius-lg)' },
 };
 
 /** Compat: the names layout 2.x theme() defined, mapped onto Tier 2. */
