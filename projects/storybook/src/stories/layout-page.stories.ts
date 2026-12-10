@@ -70,7 +70,7 @@ interface Span { id: number; name: string; left: number; width: number; ms: numb
             </div>
             <ng-template juiceDetail>
               <div class="lp-detail">
-                <div class="lp-detail-head"><h2 class="lp-title2" juiceTruncate>{{ picked().name }}</h2>
+                <div class="lp-detail-head"><h2 class="lp-title2">{{ picked().name }}</h2>
                   <button juiceButton variant="ghost" (click)="open.set(false)">Close</button></div>
                 <dl class="lp-attrs">
                   @for (a of attributes; track a[0]) { <dt>{{ a[0] }}</dt><dd>{{ a[1] }}</dd> }
@@ -86,7 +86,8 @@ interface Span { id: number; name: string; left: number; width: number; ms: numb
     .lp-frame { height: 100vh; font-family: var(--juice-font-sans); }
     .lp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--juice-space-3); }
     .lp-title { margin: 0; font-size: var(--juice-text-xl); }
-    .lp-title2 { margin: 0; font-size: var(--juice-text-lg); min-inline-size: 0; }
+    /* A heading isn't focusable, so its full text can't live in a tooltip: it wraps. */
+    .lp-title2 { margin: 0; font-size: var(--juice-text-lg); min-inline-size: 0; overflow-wrap: anywhere; }
     .lp-muted, .lp-text { color: var(--juice-color-text-muted); }
     .lp-text { margin: 0 0 var(--juice-space-2); }
     .lp-row { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr) max-content; gap: var(--juice-space-2); align-items: center;
@@ -132,6 +133,8 @@ class WorkspaceDemo {
 const meta: Meta = {
   title: 'Layout/Page',
   decorators: [moduleMetadata({ imports: [DocumentDemo, WorkspaceDemo] })],
+  // The demos are whole pages in a shell: no Storybook padding, so the document itself never scrolls.
+  parameters: { layout: 'fullscreen' },
 };
 export default meta;
 
