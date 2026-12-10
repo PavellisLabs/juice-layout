@@ -1,6 +1,6 @@
 import {
-  ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, afterRenderEffect, computed, contentChildren, forwardRef, inject,
-  input, model, viewChildren,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, afterRenderEffect, computed, contentChildren,
+  forwardRef, inject, input, model, signal, viewChild, viewChildren,
 } from '@angular/core';
 import { JuiceRovingFocus, JuiceRovingItem } from '../core/roving-focus';
 import { nextId } from '../core/style-loader';
@@ -29,7 +29,8 @@ export class JuiceTab {
 
 /**
  * Tabs (WAI-ARIA, manual activation: the arrows move the focus; Enter, Space or a click selects). `selected` is the tab's value,
- * the first tab when null. The list scrolls sideways when it doesn't fit.
+ * the first tab when null. The list scrolls sideways when it doesn't fit, without a scrollbar: an edge fades where more tabs are hidden,
+ * and the selected or focused tab scrolls into view.
  *
  * ```html
  * <juice-tabs label="Service" [(selected)]="tab">
@@ -43,7 +44,8 @@ export class JuiceTab {
   encapsulation: ViewEncapsulation.None,
   imports: [JuiceRovingFocus, JuiceRovingItem],
   template: `
-    <div class="juice-tabs__list" role="tablist" data-juice-scroll="x" [attr.aria-label]="label()" juiceRovingFocus [activeIndex]="index()">
+    <div #list class="juice-tabs__list" role="tablist" data-juice-scroll="x" [attr.aria-label]="label()" juiceRovingFocus [activeIndex]="index()"
+      [class.juice-tabs__list--more-start]="more().start" [class.juice-tabs__list--more-end]="more().end" (scroll)="measure()">
       @for (tab of tabs(); track tab.value(); let i = $index) {
         <button #tab type="button" role="tab" class="juice-tabs__tab" juiceRovingItem [id]="tab.tabId"
           [attr.aria-selected]="i === index()" [attr.aria-controls]="tab.panelId" (click)="selected.set(tab.value())">{{ tab.label() }}</button>
@@ -57,6 +59,12 @@ export class JuiceTab {
       display: flex; overflow-x: auto; scrollbar-width: none; border-block-end: 1px solid var(--juice-tabs-border);
     }
     .juice-tabs__list::-webkit-scrollbar { display: none; }
+    .juice-tabs__list--more-start { mask-image: linear-gradient(to right, transparent, #000 2rem); }
+    .juice-tabs__list--more-end { mask-image: linear-gradient(to left, transparent, #000 2rem); }
+    .juice-tabs__list--more-start.juice-tabs__list--more-end {
+      mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+    }
+    [dir='rtl'] .juice-tabs__list--more-start, [dir='rtl'] .juice-tabs__list--more-end { mask-image: none; }
     .juice-tabs__tab {
       flex: none; min-block-size: var(--juice-tabs-height); padding-inline: var(--juice-tabs-padding-x); border: 0; background: none;
       color: var(--juice-tabs-fg); font: inherit; font-size: var(--juice-tabs-font-size); font-weight: var(--juice-tabs-font-weight);
@@ -77,8 +85,28 @@ export class JuiceTabs {
   /** @internal */
   readonly current = computed(() => this.tabs()[this.index()]?.value() ?? null);
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('tab');
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  /** Whether tabs are hidden past each edge. */
+  protected readonly more = signal({ start: false, end: false }, { equal: (a, b) => a.start === b.start && a.end === b.end });
 
   constructor() {
-    afterRenderEffect({ write: () => this.buttons()[this.index()]?.nativeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' }) });
+    afterRenderEffect({
+      write: () => {
+        this.buttons()[this.index()]?.nativeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        this.measure(); // tabs added or removed change what is hidden
+      },
+    });
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => this.measure());
+      observer.observe(this.list().nativeElement);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  protected measure(): void {
+    const el = this.list().nativeElement;
+    this.more.set({ start: el.scrollLeft > 1, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 });
   }
 }

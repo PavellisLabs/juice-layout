@@ -95,6 +95,28 @@ describe('JuiceTabs', () => {
     expect(t.right).toBeLessThanOrEqual(l.right + 1);
   });
 
+  it('fades the edge where tabs are hidden, and neither edge when all fit', async () => {
+    // A ResizeObserver reports after the frame's callbacks: wait two.
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+    const list = () => el().querySelector<HTMLElement>('[role=tablist]')!;
+    const edges = () => [list().classList.contains('juice-tabs__list--more-start'), list().classList.contains('juice-tabs__list--more-end')];
+    f.componentInstance.width.set(200);
+    f.detectChanges();
+    await frame();
+    f.detectChanges();
+    expect(edges()).toEqual([false, true]);
+    list().scrollLeft = list().scrollWidth;
+    await frame();
+    f.detectChanges();
+    expect(edges()).toEqual([true, false]);
+    f.componentInstance.width.set(720);
+    f.detectChanges();
+    await frame();
+    f.detectChanges();
+    expect(edges()).toEqual([false, false]);
+    expect(list().dataset['juiceScroll']).toBe('x');
+  });
+
   it('keeps 24px targets with a mouse and 44px with touch', async () => {
     expectTargetsAtLeast(el(), 24);
     await withPointer('touch', () => expectTargetsAtLeast(el(), 44));

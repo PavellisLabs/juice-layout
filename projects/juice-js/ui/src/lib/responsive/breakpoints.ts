@@ -10,7 +10,8 @@ export const JUICE_BREAKPOINTS = {
 /** Container-query steps, in px. */
 export const JUICE_CONTAINER_BREAKPOINTS = {
   sm: 480,
-  md: 768
+  md: 768,
+  lg: 960
 } as const;
 
 /** The narrowest designed width, and the one nothing may break at. */
@@ -31,7 +32,8 @@ export const JUICE_MEDIA = {
 /** Container-query widths (em), for `@container (width < ${JUICE_CONTAINER.sm})`. */
 export const JUICE_CONTAINER = {
   sm: '30em',
-  md: '48em'
+  md: '48em',
+  lg: '60em'
 } as const;
 
 /** A viewport range. */
