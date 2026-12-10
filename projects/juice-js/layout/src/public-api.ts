@@ -18,6 +18,10 @@ export * from './lib/shell/regions';
 export * from './lib/shell/side-panel';
 export * from './lib/shell/split-panel';
 export * from './lib/shell/primitives';
+export * from './lib/shell/page';
+export * from './lib/shell/detail-layout';
+export * from './lib/shell/scroll-region';
+export * from './lib/shell/callout';
 
 export * from './lib/components/nav-menu/nav-menu.component';
 export * from './lib/components/expandable-menu/expandable-menu.component';
