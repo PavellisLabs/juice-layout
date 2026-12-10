@@ -89,13 +89,14 @@ const STYLES = `
   .juice-state--error .juice-state__title { color: var(--juice-color-bad); }
 `;
 
-const COMMON = { changeDetection: ChangeDetectionStrategy.OnPush, encapsulation: ViewEncapsulation.None, styles: STYLES } as const;
-
+// Written out in each decorator, not spread: the partial compilation that publishes the package drops a spread (no styles, no OnPush).
 /** Small status pill. The tone is conveyed by the text, so do not rely on colour alone. */
 @Component({
   selector: 'juice-badge',
   template: '<ng-content />',
-  ...COMMON,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styles: STYLES,
   host: { '[attr.data-tone]': 'tone()' },
 })
 export class JuiceBadge {
@@ -106,7 +107,9 @@ export class JuiceBadge {
 @Component({
   selector: 'juice-progress',
   template: `<div class="juice-progress__bar" [style.width.%]="percent()"></div>`,
-  ...COMMON,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styles: STYLES,
   host: {
     role: 'progressbar',
     'aria-valuemin': '0',
@@ -166,7 +169,9 @@ export class JuiceProgress {
     } @else {
       <svg class="juice-spinner__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${WATERFALL_MARK}</svg>
     }<span juiceVisuallyHidden>{{ label() }}</span>`,
-  ...COMMON,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styles: STYLES,
   host: { role: 'status', '[attr.data-size]': 'size()', '[attr.data-variant]': 'variant()' },
 })
 export class JuiceSpinner {
@@ -191,7 +196,9 @@ export class JuiceSpinner {
     }
     <ng-content />
   `,
-  ...COMMON,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styles: STYLES,
   host: { class: 'juice-state' },
 })
 export class JuiceEmptyState {
@@ -205,7 +212,9 @@ export class JuiceEmptyState {
   selector: 'juice-loading-state',
   imports: [JuiceSpinner],
   template: `<juice-spinner [label]="label()" /><p class="juice-state__text" aria-hidden="true">{{ label() }}</p>`,
-  ...COMMON,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styles: STYLES,
   host: { class: 'juice-state' },
 })
 export class JuiceLoadingState {
@@ -223,7 +232,9 @@ export class JuiceLoadingState {
     }
     <button juiceButton variant="secondary" (click)="retry.emit()">{{ retryLabel() }}</button>
   `,
-  ...COMMON,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styles: STYLES,
   host: { class: 'juice-state juice-state--error', role: 'alert' },
 })
 export class JuiceErrorState {
