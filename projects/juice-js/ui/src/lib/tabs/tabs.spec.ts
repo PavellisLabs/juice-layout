@@ -117,6 +117,22 @@ describe('JuiceTabs', () => {
     expect(list().dataset['juiceScroll']).toBe('x');
   });
 
+  it('a tab the arrows focus scrolls into view clear of the edge fade, not only the selected one', async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+    const list = el().querySelector<HTMLElement>('[role=tablist]')!;
+    f.componentInstance.width.set(200);
+    f.detectChanges();
+    await frame();
+    const tabs = [...el().querySelectorAll<HTMLElement>('[role=tab]')];
+    const last = tabs[tabs.length - 1];
+    last.focus();
+    await frame();
+    const fade = parseFloat(getComputedStyle(list).scrollPaddingInlineEnd);
+    expect(fade).toBeGreaterThan(0);
+    expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(list.getBoundingClientRect().right + 1);
+    expect(last.getAttribute('aria-selected')).toBe('false');
+  });
+
   it('keeps 24px targets with a mouse and 44px with touch', async () => {
     expectTargetsAtLeast(el(), 24);
     await withPointer('touch', () => expectTargetsAtLeast(el(), 44));
