@@ -45,7 +45,7 @@ export class JuiceTab {
   imports: [JuiceRovingFocus, JuiceRovingItem],
   template: `
     <div #list class="juice-tabs__list" role="tablist" data-juice-scroll="x" [attr.aria-label]="label()" juiceRovingFocus [activeIndex]="index()"
-      [class.juice-tabs__list--more-start]="more().start" [class.juice-tabs__list--more-end]="more().end" (scroll)="measure()">
+      [class.juice-tabs__list--more-start]="more().start" [class.juice-tabs__list--more-end]="more().end" (scroll)="measure()" (focusin)="reveal($event)">
       @for (tab of tabs(); track tab.value(); let i = $index) {
         <button #tab type="button" role="tab" class="juice-tabs__tab" juiceRovingItem [id]="tab.tabId"
           [attr.aria-selected]="i === index()" [attr.aria-controls]="tab.panelId" (click)="selected.set(tab.value())">{{ tab.label() }}</button>
@@ -57,6 +57,8 @@ export class JuiceTab {
     juice-tabs { display: block; min-width: 0; }
     .juice-tabs__list {
       display: flex; overflow-x: auto; scrollbar-width: none; border-block-end: 1px solid var(--juice-tabs-border);
+      /* A tab scrolled into view lands clear of the edge fade. */
+      scroll-padding-inline: 2rem;
     }
     .juice-tabs__list::-webkit-scrollbar { display: none; }
     .juice-tabs__list--more-start { mask-image: linear-gradient(to right, transparent, #000 2rem); }
@@ -103,6 +105,11 @@ export class JuiceTabs {
       observer.observe(this.list().nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  /** The focused tab (the arrow keys move the focus, not the selection) scrolls into view too. */
+  protected reveal(event: FocusEvent): void {
+    (event.target as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   protected measure(): void {
