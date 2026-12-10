@@ -112,7 +112,7 @@ class ProbeDetail {
         <juice-page variant="workspace">
           <header juicePageHeader><h1>Trace</h1></header>
           <juice-detail-layout [(detailOpen)]="open" mainLabel="Spans" detailLabel="Span detail" (detailClosed)="closed = closed + 1">
-            <div juiceDetailMain style="height: 3000px"><button type="button" class="opener" (click)="open.set(true)">Open</button></div>
+            <div juiceDetailMain style="height: 3000px"><button type="button" class="opener" (click)="open.set(true)">Open</button><button type="button" class="opener-b" (click)="open.set(true)">Open B</button></div>
             <ng-template juiceDetail><probe-detail /></ng-template>
           </juice-detail-layout>
         </juice-page>
@@ -218,6 +218,21 @@ describe('JuiceDetailLayout', () => {
     fixture.componentInstance.open.set(false);
     await settle(fixture);
     expect(document.activeElement).toBe(opener);
+  });
+
+  it('returns the focus to the latest opener: A opens, B is selected while open, closing lands on B', async () => {
+    el().querySelector<HTMLButtonElement>('.opener')!.focus();
+    fixture.componentInstance.open.set(true);
+    await settle(fixture);
+    const b = el().querySelector<HTMLButtonElement>('.opener-b')!;
+    b.focus();
+    b.click();
+    await settle(fixture);
+    el().querySelector<HTMLButtonElement>('.in-detail')!.focus();
+    key(document.activeElement!, 'Escape');
+    await settle(fixture);
+    expect(fixture.componentInstance.open()).toBeFalse();
+    expect(document.activeElement).toBe(b);
   });
 
   it('keeps the view and its scroll position from drawer back to split', async () => {
