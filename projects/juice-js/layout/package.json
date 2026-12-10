@@ -42,6 +42,9 @@
     },
     "./page-header": {
       "sass": "./styles/_page-header.scss"
+    },
+    "./testing/layout-check.mjs": {
+      "default": "./testing/layout-check.mjs"
     }
   }
 }

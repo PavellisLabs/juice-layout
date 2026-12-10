@@ -58,6 +58,8 @@ export class JuiceTable {
   host: {
     role: 'region',
     tabindex: '0',
+    // The layout contract (layout README "Layout"): a named region that may scroll both ways.
+    'data-juice-scroll': 'both',
     '[attr.aria-label]': 'label()',
     '[class.juice-table-scroll--sticky-first]': 'stickyFirst()',
   },

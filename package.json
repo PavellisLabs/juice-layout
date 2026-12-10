@@ -24,7 +24,7 @@
     "test": "ng test --watch=false --browsers=ChromeHeadless --code-coverage",
     "lint": "nx run-many -t lint",
     "build:libs": "nx run-many -t build --exclude=app",
-    "test:tools": "node --test \"tools/**/*.test.mjs\"",
+    "test:tools": "node --test \"tools/**/*.test.mjs\" \"projects/storybook/tools/*.test.mjs\" \"projects/juice-js/layout/testing/*.test.mjs\"",
     "check:no-material": "node tools/check-no-material.mjs",
     "storybook": "node projects/juice-js/design-tokens/build.mjs && ng run storybook:storybook",
     "build-storybook": "nx run storybook:build-storybook",

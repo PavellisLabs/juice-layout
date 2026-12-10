@@ -10,6 +10,11 @@
       "input": "./styles",
       "output": "./styles"
     },
-    "MIGRATION.md"
+    "MIGRATION.md",
+    {
+      "glob": "layout-check.mjs",
+      "input": "./testing",
+      "output": "./testing"
+    }
   ]
 }
