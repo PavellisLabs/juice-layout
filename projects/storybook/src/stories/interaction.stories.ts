@@ -59,8 +59,8 @@ function panel(theme: 'light' | 'dark'): string {
   }).join('\n');
   return `<section class="ix-panel" data-theme="${theme}" aria-label="${name} theme">
     <h3 class="ix-title">${name}</h3>
-    <table class="ix-tokens" tabindex="0" aria-label="Interaction tokens"><thead><tr><th>Token</th><th>Swatch</th><th>Contrast</th><th>Use</th></tr></thead><tbody>${tokens}</tbody></table>
-    <div class="ix-grid"><span></span>${STATES.map((s) => `<span class="ix-h">${s}</span>`).join('')}
+    <table class="ix-tokens" data-juice-scroll="x" tabindex="0" aria-label="Interaction tokens"><thead><tr><th>Token</th><th>Swatch</th><th>Contrast</th><th>Use</th></tr></thead><tbody>${tokens}</tbody></table>
+    <div class="ix-grid" data-juice-scroll="x"><span></span>${STATES.map((s) => `<span class="ix-h">${s}</span>`).join('')}
       ${rows}
     </div>
     <div class="ix-h ix-open-h">Dropdown: keyboard highlight on South America, United States selected</div>
