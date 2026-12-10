@@ -19,8 +19,17 @@ test('container_lg_960_generated_to_css_scss_ts', async () => {
   const js = await import(pathToFileURL(join(out, 'js/breakpoints.mjs')).href);
   assert.equal(js.JUICE_CONTAINER_BREAKPOINTS.lg, 960);
   assert.ok(readFileSync(join(out, 'js/breakpoints.d.ts'), 'utf8').includes('readonly lg: 960'));
-  assert.match(readFileSync(join(out, 'scss', '_index.scss'), 'utf8'), /lg:\s*960px/);
+  assert.match(readFileSync(join(out, 'scss', '_breakpoints.scss'), 'utf8'), /lg:\s*60em/);
   assert.match(readFileSync(resolve(pkgDir, '../ui/src/lib/responsive/breakpoints.ts'), 'utf8'), /lg: 960/);
+});
+
+test('container_detail_split_900_generated_quoted_where_ts_needs_it', async () => {
+  assert.equal(CONTAINER_BREAKPOINTS['detail-split'], 900);
+  const js = await import(pathToFileURL(join(out, 'js/breakpoints.mjs')).href);
+  assert.equal(js.JUICE_CONTAINER_BREAKPOINTS['detail-split'], 900);
+  assert.ok(readFileSync(join(out, 'js/breakpoints.d.ts'), 'utf8').includes("readonly 'detail-split': 900"));
+  assert.match(readFileSync(join(out, 'scss', '_breakpoints.scss'), 'utf8'), /detail-split:\s*56\.25em/);
+  assert.match(readFileSync(resolve(pkgDir, '../ui/src/lib/responsive/breakpoints.ts'), 'utf8'), /'detail-split': 900/);
 });
 
 test('page_detail_callout_tokens_resolve', () => {
