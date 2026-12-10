@@ -41,7 +41,7 @@ export class JuiceDetail {
     '[class.juice-detail-layout--split]': 'split()',
   },
   template: `
-    <juice-scroll-region class="juice-detail-layout__main" [label]="mainLabel()"><ng-content select="[juiceDetailMain]" /></juice-scroll-region>
+    <juice-scroll-region class="juice-detail-layout__main" [label]="mainLabel()" (focusin)="noteOpener($event)"><ng-content select="[juiceDetailMain]" /></juice-scroll-region>
     <juice-scroll-region #splitRegion class="juice-detail-layout__detail" [label]="detailLabel()" [hidden]="!split()"
       (keydown.escape)="close()"><ng-container #splitHost /></juice-scroll-region>
     <juice-side-panel side="end" [label]="detailLabel()" [open]="drawerOpen()" (closed)="close()">
@@ -102,7 +102,7 @@ export class JuiceDetailLayout {
       }
     });
     effect(() => {
-      // The opener: what had the focus when the detail opened.
+      // The opener: the latest control focused in the main pane (span B selected while A's detail is open), else what had the focus as it opened.
       if (this.detailOpen()) untracked(() => (this.opener ??= this.document.activeElement as HTMLElement | null));
       else if (this.opener) afterNextRender(() => this.restoreFocus(), { injector: this.injector });
     });
@@ -117,6 +117,10 @@ export class JuiceDetailLayout {
   protected close(): void {
     this.detailOpen.set(false);
     this.detailClosed.emit();
+  }
+
+  protected noteOpener(event: FocusEvent): void {
+    this.opener = event.target as HTMLElement;
   }
 
   /** Back to what opened the detail, when the focus was in it (or lost with it) as it closed. */
