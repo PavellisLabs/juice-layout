@@ -201,6 +201,7 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | --- | --- | --- |
 | sm | 480 | `@container (width >= 30em)` |
 | md | 768 | `@container (width >= 48em)` |
+| lg | 960 | `@container (width >= 60em)` |
 
 ## Tier 3: component tokens (each defaults to a Tier 2 token)
 
@@ -510,6 +511,18 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-panel-padding` | `var(--juice-space-4)` |
 | `--juice-panel-header-bg` | `var(--juice-color-surface)` |
 | `--juice-panel-resize-handle` | `var(--juice-color-border-strong)` |
+| `--juice-page-padding-block-start` | `var(--juice-space-3)` |
+| `--juice-page-padding-inline` | `var(--juice-space-5)` |
+| `--juice-page-padding-block-end` | `var(--juice-space-10)` |
+| `--juice-page-gap` | `var(--juice-space-3)` |
+| `--juice-page-header-bg` | `var(--juice-color-bg)` |
+| `--juice-detail-width` | `clamp(20rem, 35%, 30rem)` |
+| `--juice-detail-gap` | `var(--juice-space-3)` |
+| `--juice-detail-pane-min-block-size` | `20rem` |
+| `--juice-callout-max-block-size` | `min(40cqb, 20rem)` |
+| `--juice-callout-bg` | `var(--juice-color-surface)` |
+| `--juice-callout-border` | `var(--juice-color-border)` |
+| `--juice-callout-radius` | `var(--juice-radius-lg)` |
 
 ## Compat: layout 2.x `--juice-*` names
 

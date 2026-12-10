@@ -94,6 +94,14 @@ export class JuiceTooltip {
   private overBubble = false;
   private pressShownAt = 0;
   private readonly visible = signal(false);
+  /** For a host directive (JuiceTruncate): text read only when the tooltip is about to show, used when `juiceTooltip` is empty. Not a description. */
+  overflowText: (() => string) | null = null;
+  private readonly onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && this.visible()) {
+      e.stopPropagation();
+      this.hide();
+    }
+  };
 
   constructor() {
     effect(() => {
@@ -107,13 +115,6 @@ export class JuiceTooltip {
         else this.bubble?.instance.text.set(this.described);
       });
     });
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && this.visible()) {
-        e.stopPropagation();
-        this.hide();
-      }
-    };
-    this.doc.addEventListener('keydown', onKey, true);
     // A long-press to read the tooltip must not also press the control: swallow the click that follows its release.
     const onClick = (e: MouseEvent) => {
       if (!this.pressShownAt) return;
@@ -128,7 +129,7 @@ export class JuiceTooltip {
     // Else iOS shows its context menu over the tooltip on a long-press.
     this.host.style.setProperty('-webkit-touch-callout', 'none');
     inject(DestroyRef).onDestroy(() => {
-      this.doc.removeEventListener('keydown', onKey, true);
+      this.doc.removeEventListener('keydown', this.onKey, true);
       this.host.removeEventListener('click', onClick, true);
       this.clearTimers();
       if (this.described) this.describer.removeDescription(this.host, this.described);
@@ -138,7 +139,7 @@ export class JuiceTooltip {
 
   private show(): void {
     this.clearTimers();
-    const text = this.described;
+    const text = this.described || this.overflowText?.() || '';
     if (!text || this.visible()) return;
     if (!this.ref) {
       const position = this.overlay.position().flexibleConnectedTo(this.host)
@@ -158,6 +159,8 @@ export class JuiceTooltip {
     this.bubble!.changeDetectorRef.detectChanges();
     this.ref.updatePosition();
     this.visible.set(true);
+    // Escape listens only while shown: a table of truncated cells must not add a document listener per cell.
+    this.doc.addEventListener('keydown', this.onKey, true);
   }
 
   private hide(): void {
@@ -166,6 +169,7 @@ export class JuiceTooltip {
     this.bubble = null;
     this.overBubble = false;
     this.visible.set(false);
+    this.doc.removeEventListener('keydown', this.onKey, true);
   }
 
   protected schedule(show: boolean, delay: number): void {

@@ -29,6 +29,7 @@ export { JuiceSegment, JuiceSegmented } from './lib/segmented/segmented';
 export { JuicePaginator } from './lib/paginator/paginator';
 export type { JuicePageEvent } from './lib/paginator/paginator';
 export { JuiceTooltip } from './lib/tooltip/tooltip';
+export { JuiceTruncate } from './lib/truncate/truncate';
 export type { JuiceTooltipPosition } from './lib/tooltip/tooltip';
 export { JuiceCount } from './lib/count/count';
 export type { JuiceCountTone } from './lib/count/count';

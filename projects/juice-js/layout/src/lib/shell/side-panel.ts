@@ -115,7 +115,8 @@ export class JuiceSidePanel {
     const active = this.doc.activeElement;
     this.returnTo = active instanceof HTMLElement && active !== this.doc.body ? active : null;
     this.trap = this.traps.create(el);
-    this.trap.focusInitialElementWhenReady().then(found => { if (!found) el.focus(); });
+    // No scroll: content moved in (a detail layout switching to its drawer) keeps its scroll position.
+    this.trap.focusInitialElementWhenReady({ preventScroll: true }).then(found => { if (!found) el.focus({ preventScroll: true }); });
   }
 
   private deactivate(): void {

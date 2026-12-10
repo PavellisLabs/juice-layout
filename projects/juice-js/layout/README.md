@@ -67,6 +67,32 @@ and writes `IS_DARK_MODE` and `JUICE_PALETTE`, so a 2.x app on the same origin a
 Styling: each part reads the tier 3 tokens, such as `--juice-header-height`, `--juice-header-bg`, `--juice-sidebar-width`,
 `--juice-sidebar-collapsed-width`, `--juice-sidebar-item-active-bg` and `--juice-panel-*`. Override them on `:root`.
 
+## Layout
+
+One rule: **the shell content (`.juice-shell__content`) is the only page scroll.** A page never sets its own height (`100%`, `vh`), never
+clips itself and never scrolls sideways. The shell content is a size container named `juice-content`, so `100cqb` is the visible content
+height, without the header or the bottom nav.
+
+| Part | Use |
+|---|---|
+| `<juice-page variant="document\|workspace" [stickyHeader]>` | a routed page's frame: padding and gap from `--juice-page-*`, a column that never widens the content. `document` (lists, forms, tabs): the page scrolls. Mark a `div` (or `<juice-page-header>`) as `[juicePageHeader]`: a `<header>` there is a banner landmark inside the main one. `workspace` (a trace, a topology): the `[juicePageHeader]` sticks, and its height is published as `--juice-page-header-block-size` and as the shell content's `scroll-padding-top` |
+| `<juice-detail-layout [(detailOpen)] mainLabel detailLabel (detailClosed)>` | `[juiceDetailMain]` and an `<ng-template juiceDetail>`, side by side when the layout itself is at least 960 px wide (`lg`, its own width: an open sidebar counts), else the detail opens in a drawer (a sheet on a phone). From a 768 px content width it fills the content below the sticky header; narrower, the panes flow. The detail is rendered once while open: a switch between split and drawer keeps its state and scroll position |
+| `<juice-scroll-region label axis="y\|x\|both">` | a named box that scrolls on its own: `role=region`, its `label` as the name, `data-juice-scroll` set to its axis, a tab stop only while it overflows |
+| `<juice-callout [(open)] tone="info\|warn\|bad" label>` | a collapsible note (findings, related logs): the `[juiceCalloutSummary]` line always shows; the body is a y scroll region capped at `--juice-callout-max-block-size` |
+| `[juiceTruncate]` (`@juice-js/ui`) | one line cut with an ellipsis; the full text in a tooltip on hover or focus, only when cut. Never truncate in code |
+
+What may scroll inside the page, and nothing else: a region marked `data-juice-scroll` (`x`, `y` or `both`), named (`aria-label` or
+`aria-labelledby`). `juice-table-scroll` (both) and the tab strip (x) carry the mark already. Wheel scrolling chains to the page at a
+region's ends (no `overscroll-behavior: contain`).
+
+Rows that hold a name, a bar and a value (a waterfall, a breakdown) are a grid of `minmax(0, var(--label-share, 40%)) minmax(0, 1fr)
+max-content`, the value right-aligned with tabular numbers (`juiceNum`). No text is placed absolutely in a track; a bar's left is
+`min(offset, 100 - width)`; axis labels: the first start-aligned, the last end-aligned (a 100% tick), the middle ones centred.
+
+The check: `layoutViolations(document)` from `@juice-js/layout/testing/layout-check.mjs` lists the page scrolling sideways, unmarked
+sideways overflow, unnamed scroll regions and controls cut by their container. Storybook's responsive check runs it on every story at
+320 to 1440 px; an app's e2e can pass its source to `page.evaluate`.
+
 ## Side menu
 
 The menu comes from `MenuService` (`@juice-js/core`). Groups open on their pages, also pages kept out of the menu (`inMenu: false`),

@@ -14,7 +14,7 @@ body {
 }
 
 // The CDK dialogs the shell opens (the page switcher, the profile): the panel brings the surface.
-.juice-dialog-panel { max-height: calc(100vh - 2rem); }
+.juice-dialog-panel { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
 .juice-page-switcher-panel .cdk-dialog-container {
   overflow: hidden;
   border: 1px solid var(--juice-panel-border);
