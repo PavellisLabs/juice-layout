@@ -39,7 +39,11 @@ export class JuicePageHeaderSlot {
       position: sticky; inset-block-start: 0; z-index: 2; background: var(--juice-page-header-bg);
       /* The header covers the page's top padding while it sticks, so content never shows above it. */
       margin-block-start: calc(-1 * var(--juice-page-padding-block-start)); padding-block-start: var(--juice-page-padding-block-start);
+      border-block-end: 1px solid var(--juice-color-border);
     }
+    /* The detail layout fills the visible content below the header; bottom padding would add scroll range it doesn't count,
+       and at the end of it the header would cover the panes' tops. */
+    .juice-page--workspace { padding-block-end: 0; }
   `,
 })
 export class JuicePage {

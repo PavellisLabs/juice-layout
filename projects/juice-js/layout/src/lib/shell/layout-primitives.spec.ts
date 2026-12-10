@@ -140,17 +140,17 @@ describe('JuiceDetailLayout', () => {
 
   afterEach(() => fixture.destroy());
 
-  it('detail_layout_splits_at_960_of_own_width_not_viewport', async () => {
+  it('detail_layout_splits_at_900_of_own_width_not_viewport', async () => {
     fixture.componentInstance.open.set(true);
-    // 1040px wide less the page padding: at least 960 of its own.
-    fixture.componentInstance.width.set(1040);
-    await settle(fixture);
-    expect(layout().getBoundingClientRect().width).toBeGreaterThanOrEqual(960);
-    expect(layout().classList).toContain('juice-detail-layout--split');
-    // The same viewport, a wider sidebar beside it: under 960 of its own, so a drawer.
+    // 980px wide less the sidebar and the page padding: at least 900 of its own (a 1024 px laptop splits).
     fixture.componentInstance.width.set(980);
     await settle(fixture);
-    expect(layout().getBoundingClientRect().width).toBeLessThan(960);
+    expect(layout().getBoundingClientRect().width).toBeGreaterThanOrEqual(900);
+    expect(layout().classList).toContain('juice-detail-layout--split');
+    // 900 px as a whole is under 900 of its own: a drawer.
+    fixture.componentInstance.width.set(900);
+    await settle(fixture);
+    expect(layout().getBoundingClientRect().width).toBeLessThan(900);
     expect(layout().classList).not.toContain('juice-detail-layout--split');
     expect(document.querySelector('.juice-side-panel__panel [role=region][aria-label="Span detail"]')).toBeTruthy();
   });
@@ -198,6 +198,28 @@ describe('JuiceDetailLayout', () => {
     expect(destroyed).toBe(1);
   });
 
+  it('in split mode too, Escape closes the detail and the focus returns to the opener, as does closing it from inside', async () => {
+    const opener = el().querySelector<HTMLButtonElement>('.opener')!;
+    opener.focus();
+    fixture.componentInstance.open.set(true);
+    await settle(fixture);
+    expect(layout().classList).toContain('juice-detail-layout--split');
+    el().querySelector<HTMLButtonElement>('.in-detail')!.focus();
+    key(document.activeElement!, 'Escape');
+    await settle(fixture);
+    expect(fixture.componentInstance.open()).toBeFalse();
+    expect(fixture.componentInstance.closed).toBe(1);
+    expect(document.activeElement).toBe(opener);
+
+    // A Close button in the detail sets detailOpen false: the focus goes back too, not to the body.
+    opener.click();
+    await settle(fixture);
+    el().querySelector<HTMLButtonElement>('.in-detail')!.focus();
+    fixture.componentInstance.open.set(false);
+    await settle(fixture);
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('keeps the view and its scroll position from drawer back to split', async () => {
     fixture.componentInstance.width.set(800);
     fixture.componentInstance.open.set(true);
@@ -210,7 +232,7 @@ describe('JuiceDetailLayout', () => {
     expect(destroyed).toBe(0);
   });
 
-  it('detail_rapid_resize_across_960_20x_leaves_one_instance_no_leaked_trap', async () => {
+  it('detail_rapid_resize_across_900_20x_leaves_one_instance_no_leaked_trap', async () => {
     const before = anchors();
     fixture.componentInstance.open.set(true);
     for (let i = 0; i < 20; i++) {
@@ -305,6 +327,16 @@ describe('JuiceCallout', () => {
     const summary = el().querySelector<HTMLElement>('summary')!;
     expect(summary.textContent).toContain('Findings · 40');
     expect(summary.getBoundingClientRect().height).toBeGreaterThan(0);
+  });
+
+  it('says its tone with an icon and in words, not the border colour alone, at the target size', () => {
+    const summary = el().querySelector<HTMLElement>('summary')!;
+    expect(el().querySelector('juice-callout')!.getAttribute('role')).toBe('note');
+    expect(summary.querySelector('juice-icon')).toBeTruthy();
+    expect(summary.querySelector('[data-icon-fallback]')).toBeNull();
+    expect(summary.querySelector('.juice-visually-hidden')!.textContent).toBe('Warning:');
+    const target = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--juice-target-size')) || 24;
+    expect(summary.getBoundingClientRect().height).toBeGreaterThanOrEqual(target);
   });
 
   it('callout_body_capped_at_max_block_size_scrolls_named', async () => {

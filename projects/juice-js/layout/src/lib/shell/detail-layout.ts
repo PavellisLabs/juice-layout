@@ -2,9 +2,12 @@ import {
   ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, EmbeddedViewRef, Injector, TemplateRef, ViewContainerRef,
   ViewEncapsulation, afterNextRender, computed, contentChild, effect, inject, input, model, output, signal, untracked, viewChild,
 } from '@angular/core';
-import { JUICE_CONTAINER_BREAKPOINTS } from '@juice-js/ui';
+import { DOCUMENT } from '@angular/common';
 import { JuiceScrollRegion } from './scroll-region';
 import { JuiceSidePanel } from './side-panel';
+
+/** The layout's own width from which the detail sits beside the main pane: a 1024 px laptop splits, a tablet gets the drawer. */
+const SPLIT_MIN_WIDTH = 900;
 
 /** The detail pane's content: `<ng-template juiceDetail>…</ng-template>`. */
 @Directive({ selector: 'ng-template[juiceDetail]' })
@@ -13,7 +16,7 @@ export class JuiceDetail {
 }
 
 /**
- * A main pane and a detail pane (layout README "Layout"): side by side when the layout itself is at least the `lg` container step wide
+ * A main pane and a detail pane (layout README "Layout"): side by side when the layout itself is at least 900 px wide
  * (its own width, not the viewport: an open sidebar counts), else the detail opens as a drawer (`juice-side-panel`, a sheet on a phone).
  * Both panes are named y scroll regions. From the tablet step up the layout fills the visible content below a sticky page header; below
  * it the panes flow and only the page scrolls.
@@ -39,8 +42,9 @@ export class JuiceDetail {
   },
   template: `
     <juice-scroll-region class="juice-detail-layout__main" [label]="mainLabel()"><ng-content select="[juiceDetailMain]" /></juice-scroll-region>
-    <juice-scroll-region #splitRegion class="juice-detail-layout__detail" [label]="detailLabel()" [hidden]="!split()"><ng-container #splitHost /></juice-scroll-region>
-    <juice-side-panel side="end" [label]="detailLabel()" [open]="drawerOpen()" (closed)="onDrawerClosed()">
+    <juice-scroll-region #splitRegion class="juice-detail-layout__detail" [label]="detailLabel()" [hidden]="!split()"
+      (keydown.escape)="close()"><ng-container #splitHost /></juice-scroll-region>
+    <juice-side-panel side="end" [label]="detailLabel()" [open]="drawerOpen()" (closed)="close()">
       <juice-scroll-region #drawerRegion class="juice-detail-layout__drawer" [label]="detailLabel()"><ng-container #drawerHost /></juice-scroll-region>
     </juice-side-panel>
   `,
@@ -64,11 +68,11 @@ export class JuiceDetailLayout {
   readonly detailOpen = model(false);
   readonly mainLabel = input.required<string>();
   readonly detailLabel = input.required<string>();
-  /** The drawer closed itself: Escape or the backdrop. */
+  /** The detail closed itself: Escape (in either mode) or the drawer's backdrop. */
   readonly detailClosed = output<void>();
 
   private readonly width = signal(0);
-  readonly mode = computed<'split' | 'drawer'>(() => (this.width() >= JUICE_CONTAINER_BREAKPOINTS.lg ? 'split' : 'drawer'));
+  readonly mode = computed<'split' | 'drawer'>(() => (this.width() >= SPLIT_MIN_WIDTH ? 'split' : 'drawer'));
   protected readonly split = computed(() => this.detailOpen() && this.mode() === 'split');
   protected readonly drawerOpen = computed(() => this.detailOpen() && this.mode() === 'drawer');
 
@@ -80,6 +84,8 @@ export class JuiceDetailLayout {
   private view: EmbeddedViewRef<unknown> | null = null;
   /** The detail's scroll position, kept as it scrolls: a pane being hidden reads 0. */
   private detailTop = 0;
+  private opener: HTMLElement | null = null;
+  private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -96,6 +102,11 @@ export class JuiceDetailLayout {
       }
     });
     effect(() => {
+      // The opener: what had the focus when the detail opened.
+      if (this.detailOpen()) untracked(() => (this.opener ??= this.document.activeElement as HTMLElement | null));
+      else if (this.opener) afterNextRender(() => this.restoreFocus(), { injector: this.injector });
+    });
+    effect(() => {
       const template = this.detail()?.template;
       const target = this.split() ? this.splitHost() : this.drawerOpen() ? this.drawerHost() : null;
       untracked(() => this.place(template ?? null, target));
@@ -103,9 +114,18 @@ export class JuiceDetailLayout {
     this.destroyRef.onDestroy(() => this.view?.destroy());
   }
 
-  protected onDrawerClosed(): void {
+  protected close(): void {
     this.detailOpen.set(false);
     this.detailClosed.emit();
+  }
+
+  /** Back to what opened the detail, when the focus was in it (or lost with it) as it closed. */
+  private restoreFocus(): void {
+    const opener = this.opener;
+    this.opener = null;
+    const active = this.document.activeElement;
+    const inDetail = !active || active === this.document.body || [this.splitRegion(), this.drawerRegion()].some(r => r.nativeElement.contains(active));
+    if (inDetail && opener?.isConnected) opener.focus();
   }
 
   /** Creates the detail view in `target`, moves it there with its scroll position, or destroys it when closed. */
