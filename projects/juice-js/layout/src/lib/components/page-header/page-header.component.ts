@@ -16,7 +16,8 @@ export interface PageCrumb { label: string; link?: readonly unknown[] | string }
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   host: { '[attr.title]': 'null' },   // the input is named like the HTML attribute: a static title="…" must not stay on the host as a native tooltip
-  template: `<header class="jc-page-header">
+  // A div, not a header: inside the content a header would be a second banner landmark (axe landmark-banner-is-top-level).
+  template: `<div class="jc-page-header">
     @for (c of crumbs(); track $index) {
       @if (c.link) { <a class="jc-crumb" [routerLink]="$any(c.link)">{{ c.label }}</a> } @else { <span class="jc-crumb">{{ c.label }}</span> }
       <span class="jc-crumb-sep" aria-hidden="true">›</span>
@@ -25,7 +26,7 @@ export interface PageCrumb { label: string; link?: readonly unknown[] | string }
     @if (subtitle()) { <span class="jc-muted jc-page-subtitle">{{ subtitle() }}</span> }
     <span class="jc-spacer"></span>
     <ng-content />
-  </header>`,
+  </div>`,
 })
 export class PageHeader {
   readonly title = input.required<string>();

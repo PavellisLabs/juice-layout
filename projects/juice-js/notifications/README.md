@@ -33,6 +33,10 @@ export class AppModule {}
 
 Standalone apps use `provideNotifications({ apiUrl })` and put `<juice-notification-bell>` (or `<juice-inbox-panel>`) in their own toolbar.
 
+The bell opens the inbox as a modal drawer at the end edge, under the header and the rest of the height (`--juice-drawer-width`, 27.5rem),
+over a light scrim (`--juice-drawer-scrim`); full screen on a phone. It is `JuiceDialog` with `placement: 'end'`: the focus goes to the
+inbox's heading, Escape, the close button or the scrim close it, and the focus returns to the bell.
+
 - **The token:** list the API in `AuthModuleConfig.allowedUrls`, so `@juice-js/auth`'s interceptor sends the token with REST calls. The hub
   takes it from `OAuthService` (or `accessToken` in the configuration).
 - **The tenant:** the API routes by the tenant's id (a GUID). It is the access token's `platform_tenant` claim unless `tenantId` says
@@ -54,7 +58,7 @@ property, on `:root` or under your dark-mode selector:
 | `--juice-inbox-chosen`, `--juice-inbox-chosen-bg` | your choice on an actionable item | the Accent badge pair |
 | `--juice-inbox-ok`, `--juice-inbox-ok-bg` | a closed request's outcome | the Healthy badge pair |
 | `--juice-inbox-urgent` | a high or critical item's edge, errors | `--juice-color-bad` |
-| `--juice-inbox-muted` | times, bodies | `--juice-color-text-muted` |
+| `--juice-inbox-muted` | times, bodies, a resolved or cancelled item's title | `--juice-color-text-muted` |
 | `--juice-inbox-divider` | between items | `--juice-color-border` |
 | `--juice-inbox-off-bg` | a cancelled outcome | the Neutral badge background |
 

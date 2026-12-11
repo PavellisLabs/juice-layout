@@ -3,14 +3,15 @@
   "name": "storybook",
   "root": "projects/storybook",
   "tags": [
-    "scope:shared",
+    "scope:app",
     "type:app"
   ],
   "implicitDependencies": [
     "@juice-js/design-tokens",
     "@juice-js/icons",
     "@juice-js/ui",
-    "@juice-js/layout"
+    "@juice-js/layout",
+    "@juice-js/notifications"
   ],
   "targets": {
     "build-storybook": {

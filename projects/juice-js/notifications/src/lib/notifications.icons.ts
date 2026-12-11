@@ -1,6 +1,6 @@
 import { Provider } from '@angular/core';
 import { JUICE_ICONS, JuiceIconSet } from '@juice-js/icons';
-import { Archive, BadgeCheck, Ban, Bell, BellRing, Check, CheckCheck, CircleCheck, Link, Mail, MailOpen, Plus, Trash2, X } from 'lucide';
+import { Archive, BadgeCheck, Ban, Bell, BellRing, Check, CheckCheck, CircleCheck, Link, Mail, MailOpen, OctagonAlert, Plus, Trash2, TriangleAlert, X } from 'lucide';
 
 /** Lucide icons under the Material names the templates use. */
 export const NOTIFICATIONS_ICONS: JuiceIconSet = {
@@ -18,6 +18,8 @@ export const NOTIFICATIONS_ICONS: JuiceIconSet = {
   add: Plus,
   verified: BadgeCheck,
   link: Link,
+  warning: TriangleAlert,
+  error: OctagonAlert,
 };
 
 /** On the components themselves, so they draw whatever icons the host registers. */

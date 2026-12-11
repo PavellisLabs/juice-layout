@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, inject, input, output } from '@angular/core';
 import { JuiceIcon } from '@juice-js/icons';
-import { JuiceButton, JuiceIconButton, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden } from '@juice-js/ui';
+import { JuiceBadge, JuiceButton, JuiceIconButton, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InboxService } from '../../inbox.service';
 import { InboxItem, canAcknowledge, canAct, chosenAction } from '../../models';
@@ -13,7 +13,7 @@ let nextTitle = 0;
 @Component({
   selector: 'juice-inbox-panel',
   standalone: true,
-  imports: [DatePipe, JuiceButton, JuiceIconButton, JuiceIcon, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden, TranslatePipe],
+  imports: [DatePipe, JuiceBadge, JuiceButton, JuiceIconButton, JuiceIcon, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden, TranslatePipe],
   providers: NOTIFICATIONS_ICON_PROVIDERS,
   templateUrl: './inbox-panel.component.html',
   styleUrl: './inbox-panel.component.scss',
@@ -24,7 +24,7 @@ export class InboxPanelComponent {
 
   readonly followLinks = input(true);
   readonly opened = output<InboxItem>();
-  /** A close button in the header (full screen on a phone). */
+  /** A close button in the header, and the panel fills its container (the bell's drawer, full screen on a phone). */
   readonly closable = input(false, { transform: booleanAttribute });
   readonly closed = output<void>();
 
@@ -60,7 +60,12 @@ export class InboxPanelComponent {
     void this.inbox.acknowledge(item);
   }
 
-  /** How long ago, short ("5 min. ago", "yesterday"), in the page's language; the exact time is the element's title. */
+  /** Settled: its correlation is resolved or cancelled. Shown quieter than an open item, read or not. */
+  settled(item: InboxItem): boolean {
+    return item.correlation?.state === 'resolved' || item.correlation?.state === 'cancelled';
+  }
+
+  /** How long ago, narrow ("5m ago", "yesterday"), in the page's language; the exact time is the element's title. */
   ago(at: string, now = Date.now()): string {
     const seconds = Math.round((new Date(at).getTime() - now) / 1000);
     if (Number.isNaN(seconds)) {
@@ -81,7 +86,7 @@ export class InboxPanelComponent {
     ['year', 365 * 86400], ['month', 30 * 86400], ['week', 7 * 86400], ['day', 86400], ['hour', 3600], ['minute', 60],
   ];
   private readonly relative = new Intl.RelativeTimeFormat(document.documentElement.lang || navigator.language || undefined,
-    { numeric: 'auto', style: 'short' });
+    { numeric: 'auto', style: 'narrow' });
 
   readonly canAct = canAct;
   readonly canAcknowledge = canAcknowledge;

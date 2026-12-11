@@ -27,7 +27,7 @@ describe('InboxPanelComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
 
     expect(Array.from(element.querySelectorAll('[juiceSegment]')).map((t) => t.textContent!.replace(/\s+/g, ' ').trim()))
-      .toEqual(['All1', 'Approval1', 'General']); // the count is its own badge
+      .toEqual(['All 1', 'Approval 1', 'General 0']); // every group shows its count, none too
     const rows = element.querySelectorAll('.inbox-item');
     expect(rows.length).toBe(2);
     expect(rows[0].classList).toContain('unread');

@@ -395,6 +395,8 @@ export const COMPONENTS = {
   header: {
     bg: c('surface'), fg: c('text'), border: c('border'), height: '3.5rem', 'padding-x': 'var(--juice-space-4)',
   },
+  // A side drawer (the inbox): docked to the end edge under the header, over the page behind a light scrim.
+  drawer: { width: '27.5rem', scrim: `color-mix(in srgb, ${c('overlay')} 30%, transparent)` },
   panel: {
     bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-2)', radius: 'var(--juice-radius-lg)',
     padding: 'var(--juice-space-4)', 'header-bg': c('surface'), 'resize-handle': c('border-strong'),
@@ -403,7 +405,7 @@ export const COMPONENTS = {
   },
   // The layout frame (layout README "Layout"): the page's padding, the detail pane's width, a callout's cap before it scrolls.
   page: {
-    'padding-block-start': 'var(--juice-space-3)', 'padding-inline': 'var(--juice-space-5)', 'padding-block-end': 'var(--juice-space-10)',
+    'padding-block-start': 'var(--juice-space-3)', 'padding-inline': 'var(--juice-space-5)', 'padding-block-end': 'var(--juice-space-3)',
     gap: 'var(--juice-space-3)', 'header-bg': c('bg'),
   },
   detail: { width: 'clamp(20rem, 35%, 30rem)', gap: 'var(--juice-space-3)', 'pane-min-block-size': '20rem' },

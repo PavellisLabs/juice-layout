@@ -13,9 +13,16 @@ export type JuiceDialogSize = 'sm' | 'md' | 'lg';
  */
 export type JuiceDialogMobile = 'fullscreen' | 'sheet' | 'dialog';
 
+/**
+ * Where it sits on a tablet or desktop: `center` (the default), or `end`, a drawer the height of the page under the header, at the
+ * end edge, --juice-drawer-width wide, over a light scrim (a list beside the page, such as the inbox). `size` doesn't apply to a drawer.
+ */
+export type JuiceDialogPlacement = 'center' | 'end';
+
 export interface JuiceDialogConfig<D = unknown> extends Omit<DialogConfig<D>, 'positionStrategy' | 'width' | 'height' | 'maxWidth' | 'maxHeight'> {
   size?: JuiceDialogSize;
   mobile?: JuiceDialogMobile;
+  placement?: JuiceDialogPlacement;
 }
 
 /** The dialog styles, added to the document once (the CDK pane lives outside every component). */
@@ -65,7 +72,18 @@ export interface JuiceDialogConfig<D = unknown> extends Omit<DialogConfig<D>, 'p
       .juice-dialog--sheet > .cdk-dialog-container { animation: juice-sheet-in var(--juice-duration-slow) var(--juice-ease-standard); }
     }
     @keyframes juice-sheet-in { from { transform: translateY(1.5rem); opacity: 0; } }
+    /* Tablet and desktop, drawer: the end edge, under the header, the rest of the height. */
+    .juice-dialog.juice-dialog--drawer { width: var(--juice-drawer-width); height: calc(100dvh - var(--juice-header-height)); }
+    .juice-dialog--drawer > .cdk-dialog-container {
+      height: 100%; max-height: none; border-width: 0; border-inline-start-width: 1px; border-radius: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .juice-dialog--drawer > .cdk-dialog-container { animation: juice-drawer-in var(--juice-duration-slow) var(--juice-ease-standard); }
+    }
+    @keyframes juice-drawer-in { from { transform: translateX(100%); } }
     .juice-dialog-backdrop { background: color-mix(in srgb, var(--juice-color-overlay, #000) 40%, transparent); }
+    .juice-dialog-backdrop.juice-dialog-backdrop--light { background: var(--juice-drawer-scrim); }
   `,
 })
 export class JuiceDialogStyles {}
@@ -91,12 +109,13 @@ export class JuiceDialog {
   }
 
   open<R = unknown, D = unknown, C = unknown>(content: ComponentType<C> | TemplateRef<C>, config: JuiceDialogConfig<D> = {}): DialogRef<R, C> {
-    const { size = 'md', mobile = 'fullscreen', panelClass, backdropClass, ...rest } = config;
+    const { size = 'md', mobile = 'fullscreen', placement = 'center', panelClass, backdropClass, ...rest } = config;
     const onPhone = this.responsive.mobile();
-    const form = onPhone && mobile !== 'dialog' ? mobile : 'dialog';
+    const form = onPhone ? (mobile !== 'dialog' ? mobile : 'dialog') : placement === 'end' ? 'drawer' : 'dialog';
     const position = this.overlay.position().global();
     if (form === 'fullscreen') position.top('0').left('0');
     else if (form === 'sheet') position.bottom('0').centerHorizontally();
+    else if (form === 'drawer') position.top('var(--juice-header-height)').end('0');
     else position.centerHorizontally().centerVertically();
     const classes = ['juice-dialog', `juice-dialog--${size}`, `juice-dialog--${form}`];
     if (this.responsive.tablet()) classes.push('juice-dialog--tablet');
@@ -104,7 +123,7 @@ export class JuiceDialog {
       ...rest,
       positionStrategy: position,
       panelClass: [...classes, ...(Array.isArray(panelClass) ? panelClass : panelClass ? [panelClass] : [])],
-      backdropClass: backdropClass ?? 'juice-dialog-backdrop',
+      backdropClass: backdropClass ?? (form === 'drawer' ? ['juice-dialog-backdrop', 'juice-dialog-backdrop--light'] : 'juice-dialog-backdrop'),
     } as DialogConfig<D, DialogRef<R, C>>);
   }
 }
