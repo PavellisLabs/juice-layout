@@ -66,6 +66,31 @@ export const Progress: S = {
   }),
 };
 
+const COMET_VALUES = [0, 2, 25, 50, 75, 100];
+const cometPanel = (theme: 'light' | 'dark') => {
+  const name = theme === 'light' ? 'Light' : 'Dark';
+  const rows = COMET_VALUES.map((v) => `<span class="cm-label">${v}%</span><juice-progress [value]="${v}" label="${name} ${v}%" />`).join('');
+  const narrow = COMET_VALUES.map((v) => `<juice-progress [value]="${v}" label="${name} narrow ${v}%" />`).join('');
+  return `<section class="cm-panel" data-theme="${theme}" aria-label="${name} theme"><h3 class="cm-title">${name}</h3>
+    <div class="cm-rows">${rows}</div><span class="cm-label">80px</span><div class="cm-narrow">${narrow}</div></section>`;
+};
+
+/** The determinate bar as a comet: the head sits on the value, a short trail fades back over the done part. Light and dark, plus an 80px container. */
+export const Comet: S = {
+  parameters: { layout: 'padded' },
+  render: () => ({
+    template: `<div class="cm">${cometPanel('light')}${cometPanel('dark')}</div>
+      <style>
+        .cm { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; font-family: var(--juice-font-sans); }
+        .cm-panel { display: grid; gap: 12px; padding: 12px 16px 16px; color: var(--juice-color-text); background: var(--juice-color-bg); border: 1px solid var(--juice-color-border); border-radius: var(--juice-radius-lg); }
+        .cm-title { margin: 0; font-size: 14px; font-weight: 600; }
+        .cm-rows { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 12px; }
+        .cm-narrow { display: grid; gap: 12px; width: 80px; }
+        .cm-label { font-size: 12px; color: var(--juice-color-text-muted); }
+      </style>`,
+  }),
+};
+
 export const Spinner: S = {
   render: () => ({ template: `<div style="display:flex;flex-wrap:wrap;gap:16px;color:var(--juice-color-text)"><juice-spinner size="sm" /><juice-spinner /><juice-spinner size="lg" /><juice-spinner variant="brand" size="sm" /><juice-spinner variant="brand" /><juice-spinner variant="brand" size="lg" /><button juiceButton variant="primary" loading>Saving</button><button juiceButton loading>Saving</button></div>` }),
 };
