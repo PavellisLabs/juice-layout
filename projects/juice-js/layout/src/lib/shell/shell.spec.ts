@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { JuiceShell } from './shell';
 import { JuiceContent, JuiceHeader, JuiceSidebar } from './regions';
 import { JuiceCluster, JuiceStack } from './primitives';
@@ -41,6 +42,21 @@ describe('JuiceShell content pane (#106)', () => {
     const box = el.querySelector<HTMLElement>('.box')!;
     expect(el.querySelector<HTMLElement>('.hidden-text')!.offsetParent).toBe(el.querySelector('.juice-shell__content'));
     expect(box.scrollHeight).toBe(box.clientHeight);
+  });
+
+  it('is a tab stop while a page scrolls with nothing focusable in it, and only then', async () => {
+    const fixture = TestBed.createComponent(TallPageHost);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    const content = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.juice-shell__content')!;
+    expect(content.tabIndex).toBe(0);
+    // A page with a link in it keeps its own tab order.
+    const link = Object.assign(document.createElement('a'), { href: '#x', textContent: 'x' });
+    content.firstElementChild!.appendChild(link);
+    fixture.debugElement.query(By.directive(JuiceShell)).componentInstance.updateTabStop();
+    expect(content.tabIndex).toBe(-1);
+    fixture.nativeElement.remove();
   });
 });
 
