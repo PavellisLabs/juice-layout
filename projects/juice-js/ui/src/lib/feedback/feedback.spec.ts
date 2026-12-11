@@ -70,9 +70,11 @@ describe('feedback parts', () => {
     expect(p.getAttribute('aria-valuemax')).toBe('100');
     expect(p.getAttribute('aria-valuenow')).toBe('40');
     expect((p.firstElementChild as HTMLElement).style.width).toBe('40%');
+    expect(p.hasAttribute('data-complete')).toBeFalse();
     f.componentInstance.value.set(250);
     f.detectChanges();
     expect(p.getAttribute('aria-valuenow')).toBe('100');
+    expect(p.hasAttribute('data-complete')).toBeTrue();
     f.componentInstance.value.set(-5);
     f.detectChanges();
     expect(p.getAttribute('aria-valuenow')).toBe('0');

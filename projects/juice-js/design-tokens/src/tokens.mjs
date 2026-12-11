@@ -388,7 +388,7 @@ export const COMPONENTS = {
     'min-size': '1.125rem', 'padding-x': 'var(--juice-space-1)', 'font-size': 'var(--juice-text-xs)', 'font-weight': 'var(--juice-weight-semibold)',
   },
   progress: {
-    track: c('surface-sunken'), bar: c('accent'), height: 'var(--juice-space-2)', radius: 'var(--juice-radius-full)', duration: 'var(--juice-duration-slow)',
+    track: c('surface-sunken'), bar: c('accent'), height: '0.3rem', radius: 'var(--juice-radius-full)', duration: 'var(--juice-duration-slow)',
   },
   sidebar: {
     bg: c('surface'), fg: c('text-muted'), border: c('border'), width: '16rem', 'collapsed-width': '4rem',
