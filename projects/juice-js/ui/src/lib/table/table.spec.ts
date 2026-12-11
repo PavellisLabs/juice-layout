@@ -47,6 +47,7 @@ describe('JuiceTable and JuiceTableScroll', () => {
 
   it('is a labelled region the keyboard can reach, scrolling sideways inside instead of overflowing the page', async () => {
     await frames();
+    f.detectChanges();
     expect(region().getAttribute('role')).toBe('region');
     expect(region().getAttribute('aria-label')).toBe('Số liệu theo dịch vụ');
     expect(region().tabIndex).toBe(0);
@@ -54,16 +55,18 @@ describe('JuiceTable and JuiceTableScroll', () => {
     expect(el().querySelector<HTMLElement>('div')!.scrollWidth).toBeLessThanOrEqual(320);
   });
 
-  it('is no tab stop while its table fits, and one once it overflows', async () => {
+  it('is no tab stop and no landmark while its table fits, and both once it overflows', async () => {
     const small = TestBed.createComponent(FitsHost);
     document.body.appendChild(small.nativeElement);
     small.detectChanges();
     await frames();
+    small.detectChanges();
     const box = (small.nativeElement as HTMLElement).querySelector<HTMLElement>('juice-table-scroll')!;
-    expect(box.hasAttribute('tabindex')).toBe(false);
+    expect([box.hasAttribute('tabindex'), box.hasAttribute('role'), box.hasAttribute('aria-label')]).toEqual([false, false, false]);
     box.style.inlineSize = '20px';
     await frames();
-    expect(box.tabIndex).toBe(0);
+    small.detectChanges();
+    expect([box.tabIndex, box.getAttribute('role'), box.getAttribute('aria-label')]).toEqual([0, 'region', 'Small']);
     small.nativeElement.remove();
   });
 

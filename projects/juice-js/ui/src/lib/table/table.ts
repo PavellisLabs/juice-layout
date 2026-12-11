@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, ViewEncapsulation, afterNextRender, booleanAttribute, inject, input,
+  signal,
 } from '@angular/core';
+import { JuiceOverflowTabStop } from '../core/overflow-tab-stop';
 import { loadStyles } from '../core/style-loader';
 
 @Component({
@@ -53,18 +55,18 @@ export class JuiceTable {
 }
 
 /**
- * A table that scrolls sideways when it doesn't fit: a labelled region with edge shadows and a sticky header. While the table overflows it is a
- * tab stop, so a keyboard can scroll it (WCAG 2.1.1); when it fits, it isn't an empty stop. A tabindex the template set stays.
+ * A table that scrolls sideways when it doesn't fit: a labelled region with edge shadows and a sticky header. A tab stop, and a region
+ * named by its `label`, only while the table overflows (JuiceOverflowTabStop): when it fits it is neither an empty stop nor a landmark.
  */
 @Component({
   selector: 'juice-table-scroll',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content />',
   host: {
-    role: 'region',
+    '[attr.role]': "named() ? 'region' : null",
     // The layout contract (layout README "Layout"): a named region that may scroll both ways.
     'data-juice-scroll': 'both',
-    '[attr.aria-label]': 'label()',
+    '[attr.aria-label]': 'named() ? label() : null',
     '[class.juice-table-scroll--sticky-first]': 'stickyFirst()',
   },
 })
@@ -74,13 +76,13 @@ export class JuiceTableScroll {
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
-  /** Whether this added the tab stop (so it may take it away). */
-  private ownTabStop = false;
+  private readonly tabStop = new JuiceOverflowTabStop(this.host);
+  protected readonly named = signal(false);
 
   constructor() {
     loadStyles(JuiceTableStyles);
     afterNextRender(() => {
-      if (typeof ResizeObserver === 'undefined') { this.host.tabIndex = 0; return; }
+      if (typeof ResizeObserver === 'undefined') { this.named.set(this.tabStop.update(true)); return; }
       const observer = new ResizeObserver(() => this.update());
       observer.observe(this.host);
       for (const child of Array.from(this.host.children)) observer.observe(child);
@@ -92,8 +94,6 @@ export class JuiceTableScroll {
   /** A tab stop while the table overflows, not otherwise. */
   update(): void {
     const el = this.host;
-    const overflows = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
-    if (overflows && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); this.ownTabStop = true; }
-    else if (!overflows && this.ownTabStop) { el.removeAttribute('tabindex'); this.ownTabStop = false; }
+    this.named.set(this.tabStop.update(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1));
   }
 }
