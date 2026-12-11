@@ -1,6 +1,6 @@
 import {
-  ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, ViewEncapsulation, computed, effect, inject, input, model, numberAttribute,
-  untracked,
+  ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, ViewEncapsulation, booleanAttribute, computed, effect, inject, input, model,
+  numberAttribute, untracked,
 } from '@angular/core';
 
 /** The two panes' shares of the split, in percent: `[start, end]`, adding up to 100. */
@@ -8,12 +8,14 @@ export type JuiceSplitSizes = readonly [number, number];
 
 /**
  * Two panes side by side (`orientation="horizontal"`, the default) or one above the other (`vertical`), with a separator between them
- * that resizes them: dragged, or with the arrow keys (`step` percent), Home and End. Each pane keeps at least `min` percent.
- * Two-way: `[(sizes)]`. With `storageKey`, the sizes are remembered in this browser; a stored value that is not a valid split is ignored.
+ * that resizes them (the WAI-ARIA window splitter): dragged, or with the arrow keys (`step` percent, mirrored right to left), Home and
+ * End. Double-click or Enter puts back the sizes it started with. Each pane keeps at least `min` percent. Two-way: `[(sizes)]`.
+ * With `storageKey`, the sizes are remembered in this browser when a drag or a key press ends; a stored value that is not a valid split
+ * is ignored. `stacked` puts the panes one after the other at full size, with no separator: for a layout too narrow to split.
  *
  * ```html
- * <juice-split-panel storageKey="orders.split" [(sizes)]="sizes">
- *   <section juiceSplitStart>…</section>
+ * <juice-split-panel storageKey="orders.split" controls="orders-list" [stacked]="narrow()" [(sizes)]="sizes">
+ *   <section juiceSplitStart id="orders-list">…</section>
  *   <section juiceSplitEnd>…</section>
  * </juice-split-panel>
  * ```
@@ -22,25 +24,40 @@ export type JuiceSplitSizes = readonly [number, number];
   selector: 'juice-split-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { 'class': 'juice-split-panel', '[class.juice-split-panel--vertical]': 'orientation() === "vertical"' },
+  host: {
+    'class': 'juice-split-panel',
+    '[class.juice-split-panel--vertical]': 'orientation() === "vertical"',
+    '[class.juice-split-panel--stacked]': 'stacked()',
+  },
   template: `
-    <div class="juice-split-panel__pane" [style.flex-basis]="'calc(' + sizes()[0] + '% - 3px)'"><ng-content select="[juiceSplitStart]" /></div>
+    <div class="juice-split-panel__pane" [style.flex-basis]="basis(0)"><ng-content select="[juiceSplitStart]" /></div>
     <div class="juice-split-panel__separator" role="separator" tabindex="0"
       [attr.aria-orientation]="orientation() === 'vertical' ? 'horizontal' : 'vertical'"
-      [attr.aria-valuenow]="round(sizes()[0])" [attr.aria-valuemin]="bounds().min" [attr.aria-valuemax]="bounds().max"
-      [attr.aria-label]="label()"
-      (keydown)="onKeydown($event)" (pointerdown)="onPointerDown($event)"></div>
-    <div class="juice-split-panel__pane" [style.flex-basis]="'calc(' + sizes()[1] + '% - 3px)'"><ng-content select="[juiceSplitEnd]" /></div>
+      [attr.aria-valuenow]="round(sizes()[0])" [attr.aria-valuetext]="round(sizes()[0]) + '%'"
+      [attr.aria-valuemin]="bounds().min" [attr.aria-valuemax]="bounds().max"
+      [attr.aria-label]="label()" [attr.aria-controls]="controls()"
+      (keydown)="onKeydown($event)" (keyup)="save()" (pointerdown)="onPointerDown($event)" (dblclick)="reset()"></div>
+    <div class="juice-split-panel__pane" [style.flex-basis]="basis(1)"><ng-content select="[juiceSplitEnd]" /></div>
   `,
   styles: `
     .juice-split-panel { display: flex; width: 100%; height: 100%; min-width: 0; min-height: 0; }
-    .juice-split-panel--vertical { flex-direction: column; }
+    .juice-split-panel--vertical, .juice-split-panel--stacked { flex-direction: column; }
     .juice-split-panel__pane { flex-grow: 0; flex-shrink: 0; min-width: 0; min-height: 0; overflow: auto; }
+    .juice-split-panel--stacked > .juice-split-panel__pane { flex: none; overflow: visible; }
+    .juice-split-panel--stacked > .juice-split-panel__separator { display: none; }
     .juice-split-panel__separator {
-      flex: 0 0 6px; cursor: col-resize; touch-action: none;
+      position: relative; flex: 0 0 var(--juice-panel-separator-size); cursor: col-resize; touch-action: none;
       background: linear-gradient(var(--juice-panel-resize-handle), var(--juice-panel-resize-handle)) center / 1px 100% no-repeat;
     }
+    /* The hit area is never narrower than --juice-target-size (24px with a mouse, 44px with touch); the line stays thin. */
+    .juice-split-panel__separator::after {
+      content: ''; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: max(100%, var(--juice-target-size)); transform: translateX(-50%);
+    }
     .juice-split-panel--vertical > .juice-split-panel__separator { cursor: row-resize; background-size: 100% 1px; }
+    .juice-split-panel--vertical > .juice-split-panel__separator::after {
+      top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: max(100%, var(--juice-target-size)); transform: translateY(-50%);
+    }
     .juice-split-panel__separator:hover { background-color: var(--juice-color-accent-subtle); }
     .juice-split-panel__separator:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: -2px; }
   `,
@@ -56,9 +73,17 @@ export class JuiceSplitPanel {
   readonly storageKey = input<string | null>(null);
   /** The separator's accessible name. */
   readonly label = input('Resize panes');
+  /** The start pane's id, for the separator's aria-controls. */
+  readonly controls = input<string | null>(null);
+  /** The panes one after the other at full size, with no separator, nothing resized and nothing stored. */
+  readonly stacked = input(false, { transform: booleanAttribute });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly doc = inject(DOCUMENT);
+  /** The sizes it started with, before any stored ones: what double-click and Enter put back. */
+  private initial?: JuiceSplitSizes;
+  /** Resized since the last save: a key press that moved nothing (Tab arriving) stores nothing. */
+  private changed = false;
 
   protected readonly bounds = computed(() => {
     const min = Math.min(50, Math.max(0, Number.isFinite(this.min()) ? this.min() : 10));
@@ -69,9 +94,9 @@ export class JuiceSplitPanel {
     // The stored sizes, once the key is known (and again if it changes).
     effect(() => {
       const key = this.storageKey();
-      if (!key) return;
       untracked(() => {
-        const stored = this.readStored(key);
+        this.initial ??= this.sizes();
+        const stored = key ? this.readStored(key) : null;
         if (stored) this.sizes.set(stored);
       });
     });
@@ -81,30 +106,47 @@ export class JuiceSplitPanel {
     return Math.round(n);
   }
 
-  /** Sets the start pane's share (the end pane takes the rest), within the bounds, and remembers it. */
+  /** A pane's flex-basis: its share less half the separator; none when stacked. */
+  protected basis(pane: 0 | 1): string | null {
+    return this.stacked() ? null : `calc(${this.sizes()[pane]}% - var(--juice-panel-separator-size) / 2)`;
+  }
+
+  /** Sets the start pane's share (the end pane takes the rest), within the bounds. `save()` remembers it. */
   resizeTo(start: number): void {
     const { min, max } = this.bounds();
     const clamped = Math.min(max, Math.max(min, start));
-    const next: JuiceSplitSizes = [clamped, 100 - clamped];
-    const [a] = this.sizes();
-    if (a === clamped) return;
-    this.sizes.set(next);
+    if (this.sizes()[0] === clamped) return;
+    this.sizes.set([clamped, 100 - clamped]);
+    this.changed = true;
+  }
+
+  /** Remembers the sizes under `storageKey`, if they changed since the last save. */
+  protected save(): void {
     const key = this.storageKey();
-    if (key) {
-      try { this.doc.defaultView?.localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage blocked */ }
-    }
+    if (!key || this.stacked() || !this.changed) return;
+    this.changed = false;
+    try { this.doc.defaultView?.localStorage.setItem(key, JSON.stringify(this.sizes())); } catch { /* storage blocked */ }
+  }
+
+  /** Puts back the sizes it started with, and remembers them. */
+  protected reset(): void {
+    this.resizeTo((this.initial ?? [50, 50])[0]);
+    this.save();
   }
 
   protected onKeydown(e: KeyboardEvent): void {
     const vertical = this.orientation() === 'vertical';
+    // Right to left, the start pane is on the right: Left grows it.
+    const rtl = !vertical && getComputedStyle(this.host).direction === 'rtl';
     const start = this.sizes()[0];
-    const back = vertical ? 'ArrowUp' : 'ArrowLeft';
-    const forward = vertical ? 'ArrowDown' : 'ArrowRight';
+    const back = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+    const forward = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
     switch (e.key) {
       case back: this.resizeTo(start - this.step()); break;
       case forward: this.resizeTo(start + this.step()); break;
       case 'Home': this.resizeTo(this.bounds().min); break;
       case 'End': this.resizeTo(this.bounds().max); break;
+      case 'Enter': this.reset(); break;
       default: return;
     }
     e.preventDefault();
@@ -115,22 +157,27 @@ export class JuiceSplitPanel {
     e.preventDefault();
     const separator = e.currentTarget as HTMLElement;
     separator.focus();
-    const rect = this.host.getBoundingClientRect();
+    try { separator.setPointerCapture(e.pointerId); } catch { /* not an active pointer (a synthetic event) */ }
     const vertical = this.orientation() === 'vertical';
+    const rtl = !vertical && getComputedStyle(this.host).direction === 'rtl';
+    // The panes share the host's content box less the separator.
+    const rect = this.host.getBoundingClientRect();
+    const own = vertical ? separator.offsetHeight : separator.offsetWidth;
+    const length = (vertical ? rect.height : rect.width) - own;
     const move = (ev: PointerEvent) => {
-      const length = vertical ? rect.height : rect.width;
       if (length <= 0) return;
-      const offset = vertical ? ev.clientY - rect.top : ev.clientX - rect.left;
-      this.resizeTo((offset / length) * 100);
+      const offset = vertical ? ev.clientY - rect.top : rtl ? rect.right - ev.clientX : ev.clientX - rect.left;
+      this.resizeTo(((offset - own / 2) / length) * 100);
     };
     const up = () => {
-      this.doc.removeEventListener('pointermove', move);
-      this.doc.removeEventListener('pointerup', up);
-      this.doc.removeEventListener('pointercancel', up);
+      separator.removeEventListener('pointermove', move);
+      separator.removeEventListener('pointerup', up);
+      separator.removeEventListener('pointercancel', up);
+      this.save();
     };
-    this.doc.addEventListener('pointermove', move);
-    this.doc.addEventListener('pointerup', up);
-    this.doc.addEventListener('pointercancel', up);
+    separator.addEventListener('pointermove', move);
+    separator.addEventListener('pointerup', up);
+    separator.addEventListener('pointercancel', up);
   }
 
   /** The stored split, when it is one: two finite numbers within the bounds that add up to 100. Anything else is ignored. */
