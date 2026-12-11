@@ -21,7 +21,7 @@ Material-free, standalone, OnPush UI primitives for Juice apps. Components read 
 | `[juiceCard]` | a card surface on any element; a link or button card is a dashboard tile |
 | `<juice-chart-frame label [state] summary>` + `chartTheme(el)` | a chart's caption, fixed height and loading/empty/error states; `[juiceChartMeta]` joins the caption (a state badge), `[juiceChartActions]` sits at its end; `chartTheme` gives a chart library the series, grid, band, band edge, reference, marker and crosshair colours as hex |
 | `<juice-delta [from] [to] format relative tone label>` | a change between two values: glyph, signed amount and both values, with a spoken sentence; its content (or "Not enough data") when a value is null |
-| `table[juiceTable]` (`juiceNum` cells) + `<juice-table-scroll label stickyFirst>` | a native table; the wrapper scrolls sideways with a sticky header (give it a `max-block-size`) and first column |
+| `table[juiceTable]` (`juiceNum` cells) + `<juice-table-scroll label stickyFirst>` | a native table; the wrapper scrolls sideways with a sticky header (give it a `max-block-size`) and first column, and is a tab stop and a region named by `label` only while it overflows (`JuiceOverflowTabStop`, also exported for other scroll boxes) |
 | `JuiceDialog` | CDK dialogs sized sm/md/lg; full screen, a sheet or centred on a phone (`mobile`) |
 | `<juice-badge tone>`, `<juice-progress value>`, `<juice-spinner size label>` | status display |
 | `<juice-empty-state>`, `<juice-loading-state>`, `<juice-error-state (retry)>` | region states (icons come from `@juice-js/icons`) |
