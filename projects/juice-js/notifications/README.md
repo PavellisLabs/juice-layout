@@ -57,7 +57,7 @@ property, on `:root` or under your dark-mode selector:
 | `--juice-inbox-hover-bg` | a hovered item | the text at 4% |
 | `--juice-inbox-chosen`, `--juice-inbox-chosen-bg` | your choice on an actionable item | the Accent badge pair |
 | `--juice-inbox-ok`, `--juice-inbox-ok-bg` | a closed request's outcome | the Healthy badge pair |
-| `--juice-inbox-urgent` | a high or critical item's edge, errors | `--juice-color-bad` |
+| `--juice-inbox-urgent` | a critical item's edge, errors | `--juice-color-bad` |
 | `--juice-inbox-muted` | times, bodies, a resolved or cancelled item's title | `--juice-color-text-muted` |
 | `--juice-inbox-divider` | between items | `--juice-color-border` |
 | `--juice-inbox-off-bg` | a cancelled outcome | the Neutral badge background |

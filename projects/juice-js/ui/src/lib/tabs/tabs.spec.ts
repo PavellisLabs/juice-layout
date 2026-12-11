@@ -138,6 +138,15 @@ describe('JuiceTabs', () => {
     await withPointer('touch', () => expectTargetsAtLeast(el(), 44));
   });
 
+  it("the shown panel starts the page header's gap (12px) below the tab bar, a first child's top margin not added; a hidden one stays hidden", () => {
+    const [shown, hidden] = panels();
+    shown.innerHTML = '<p>First</p>';
+    expect(getComputedStyle(shown).paddingTop).toBe('12px');
+    expect(shown.getBoundingClientRect().top).toBe(el().querySelector('[role=tablist]')!.getBoundingClientRect().bottom);
+    expect(getComputedStyle(shown.firstElementChild!).marginTop).toBe('0px');
+    expect(getComputedStyle(hidden).display).toBe('none');
+  });
+
   it('passes axe in light and dark for every accent', async () => {
     await expectAxeCleanEverywhere(() => f.nativeElement);
   });

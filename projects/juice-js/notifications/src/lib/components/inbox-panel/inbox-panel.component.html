@@ -1,8 +1,8 @@
 <section class="inbox" [class.inbox--fill]="closable()" [attr.aria-labelledby]="titleId" tabindex="-1">
   <header class="inbox-header">
-    <h2 class="inbox-title" [id]="titleId">{{ 'Notifications' | translate }}</h2>
+    <h2 #title class="inbox-title" [id]="titleId" tabindex="-1">{{ 'Notifications' | translate }}</h2>
     <!-- Text, not an icon: what it does is read at a glance, and a disabled control has no tooltip to tell it. -->
-    <button juiceButton variant="ghost" size="sm" type="button" class="inbox-read-all" (click)="inbox.readAll()" [disabled]="!inbox.unread()">
+    <button juiceButton variant="ghost" size="sm" type="button" class="inbox-read-all" (click)="readAll()" [disabled]="!inbox.unread()">
       <juice-icon name="done_all" [size]="16" />{{ 'Mark all as read' | translate }}
     </button>
     @if (closable()) {
@@ -18,9 +18,10 @@
     {{ 'Needs action' | translate }} <span class="unread-count">{{ inbox.actionableOpen() }}</span>
   </label>
 
-  <!-- One row: past the panel's width it scrolls sideways (the arrow keys bring the focused group into view). Every group shows its
-       unread count, none too. -->
-  <juice-segmented class="inbox-groups" data-juice-scroll="x" [value]="inbox.group() ?? ALL" (valueChange)="inbox.showGroup($event === ALL ? null : $event)"
+  <!-- One row: past the panel's width it scrolls sideways, an edge with hidden groups fades, and the chosen group scrolls into view.
+       Every group shows its unread count, none too. -->
+  <juice-segmented #groups class="inbox-groups" data-juice-scroll="x" [class.more-left]="hidden().left" [class.more-right]="hidden().right"
+    (scroll)="measure()" (window:resize)="measure()" [value]="inbox.group() ?? ALL" (valueChange)="inbox.showGroup($event === ALL ? null : $event)"
     [attr.aria-label]="'Groups' | translate">
     <button juiceSegment [value]="ALL">{{ 'All' | translate }} <span class="unread-count">{{ inbox.unread() }}</span></button>
     @for (group of inbox.counts()?.groups ?? []; track group.key) {
@@ -40,15 +41,15 @@
 
   <ul class="inbox-items" role="list" data-juice-scroll="y" [attr.aria-labelledby]="titleId">
     @for (item of inbox.items(); track item.id) {
-      <li class="inbox-item" [class.unread]="!item.readAt" [class.urgent]="item.priority === 'high' || item.priority === 'critical'"
+      <li class="inbox-item" [class.unread]="!item.readAt" [class.urgent]="item.priority === 'critical'"
         [class.settled]="settled(item)">
         <button type="button" class="inbox-item-open" (click)="open(item)">
           <!-- What kind and when first, then the title on the full width. -->
           <span class="inbox-item-meta">
             @if (item.priority === 'critical') {
-              <juice-badge tone="bad"><juice-icon name="error" [size]="12" />{{ 'Critical' | translate }}</juice-badge>
+              <juice-badge [tone]="settled(item) ? 'neutral' : 'bad'"><juice-icon name="error" [size]="12" />{{ 'Critical' | translate }}</juice-badge>
             } @else if (item.priority === 'high') {
-              <juice-badge tone="warn"><juice-icon name="warning" [size]="12" />{{ 'High' | translate }}</juice-badge>
+              <juice-badge [tone]="settled(item) ? 'neutral' : 'warn'"><juice-icon name="warning" [size]="12" />{{ 'High' | translate }}</juice-badge>
             }
             <time class="inbox-item-time" [attr.datetime]="item.createdAt" [title]="item.createdAt | date: 'medium'">{{ ago(item.createdAt) }}</time>
             @if (!canAct(item) && settled(item)) {

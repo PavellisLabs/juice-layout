@@ -442,6 +442,7 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-tabs-border` | `var(--juice-color-border)` |
 | `--juice-tabs-hover-bg` | `var(--juice-color-control-hover-bg)` |
 | `--juice-tabs-focus-ring` | `var(--juice-color-focus-ring)` |
+| `--juice-tabs-panel-gap` | `var(--juice-space-3)` |
 | `--juice-table-bg` | `var(--juice-color-surface)` |
 | `--juice-table-header-fg` | `var(--juice-color-text-muted)` |
 | `--juice-table-border` | `var(--juice-color-border)` |
