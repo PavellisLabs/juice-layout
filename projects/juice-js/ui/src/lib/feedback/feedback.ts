@@ -47,6 +47,8 @@ const STYLES = `
   }
   juice-progress:dir(rtl) { scale: -1 1; }
   .juice-progress__bar { height: 100%; border-radius: inherit; transition: width var(--juice-duration-normal) var(--juice-ease-standard); }
+  /* Above 0, never thinner than it is high: a small value still shows a head, not a sliver. */
+  juice-progress[aria-valuenow]:not([aria-valuenow='0']) .juice-progress__bar { min-inline-size: var(--juice-progress-height); }
   /* Determinate: a comet. The head, as long as the track is high, is the full accent at the value; a 3rem trail fades back to a
      quiet tint over the rest of the done part. Anchored at the head, so a short bar is all head and never detaches. The top
      layer is a soft light, zero-sized at rest, that the animation below sends along the trail into the head. */
