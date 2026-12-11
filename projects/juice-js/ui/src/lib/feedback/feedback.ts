@@ -42,6 +42,13 @@ const STYLES = `
 
   juice-progress { display: block; height: 0.5rem; overflow: hidden; border-radius: var(--juice-radius-full); background: var(--juice-color-surface-sunken); }
   .juice-progress__bar { height: 100%; border-radius: inherit; background: var(--juice-color-accent); transition: width var(--juice-duration-normal) var(--juice-ease-standard); }
+  /* Determinate: a comet. The head, as long as the track is high, is the full accent at the value; a 3rem trail fades back
+     to a quiet tint over the rest of the done part. Anchored at the head, so a short bar is all head and never detaches. */
+  juice-progress:not([data-indeterminate]) .juice-progress__bar {
+    --comet: var(--juice-color-accent) 0.5rem, color-mix(in srgb, var(--juice-color-accent) 40%, transparent) 3rem;
+    background: linear-gradient(to left, var(--comet));
+  }
+  juice-progress:not([data-indeterminate]):dir(rtl) .juice-progress__bar { background: linear-gradient(to right, var(--comet)); }
   juice-progress[data-indeterminate] .juice-progress__bar { width: 40%; animation: juice-progress-slide 1.2s var(--juice-ease-standard) infinite; }
   @keyframes juice-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
