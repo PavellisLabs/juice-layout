@@ -80,6 +80,20 @@ describe('feedback parts', () => {
     expect(p.getAttribute('aria-valuenow')).toBe('0');
   });
 
+  it('a small value is as wide as the bar is high, and 0 is empty', () => {
+    const { f, el } = create();
+    const p = el.querySelector<HTMLElement>('#det')!;
+    p.style.width = '80px';
+    p.style.setProperty('--juice-progress-height', '5px');
+    const bar = p.firstElementChild as HTMLElement;
+    f.componentInstance.value.set(2);
+    f.detectChanges();
+    expect(bar.getBoundingClientRect().width).toBe(5);
+    f.componentInstance.value.set(0);
+    f.detectChanges();
+    expect(bar.getBoundingClientRect().width).toBe(0);
+  });
+
   it('progress without a value is indeterminate: no aria-valuenow', () => {
     const { f, el } = create();
     const p = el.querySelector('#ind')!;
