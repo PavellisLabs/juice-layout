@@ -34,3 +34,11 @@ test('a package publishes with every workspace package it peers as a local packa
     }
   }
 });
+
+test('every publish step goes through publish-retry.sh', () => {
+  for (const f of ['alpha-publish.yml', 'release-publish.yml']) {
+    const steps = text(f).split('\n').filter((l) => /--pkgRoot=/.test(l));
+    assert.ok(steps.length > 0, `${f} has no publish step`);
+    for (const s of steps) assert.match(s, /run: bash tools\/publish-retry\.sh npx /, `${f}: ${s.trim()} publishes without the retry`);
+  }
+});
