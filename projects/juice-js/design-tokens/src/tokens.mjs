@@ -398,6 +398,8 @@ export const COMPONENTS = {
   panel: {
     bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-2)', radius: 'var(--juice-radius-lg)',
     padding: 'var(--juice-space-4)', 'header-bg': c('surface'), 'resize-handle': c('border-strong'),
+    // The split panel's separator: its visible width (the line is 1px in its middle); the hit area grows to --juice-target-size.
+    'separator-size': '6px',
   },
   // The layout frame (layout README "Layout"): the page's padding, the detail pane's width, a callout's cap before it scrolls.
   page: {

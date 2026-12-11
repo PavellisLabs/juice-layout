@@ -59,7 +59,7 @@ and writes `IS_DARK_MODE` and `JUICE_PALETTE`, so a 2.x app on the same origin a
 | `<juice-sidebar [(collapsed)]>` | the menu column; the fold toggle at its foot has `aria-expanded`; `[juiceSidebarFooter]` content goes beside it |
 | `<juice-content>` | padded page area |
 | `<juice-side-panel [(open)] side="start\|end" label (closed)>` | a modal panel over the page: focus trap, Escape and backdrop close, focus returns |
-| `<juice-split-panel orientation [(sizes)] storageKey min step>` | two panes (`[juiceSplitStart]`, `[juiceSplitEnd]`) with a `role=separator` resized by drag or arrow keys, Home and End, bounded by `min`, remembered under `storageKey` (an invalid stored value is ignored) |
+| `<juice-split-panel orientation [(sizes)] storageKey min step label controls stacked>` | two panes (`[juiceSplitStart]`, `[juiceSplitEnd]`) with a `role=separator` (the WAI-ARIA window splitter: `aria-valuetext`, `aria-controls` = `controls`) resized by drag or arrow keys (mirrored right to left), Home and End, bounded by `min`; double-click or Enter puts back the starting sizes. Remembered under `storageKey` when a drag or key press ends (an invalid stored value is ignored). The separator is `--juice-panel-separator-size` wide, its hit area at least `--juice-target-size`. `stacked`: the panes one after the other at full size, no separator (for a layout too narrow to split) |
 | `<juice-stack gap>`, `<juice-cluster gap>` | column and wrapping row, `gap` a step of the spacing scale |
 | `<juice-page-header title subtitle [crumbs]>` | the page's h1 and actions (also `jc-page-header`) |
 | `<juice-standard-workspace>` | the preset: all of the above wired to the menu, search, page switcher, accent, theme and profile (`PageComponent`) |
