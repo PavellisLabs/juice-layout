@@ -1,11 +1,13 @@
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, effect, inject, input, isDevMode, viewChild,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, effect, inject, input, isDevMode, signal,
+  viewChild,
 } from '@angular/core';
 
 /**
  * A box that scrolls on its own, inside the one page scroll (layout README "Layout"): a named region (`label`) that scrolls on `axis`
  * (y by default), with the `data-juice-scroll` mark the layout check reads. While its content overflows it is a tab stop, so a keyboard
- * reaches it (WCAG 2.1.1); when it fits again, that goes. A tabindex the template set stays.
+ * reaches it (WCAG 2.1.1); when it fits again, that goes. A tabindex the template set stays. It is a named region only while it is a tab
+ * stop: a box that doesn't scroll would only repeat the heading above it to a screen reader.
  *
  * ```html
  * <juice-scroll-region label="Spans"> …rows… </juice-scroll-region>
@@ -17,8 +19,8 @@ import {
   encapsulation: ViewEncapsulation.None,
   host: {
     'class': 'juice-scroll-region',
-    'role': 'region',
-    '[attr.aria-label]': 'label()',
+    '[attr.role]': "named() ? 'region' : null",
+    '[attr.aria-label]': 'named() ? label() : null',
     '[attr.data-juice-scroll]': 'axis()',
   },
   template: `<div #content class="juice-scroll-region__content"><ng-content /></div>`,
@@ -43,6 +45,7 @@ export class JuiceScrollRegion {
   private readonly destroyRef = inject(DestroyRef);
   /** Whether this added the tab stop (so it may take it away). */
   private ownTabStop = false;
+  protected readonly named = signal(false);
 
   constructor() {
     if (isDevMode()) {
@@ -65,5 +68,6 @@ export class JuiceScrollRegion {
     const overflows = (axis !== 'y' && el.scrollWidth > el.clientWidth + 1) || (axis !== 'x' && el.scrollHeight > el.clientHeight + 1);
     if (overflows && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); this.ownTabStop = true; }
     else if (!overflows && this.ownTabStop) { el.removeAttribute('tabindex'); this.ownTabStop = false; }
+    this.named.set(el.hasAttribute('tabindex'));
   }
 }
