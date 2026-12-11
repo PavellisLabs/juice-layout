@@ -355,6 +355,8 @@ export const COMPONENTS = {
     height: 'var(--juice-control-height-md)', 'padding-x': 'var(--juice-space-3)', 'font-size': 'var(--juice-text-sm)',
     'font-weight': 'var(--juice-weight-medium)', fg: c('text-muted'), 'selected-fg': c('text'), indicator: c('accent'),
     border: c('border'), 'hover-bg': c('control-hover-bg'), 'focus-ring': c('focus-ring'),
+    // Between the tab bar and the panel's content: the page header's own gap above the first card.
+    'panel-gap': 'var(--juice-space-3)',
   },
   table: {
     bg: c('surface'), 'header-fg': c('text-muted'), border: c('border'), 'hover-bg': c('control-hover-bg'), 'focus-ring': c('focus-ring'),

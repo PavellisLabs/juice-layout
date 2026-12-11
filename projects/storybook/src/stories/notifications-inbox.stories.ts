@@ -17,7 +17,7 @@ const ITEMS: InboxItem[] = [
   item('1', { priority: 'critical', title: 'Error rate above 5%: checkout-api · production', body: '5.8% of 1,204 requests failed in the last 10 min.', createdAt: ago(2) }),
   item('2', { priority: 'high', title: 'Traffic stopped: payments-worker · production', body: '0 requests in the last 10 min, after 83 a minute.', createdAt: ago(13),
     correlation: corr('open', null) }),
-  item('3', { title: 'Traffic stopped: search-api · staging', body: '0 requests in the last 10 min, after 12 a minute.', createdAt: ago(48),
+  item('3', { priority: 'high', title: 'Traffic stopped: search-api · staging', body: '0 requests in the last 10 min, after 12 a minute.', createdAt: ago(48),
     correlation: corr('resolved', 'Recovered') }),
   item('4', { group: 'approvals', type: 'deploy.approval', actionable: true, title: 'Approve the deploy of billing-api 2.4.1 to production',
     body: 'Requested by the release pipeline: 3 changes since 2.4.0.', createdAt: ago(75),

@@ -40,11 +40,11 @@ import { JuiceButton, JuiceDialog, JuiceField, JuiceInput, JuiceOption, JuiceSel
 
     <ng-template #sheet let-ref>
       <h2 id="dd-sheet-title" class="dd-title dd-pad">Route to a team</h2>
-      <div class="dd-list" role="list">
+      <ul class="dd-list">
         @for (t of teams; track t) {
-          <button juiceButton variant="ghost" class="dd-item" role="listitem" (click)="ref.close(t)">{{ t }}</button>
+          <li><button juiceButton variant="ghost" class="dd-item" (click)="ref.close(t)">{{ t }}</button></li>
         }
-      </div>
+      </ul>
     </ng-template>
   `,
   styles: `
@@ -55,7 +55,8 @@ import { JuiceButton, JuiceDialog, JuiceField, JuiceInput, JuiceOption, JuiceSel
     .dd-pad { padding: 12px 24px 8px; }
     .dd-body { display: flex; flex-direction: column; gap: var(--juice-field-stack-gap); padding: 20px 24px; flex: 1 1 auto; }
     .dd-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px; border-top: 1px solid var(--juice-color-border); }
-    .dd-list { display: flex; flex-direction: column; padding: 4px 8px 12px; }
+    .dd-list { display: flex; flex-direction: column; margin: 0; padding: 4px 8px 12px; list-style: none; }
+    .dd-list li { display: flex; flex-direction: column; }
     .dd-list .dd-item { justify-content: flex-start; }
   `,
 })
