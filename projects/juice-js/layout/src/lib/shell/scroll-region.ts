@@ -6,8 +6,9 @@ import {
 /**
  * A box that scrolls on its own, inside the one page scroll (layout README "Layout"): a named region (`label`) that scrolls on `axis`
  * (y by default), with the `data-juice-scroll` mark the layout check reads. While its content overflows it is a tab stop, so a keyboard
- * reaches it (WCAG 2.1.1); when it fits again, that goes. A tabindex the template set stays. It is a named region only while it is a tab
- * stop: a box that doesn't scroll would only repeat the heading above it to a screen reader.
+ * reaches it (WCAG 2.1.1); when it fits again, that goes. A template tabindex of 0 or more stays; a negative one is raised to 0 while
+ * the content overflows and put back after. It is a named region only while it has a tabindex: a box that doesn't scroll would only
+ * repeat the heading above it to a screen reader.
  *
  * ```html
  * <juice-scroll-region label="Spans"> …rows… </juice-scroll-region>
@@ -43,8 +44,8 @@ export class JuiceScrollRegion {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly destroyRef = inject(DestroyRef);
-  /** Whether this added the tab stop (so it may take it away). */
-  private ownTabStop = false;
+  /** The template's tabindex this replaced with 0 while overflowing (null: none), to put back when it fits; undefined: untouched. */
+  private replaced: string | null | undefined;
   protected readonly named = signal(false);
 
   constructor() {
@@ -66,8 +67,15 @@ export class JuiceScrollRegion {
     const el = this.host;
     const axis = this.axis();
     const overflows = (axis !== 'y' && el.scrollWidth > el.clientWidth + 1) || (axis !== 'x' && el.scrollHeight > el.clientHeight + 1);
-    if (overflows && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); this.ownTabStop = true; }
-    else if (!overflows && this.ownTabStop) { el.removeAttribute('tabindex'); this.ownTabStop = false; }
+    const tabindex = el.getAttribute('tabindex');
+    if (overflows && this.replaced === undefined && (tabindex === null || Number(tabindex) < 0)) {
+      this.replaced = tabindex;
+      el.setAttribute('tabindex', '0');
+    } else if (!overflows && this.replaced !== undefined) {
+      if (this.replaced === null) el.removeAttribute('tabindex');
+      else el.setAttribute('tabindex', this.replaced);
+      this.replaced = undefined;
+    }
     this.named.set(el.hasAttribute('tabindex'));
   }
 }

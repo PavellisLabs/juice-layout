@@ -147,9 +147,11 @@ describe('JuiceDetailLayout', () => {
     await settle(fixture);
     expect(layout().getBoundingClientRect().width).toBeGreaterThanOrEqual(900);
     expect(layout().classList).toContain('juice-detail-layout--split');
-    // The side pane is a named region even when its content fits (a template tabindex keeps the name), and focusable from code.
+    // The side pane is a named region whether or not its content fits (its template tabindex -1 keeps the name); overflowing here, it is a
+    // tab stop (0) so a keyboard can scroll it.
     const side = layout().querySelector<HTMLElement>('.juice-detail-layout__detail')!;
-    expect([side.getAttribute('tabindex'), side.getAttribute('role'), side.getAttribute('aria-label')]).toEqual(['-1', 'region', 'Span detail']);
+    expect(side.scrollHeight).toBeGreaterThan(side.clientHeight);
+    expect([side.getAttribute('tabindex'), side.getAttribute('role'), side.getAttribute('aria-label')]).toEqual(['0', 'region', 'Span detail']);
     // 900 px as a whole is under 900 of its own: a drawer.
     fixture.componentInstance.width.set(900);
     await settle(fixture);
@@ -280,10 +282,11 @@ describe('JuiceDetailLayout', () => {
   imports: [JuiceScrollRegion],
   template: `
     <juice-scroll-region class="plain" label="Spans" style="height: 100px"><div [style.height.px]="tall()">rows</div></juice-scroll-region>
-    <juice-scroll-region class="own" label="Logs" tabindex="-1" style="height: 100px"><div style="height: 50px">rows</div></juice-scroll-region>`,
+    <juice-scroll-region class="own" label="Logs" tabindex="-1" style="height: 100px"><div [style.height.px]="ownTall()">rows</div></juice-scroll-region>`,
 })
 class RegionHost {
   tall = signal(500);
+  ownTall = signal(50);
 }
 
 @Component({ imports: [JuiceScrollRegion], template: `<juice-scroll-region label=" ">x</juice-scroll-region>` })
@@ -312,6 +315,14 @@ describe('JuiceScrollRegion', () => {
     const own = el.querySelector<HTMLElement>('.own')!;
     expect(own.getAttribute('tabindex')).toBe('-1');
     expect(own.getAttribute('aria-label')).toBe('Logs');
+    // A template -1 (focusable from code) still becomes a tab stop while the content overflows, so a keyboard can scroll it; fitting again,
+    // the template's -1 is back. Named throughout.
+    fixture.componentInstance.ownTall.set(500);
+    await settle(fixture);
+    expect([own.getAttribute('tabindex'), own.getAttribute('role'), own.getAttribute('aria-label')]).toEqual(['0', 'region', 'Logs']);
+    fixture.componentInstance.ownTall.set(50);
+    await settle(fixture);
+    expect([own.getAttribute('tabindex'), own.getAttribute('role'), own.getAttribute('aria-label')]).toEqual(['-1', 'region', 'Logs']);
   });
 
   it('raises a dev-mode error without a label', () => {
