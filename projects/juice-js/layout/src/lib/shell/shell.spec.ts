@@ -191,7 +191,7 @@ describe('JuiceSidePanel', () => {
   imports: [JuiceSplitPanel],
   template: `
     <div style="width: 400px; height: 200px" [attr.dir]="dir">
-      <juice-split-panel [storageKey]="storageKey" [min]="20" [stacked]="stacked()" controls="start" [(sizes)]="sizes">
+      <juice-split-panel [storageKey]="storageKey" [min]="20" [minSize]="minSize()" [stacked]="stacked()" controls="start" [(sizes)]="sizes">
         <div juiceSplitStart id="start">Start</div>
         <div juiceSplitEnd>End</div>
       </juice-split-panel>
@@ -201,6 +201,7 @@ class SplitHost {
   storageKey: string | null = 'test.split';
   sizes = signal<JuiceSplitSizes>([50, 50]);
   stacked = signal(false);
+  minSize = signal(0);
   dir: 'ltr' | 'rtl' = 'ltr';
 }
 
@@ -245,6 +246,30 @@ describe('JuiceSplitPanel', () => {
     expect(localStorage.getItem(KEY)).withContext('stored when the key is released, not on each press').toBeNull();
     separator().dispatchEvent(new KeyboardEvent('keyup', { key: 'Home', bubbles: true }));
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([20, 80]);
+  });
+
+  it('Shift with an arrow moves twice the step', () => {
+    create();
+    key(separator(), 'ArrowRight', { shiftKey: true });
+    expect(fixture.componentInstance.sizes()).toEqual([60, 40]);
+    key(separator(), 'ArrowLeft', { shiftKey: true });
+    key(separator(), 'ArrowLeft');
+    expect(fixture.componentInstance.sizes()).toEqual([45, 55]);
+  });
+
+  it('minSize: each pane keeps its pixels, shown within the bounds while sizes keeps the asked-for split', async () => {
+    create((h) => { h.minSize.set(150); h.sizes.set([25, 75]); });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    fixture.detectChanges();
+    // The panes share 394 px: 150 px is 38.1 %.
+    expect(separator().getAttribute('aria-valuemin')).toBe('38.1');
+    expect(separator().getAttribute('aria-valuemax')).toBe('61.9');
+    expect(separator().getAttribute('aria-valuenow')).toBe('38');
+    const panes = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.juice-split-panel__pane');
+    expect(panes[1].getBoundingClientRect().width).toBeCloseTo(244, -1);
+    expect(fixture.componentInstance.sizes()).withContext('the asked-for split, for when there is room').toEqual([25, 75]);
+    key(separator(), 'ArrowRight');
+    expect(fixture.componentInstance.sizes()).withContext('a key moves from what is shown').toEqual([43.1, 56.9]);
   });
 
   it('starts from the stored sizes', async () => {
@@ -309,6 +334,17 @@ describe('JuiceSplitPanel', () => {
       const offset = 3 + (share / 100) * 394;
       return rtl ? rect.right - offset : rect.left + offset;
     };
+
+    it('stores a dragged size to 0.1 percent', () => {
+      create();
+      pointer('pointerdown', at(50));
+      pointer('pointermove', at(41.2345));
+      pointer('pointerup', at(41.2345));
+      const [a, b] = JSON.parse(localStorage.getItem(KEY)!);
+      expect(a).toBeCloseTo(41.2, 5);
+      expect(b).toBeCloseTo(58.8, 5);
+      expect(String(a).length).toBeLessThanOrEqual(4);
+    });
 
     it('follows the pointer, clamps while it moves, and stores on release', () => {
       create();
