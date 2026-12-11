@@ -14,7 +14,7 @@ import { JuiceSplitPanel } from '@juice-js/layout';
   template: `
     <div class="spl-frame" [attr.dir]="dir()" [style.max-width.px]="width()">
       <juice-split-panel label="Resize the span detail" controls="spl-start" [storageKey]="storageKey()" [stacked]="stacked()" [min]="25" [minSize]="minSize()"
-        [sizes]="[62, 38]">
+        [orientation]="orientation()" [sizes]="[62, 38]">
         <section juiceSplitStart id="spl-start" class="spl-pane" aria-label="Spans"><h2>Spans</h2><p>The waterfall gets the larger share.</p></section>
         <section juiceSplitEnd class="spl-pane" aria-label="Span detail"><h2>Span detail</h2><p>Attributes, events and links.</p></section>
       </juice-split-panel>
@@ -30,6 +30,7 @@ import { JuiceSplitPanel } from '@juice-js/layout';
 class SplitPanelDemo {
   readonly storageKey = input<string | null>(null);
   readonly stacked = input(false);
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   readonly dir = input<'ltr' | 'rtl'>('ltr');
   readonly minSize = input(0);
   readonly width = input<number | null>(null);
@@ -49,3 +50,4 @@ export const Stacked: StoryObj = {
 };
 export const RightToLeft: StoryObj = { render: () => ({ template: `<juice-split-panel-demo dir="rtl" />` }) };
 export const PixelMinimum: StoryObj = { render: () => ({ template: `<juice-split-panel-demo [minSize]="280" [width]="640" />` }) };
+export const Vertical: StoryObj = { render: () => ({ template: `<juice-split-panel-demo orientation="vertical" />` }) };
