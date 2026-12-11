@@ -40,7 +40,8 @@ export class JuiceDetail {
   },
   template: `
     <juice-scroll-region class="juice-detail-layout__main" [label]="mainLabel()" (focusin)="noteOpener($event)"><ng-content select="[juiceDetailMain]" /></juice-scroll-region>
-    <juice-scroll-region #splitRegion class="juice-detail-layout__detail" [label]="detailLabel()" [hidden]="!split()"
+    <!-- tabindex -1: the side pane stays a named region when its content fits, and opening it has somewhere to put the focus. -->
+    <juice-scroll-region #splitRegion class="juice-detail-layout__detail" [label]="detailLabel()" [hidden]="!split()" tabindex="-1"
       (keydown.escape)="close()"><ng-container #splitHost /></juice-scroll-region>
     <juice-side-panel side="end" [label]="detailLabel()" [open]="drawerOpen()" (closed)="close()">
       <juice-scroll-region #drawerRegion class="juice-detail-layout__drawer" [label]="detailLabel()"><ng-container #drawerHost /></juice-scroll-region>
