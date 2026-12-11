@@ -46,9 +46,17 @@ export class InboxPanelComponent {
       const strip = this.groups().nativeElement;
       const chosen = strip.querySelector<HTMLElement>('[aria-checked="true"]');
       if (chosen) {
-        const [c, s] = [chosen.getBoundingClientRect(), strip.getBoundingClientRect()];
-        if (c.left < s.left) strip.scrollLeft -= s.left - c.left;
-        else if (c.right > s.right) strip.scrollLeft += c.right - s.right;
+        const segments = strip.querySelectorAll('[juiceSegment]');
+        const max = strip.scrollWidth - strip.clientWidth;
+        // The first or last group goes all the way to its end, past the strip's own padding: else that end's fade stays on and dims it.
+        // scrollLeft runs 0..max left to right, -max..0 right to left; the first group is at 0 in both.
+        if (chosen === segments[0]) strip.scrollLeft = 0;
+        else if (chosen === segments[segments.length - 1]) strip.scrollLeft = getComputedStyle(strip).direction === 'rtl' ? -max : max;
+        else {
+          const [c, s] = [chosen.getBoundingClientRect(), strip.getBoundingClientRect()];
+          if (c.left < s.left) strip.scrollLeft -= s.left - c.left;
+          else if (c.right > s.right) strip.scrollLeft += c.right - s.right;
+        }
       }
       this.measure();
     });
@@ -57,9 +65,9 @@ export class InboxPanelComponent {
   protected measure(): void {
     const strip = this.groups().nativeElement;
     const max = strip.scrollWidth - strip.clientWidth;
-    // scrollLeft runs 0..max left to right, -max..0 right to left.
     const x = getComputedStyle(strip).direction === 'rtl' ? strip.scrollLeft + max : strip.scrollLeft;
-    this.hidden.set({ left: x > 1, right: x < max - 1 });
+    // Within the strip's padding and border (4px) of an end is that end.
+    this.hidden.set({ left: x > 4, right: x < max - 4 });
   }
 
   /** The button disables once nothing is unread: focus moves to the heading rather than falling out of the dialog. */

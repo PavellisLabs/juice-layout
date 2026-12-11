@@ -281,6 +281,18 @@ describe('InboxPanelComponent', () => {
     const chosen = strip.querySelector('[aria-checked="true"]')!.getBoundingClientRect();
     expect(chosen.right).toBeLessThanOrEqual(strip.getBoundingClientRect().right + 1);
     expect(strip.classList).toContain('more-left');
+    // The last group scrolls all the way to the end: no fade left there to dim it (#125).
+    expect(strip.scrollLeft).toBe(strip.scrollWidth - strip.clientWidth);
+    expect(strip.classList).not.toContain('more-right');
+
+    inbox.showGroup(null);
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(strip.scrollLeft).toBe(0);
+    expect(strip.classList).not.toContain('more-left');
+    expect(strip.classList).toContain('more-right');
     host.remove();
   });
 
