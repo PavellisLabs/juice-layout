@@ -514,7 +514,7 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-panel-radius` | `var(--juice-radius-lg)` |
 | `--juice-panel-padding` | `var(--juice-space-4)` |
 | `--juice-panel-header-bg` | `var(--juice-color-surface)` |
-| `--juice-panel-resize-handle` | `var(--juice-color-border-strong)` |
+| `--juice-panel-resize-handle` | `var(--juice-color-text-muted)` |
 | `--juice-panel-separator-size` | `6px` |
 | `--juice-page-padding-block-start` | `var(--juice-space-3)` |
 | `--juice-page-padding-inline` | `var(--juice-space-5)` |
