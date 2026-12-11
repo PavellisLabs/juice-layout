@@ -70,4 +70,22 @@ describe('JuiceDialog', () => {
     await settle();
     expect(pane().classList).toContain('juice-dialog--tablet');
   });
+
+  it('placed at the end: a drawer at the end edge under the header, the rest of the height, over a light scrim; full screen on a phone', async () => {
+    setup('desktop').open(Body, { placement: 'end', ariaLabel: 'Notifications' });
+    await settle();
+    const r = pane().getBoundingClientRect();
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--juice-header-height')) * 16;
+    expect(pane().classList).toContain('juice-dialog--drawer');
+    expect(Math.round(r.right)).toBe(document.documentElement.clientWidth);
+    expect(Math.round(r.top)).toBe(Math.round(header));
+    expect(Math.round(r.bottom)).toBe(window.innerHeight);
+    expect(Math.round(r.width)).toBe(440); // --juice-drawer-width, 27.5rem
+    expect(document.querySelector('.juice-dialog-backdrop--light')).toBeTruthy();
+    TestBed.inject(Dialog).closeAll();
+    TestBed.resetTestingModule();
+    setup('mobile').open(Body, { placement: 'end', ariaLabel: 'Notifications' });
+    await settle();
+    expect(pane().classList).toContain('juice-dialog--fullscreen');
+  });
 });

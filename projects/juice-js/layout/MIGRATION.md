@@ -58,7 +58,7 @@ to 3.0. 2.5.x fixes come from `master` while it is on 2.x, then from the `2.x` b
       `.mat-mdc-select` no longer apply) and takes a `label` input, its accessible name (default `'Language'`; translate it).
     - `@juice-js/notifications` peers `@angular/cdk`, `@juice-js/ui`, `@juice-js/icons` and `lucide`. The bell opens the inbox as
       a panel under it (a full-screen dialog on a phone), not a `mat-menu`: CSS on `.mat-mdc-menu-panel.juice-inbox-menu` no
-      longer applies (the panel is `.juice-inbox-popover`). The settings pages use juice controls. `data-testid`s are kept,
+      longer applies (the panel is `.juice-inbox-popover`; from 3.2 a drawer, `.juice-dialog--drawer`). The settings pages use juice controls. `data-testid`s are kept,
       and the bell has `data-testid="notification-bell"`.
 14. **`notifications-colors($theme)` is removed** (`@use '@juice-js/notifications'` has no Sass any more). The inbox follows the
     design tokens with no setup; to change a colour, set its `--juice-inbox-*` property:

@@ -36,7 +36,7 @@ describe('NotificationBellComponent', () => {
   afterEach(() => {
     fixture?.destroy();
     fixture?.nativeElement.remove();
-    document.querySelectorAll('.cdk-overlay-container, .juice-inbox-popover').forEach((e) => e.remove());
+    document.querySelectorAll('.cdk-overlay-container').forEach((e) => e.remove());
   });
 
   // WCAG 2.5.3: the count is drawn on the button, so the name contains it; the drawn count itself is hidden from screen readers.
@@ -64,42 +64,46 @@ describe('NotificationBellComponent', () => {
     expect(getComputedStyle(button.querySelector('juice-count')!).display).toBe('none');
   });
 
-  it('on a desktop opens a labelled panel under the bell, moves the focus into it, and Escape closes it back to the bell', async () => {
-    const button = await bell(2);
-    expect(button.getAttribute('aria-haspopup')).toBe('true');
-    expect(button.getAttribute('aria-expanded')).toBe('false');
+  async function openDrawer(unread: number): Promise<{ button: HTMLButtonElement; pane: HTMLElement }> {
+    const button = await bell(unread);
+    button.focus();
     button.click();
     fixture.detectChanges();
     await fixture.whenStable();
-    const surface = document.querySelector<HTMLElement>('.juice-inbox-popover__surface')!;
-    expect(surface).not.toBeNull();
-    expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(button.getAttribute('aria-controls')).toBe(surface.id);
-    // One landmark: the panel's section, named by its title (the surface is not a second "Notifications" region).
-    expect(surface.hasAttribute('role')).toBeFalse();
-    const region = surface.querySelector<HTMLElement>('section')!;
-    expect(document.getElementById(region.getAttribute('aria-labelledby')!)!.textContent!.trim()).toBe('Notifications');
-    expect(document.activeElement).toBe(region);
-    expect(surface.querySelector('.inbox-close')).toBeNull(); // the panel closes from outside: Escape, a click away, the bell
-    const escapeTarget = region;
+    await new Promise((r) => setTimeout(r));
+    return { button, pane: document.querySelector<HTMLElement>('.juice-dialog--drawer')! };
+  }
 
-    escapeTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  it('on a desktop opens a named modal drawer at the end edge, focuses its heading, and Escape closes it back to the bell', async () => {
+    const { button, pane } = await openDrawer(2);
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(pane).not.toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    const dialog = pane.querySelector<HTMLElement>('[role=dialog]')!;
+    expect(dialog.getAttribute('aria-label')).toBe('Notifications');
+    expect(pane.querySelector(`#${button.getAttribute('aria-controls')}`)).not.toBeNull();
+    expect(document.activeElement).toBe(pane.querySelector('h2'));
+    expect(pane.querySelector('[data-testid=inbox-close]')).not.toBeNull();
+    // Over a light scrim, not the centred dialog's.
+    expect(document.querySelector('.juice-dialog-backdrop--light')).not.toBeNull();
+
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(document.querySelector('.juice-inbox-popover__surface')).toBeNull();
+    await new Promise((r) => setTimeout(r));
+    expect(document.querySelector('.juice-dialog--drawer')).toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(button);
   });
 
-  it('a click on the bell again closes the panel', async () => {
-    const button = await bell(1);
-    button.click();
-    fixture.detectChanges();
-    button.click();
+  it('a click on the scrim closes the drawer', async () => {
+    const { button } = await openDrawer(1);
+    document.querySelector<HTMLElement>('.juice-dialog-backdrop')!.click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(document.querySelector('.juice-inbox-popover__surface')).toBeNull();
+    await new Promise((r) => setTimeout(r));
+    expect(document.querySelector('.juice-dialog--drawer')).toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
   async function settle(): Promise<void> {
@@ -108,9 +112,9 @@ describe('NotificationBellComponent', () => {
     await new Promise((r) => setTimeout(r));
     fixture.detectChanges();
   }
-  const panels = () => document.querySelectorAll('.juice-inbox-popover__surface, .juice-dialog--fullscreen').length;
+  const panels = () => document.querySelectorAll('.juice-dialog--drawer, .juice-dialog--fullscreen').length;
 
-  it('a desktop panel open when the viewport becomes a phone closes, back to the bell: never two forms', async () => {
+  it('a desktop drawer open when the viewport becomes a phone closes, back to the bell: never two forms', async () => {
     const button = await bell(1);
     button.click();
     await settle();

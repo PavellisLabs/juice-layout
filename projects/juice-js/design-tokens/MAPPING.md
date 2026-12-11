@@ -504,6 +504,8 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-header-border` | `var(--juice-color-border)` |
 | `--juice-header-height` | `3.5rem` |
 | `--juice-header-padding-x` | `var(--juice-space-4)` |
+| `--juice-drawer-width` | `27.5rem` |
+| `--juice-drawer-scrim` | `color-mix(in srgb, var(--juice-color-overlay) 30%, transparent)` |
 | `--juice-panel-bg` | `var(--juice-color-surface-raised)` |
 | `--juice-panel-fg` | `var(--juice-color-text)` |
 | `--juice-panel-border` | `var(--juice-color-border)` |
@@ -515,7 +517,7 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-panel-separator-size` | `6px` |
 | `--juice-page-padding-block-start` | `var(--juice-space-3)` |
 | `--juice-page-padding-inline` | `var(--juice-space-5)` |
-| `--juice-page-padding-block-end` | `var(--juice-space-10)` |
+| `--juice-page-padding-block-end` | `var(--juice-space-3)` |
 | `--juice-page-gap` | `var(--juice-space-3)` |
 | `--juice-page-header-bg` | `var(--juice-color-bg)` |
 | `--juice-detail-width` | `clamp(20rem, 35%, 30rem)` |
