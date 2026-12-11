@@ -355,6 +355,21 @@ describe('JuiceSplitPanel', () => {
       pointer('pointerup', at(50));
     });
 
+    it('a key after a press shows the focus ring: the split moved by keyboard', () => {
+      create();
+      pointer('pointerdown', at(50));
+      pointer('pointerup', at(50));
+      fixture.detectChanges();
+      expect(getComputedStyle(separator()).outlineStyle).toBe('none');
+      key(separator(), 'ArrowRight');
+      fixture.detectChanges();
+      expect(getComputedStyle(separator()).outlineStyle).toBe('solid');
+      pointer('pointerdown', at(50));
+      fixture.detectChanges();
+      expect(getComputedStyle(separator()).outlineStyle).withContext('a press takes it off again').toBe('none');
+      pointer('pointerup', at(50));
+    });
+
     it('stores a dragged size to 0.1 percent', () => {
       create();
       pointer('pointerdown', at(50));
