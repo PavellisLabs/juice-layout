@@ -18,7 +18,7 @@
 
 
 .inbox {
-  outline: none; // focused as a region by the bell, not a control
+  outline: none; // a region (tabindex -1) a host may focus, not a control
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -28,8 +28,8 @@
   box-sizing: border-box;
 }
 
-// Full screen on a phone (a long list with actions: JuiceDialog's fullscreen form): the whole height, the items scroll.
-.inbox.inbox--fullscreen {
+// In the bell's drawer (full screen on a phone): the whole height, the items scroll.
+.inbox.inbox--fill {
   width: 100%;
   height: 100%;
   max-height: none;
@@ -45,13 +45,17 @@
 
 .inbox-header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
+.inbox-read-all {
+  gap: 6px;
+}
+
 .inbox-actionable {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 8px;
   font-size: 0.85rem;
@@ -60,13 +64,23 @@
 .inbox-title {
   flex: 1;
   margin: 0;
+  outline: none; // focused by the drawer as it opens, to start reading there: a heading, not a control
   font-size: 1.1rem;
   font-weight: 500;
 }
 
+// One row of groups, scrolled sideways when they outgrow the panel, never wrapped into a second row.
 .inbox-groups {
   align-self: flex-start;
   max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  [juiceSegment] {
+    flex: none;
+    white-space: nowrap;
+  }
 }
 
 .unread-count {
@@ -88,8 +102,8 @@
   list-style: none;
 }
 
-// One item: the title and when on one line, the body under it, then its actions (or the outcome) on their own row. Read and archive sit in
-// the top right corner, shown when the item is hovered or focused (always on touch screens).
+// One item: its priority, when, and outcome on a short line, the title under it on the full width, the body, then its actions on their
+// own row. Read and archive sit in the top right corner, beside the short line, shown when the item is hovered or focused (always on touch screens).
 .inbox-item {
   --inbox-accent: transparent;
   position: relative;
@@ -127,6 +141,17 @@
     --inbox-accent: var(--_urgent);
   }
 
+  // Resolved or cancelled: done with, so quieter than an open item (its unread dot still says it is unread).
+  &.settled {
+    --inbox-accent: transparent;
+    background-color: transparent;
+
+    .inbox-item-title {
+      color: var(--_muted);
+      font-weight: 400;
+    }
+  }
+
   &:hover .inbox-item-tools,
   &:focus-within .inbox-item-tools {
     opacity: 1;
@@ -153,16 +178,41 @@
   }
 }
 
-.inbox-item-head {
+.inbox-item-meta {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
   padding-right: 64px; // the tools
+
+  juice-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+// A closed request's outcome, beside when: a small pill in the inbox's ok colours (muted when cancelled).
+.inbox-item-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 6px;
+  border-radius: 10px;
+  background: var(--_ok-bg);
+  color: var(--_ok);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 20px;
+
+  &.cancelled {
+    background: var(--_off-bg);
+    color: var(--juice-badge-neutral-fg, var(--_muted)); // the pair made for that background (muted text fails 4.5:1 on it in Dark)
+  }
 }
 
 .inbox-item-title {
-  flex: 1;
-  min-width: 0;
   overflow-wrap: anywhere;
   font-size: 0.925rem;
   line-height: 1.3;
@@ -200,8 +250,7 @@
   color: var(--_urgent);
 }
 
-.inbox-item-chosen,
-.inbox-item-outcome {
+.inbox-item-chosen {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -217,19 +266,9 @@
   color: var(--_chosen);
 }
 
-.inbox-item-outcome {
-  background: var(--_ok-bg);
-  color: var(--_ok);
-
-  &.cancelled {
-    background: var(--_off-bg);
-    color: var(--_muted);
-  }
-}
-
 .inbox-item-tools {
   position: absolute;
-  top: 4px;
+  top: 2px;
   right: 4px;
   display: flex;
   opacity: 0;
@@ -242,6 +281,12 @@
   @media (hover: none) {
     opacity: 1;
   }
+}
+
+.inbox-more-row {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
 }
 
 .inbox-spinner {

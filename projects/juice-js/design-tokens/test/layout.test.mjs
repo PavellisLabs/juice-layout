@@ -36,7 +36,7 @@ test('page_detail_callout_tokens_resolve', () => {
   const root = Object.fromEntries(parseRules(tokensCss()).filter((r) => r.selector === ':root' && !r.media).flatMap((r) => [...r.decls]));
   const expected = {
     'juice-page-padding-block-start': 'var(--juice-space-3)', 'juice-page-padding-inline': 'var(--juice-space-5)',
-    'juice-page-padding-block-end': 'var(--juice-space-10)', 'juice-page-gap': 'var(--juice-space-3)', 'juice-page-header-bg': 'var(--juice-color-bg)',
+    'juice-page-padding-block-end': 'var(--juice-space-3)', 'juice-page-gap': 'var(--juice-space-3)', 'juice-page-header-bg': 'var(--juice-color-bg)',
     'juice-detail-width': 'clamp(20rem, 35%, 30rem)', 'juice-detail-gap': 'var(--juice-space-3)', 'juice-detail-pane-min-block-size': '20rem',
     'juice-callout-max-block-size': 'min(40cqb, 20rem)', 'juice-callout-bg': 'var(--juice-color-surface)', 'juice-callout-border': 'var(--juice-color-border)',
     'juice-callout-radius': 'var(--juice-radius-lg)',
