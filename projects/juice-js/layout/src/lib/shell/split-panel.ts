@@ -47,20 +47,33 @@ export type JuiceSplitSizes = readonly [number, number];
     .juice-split-panel__pane { flex-grow: 0; flex-shrink: 0; min-width: 0; min-height: 0; overflow: auto; }
     .juice-split-panel--stacked > .juice-split-panel__pane { flex: none; overflow: visible; }
     .juice-split-panel--stacked > .juice-split-panel__separator { display: none; }
+    /* A sunken band, edged on both sides, with three dots in its middle (::before): tinted on hover, accent edges and dots while
+       dragging. Only colours change between states, never sizes. */
     .juice-split-panel__separator {
+      --_edge: var(--juice-color-border); --_dot: var(--juice-panel-resize-handle);
       position: relative; flex: 0 0 var(--juice-panel-separator-size); cursor: col-resize; touch-action: none;
-      background: linear-gradient(var(--juice-panel-resize-handle), var(--juice-panel-resize-handle)) center / 1px 100% no-repeat;
+      background: var(--juice-color-surface-sunken); box-shadow: inset 1px 0 var(--_edge), inset -1px 0 var(--_edge);
+      transition: background-color var(--juice-duration-fast) var(--juice-ease-standard);
     }
-    /* The hit area is never narrower than --juice-target-size (24px with a mouse, 44px with touch); the line stays thin. */
+    .juice-split-panel__separator::before {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 20px; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, var(--_dot) 1.25px, transparent 1.75px) center / 100% 7px repeat-y;
+    }
+    /* The hit area is never narrower than --juice-target-size (24px with a mouse, 44px with touch); the band stays thin. */
     .juice-split-panel__separator::after {
       content: ''; position: absolute; top: 0; bottom: 0; left: 50%;
       width: max(100%, var(--juice-target-size)); transform: translateX(-50%);
     }
-    .juice-split-panel--vertical > .juice-split-panel__separator { cursor: row-resize; background-size: 100% 1px; }
+    .juice-split-panel--vertical > .juice-split-panel__separator {
+      cursor: row-resize; box-shadow: inset 0 1px var(--_edge), inset 0 -1px var(--_edge);
+    }
+    .juice-split-panel--vertical > .juice-split-panel__separator::before { width: 20px; height: 4px; background-size: 7px 100%; background-repeat: repeat-x; }
     .juice-split-panel--vertical > .juice-split-panel__separator::after {
       top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: max(100%, var(--juice-target-size)); transform: translateY(-50%);
     }
-    .juice-split-panel__separator:hover { background-color: var(--juice-color-accent-subtle); }
+    .juice-split-panel__separator:is(:hover, :focus-visible, :active) { --_dot: var(--juice-color-accent); }
+    .juice-split-panel__separator:is(:hover, :active) { background-color: var(--juice-color-accent-subtle); }
+    .juice-split-panel__separator:active { --_edge: var(--juice-color-accent); }
     .juice-split-panel__separator:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: -2px; }
   `,
 })
@@ -184,7 +197,7 @@ export class JuiceSplitPanel {
     if (e.button !== 0) return;
     e.preventDefault();
     const separator = e.currentTarget as HTMLElement;
-    separator.focus();
+    separator.focus({ focusVisible: false }); // the keyboard ring only for the keyboard: a press shows the drag colours instead
     try { separator.setPointerCapture(e.pointerId); } catch { /* not an active pointer (a synthetic event) */ }
     const vertical = this.orientation() === 'vertical';
     const rtl = !vertical && getComputedStyle(this.host).direction === 'rtl';
