@@ -249,4 +249,72 @@ describe('InboxPanelComponent', () => {
     expect(element.querySelector('.inbox-item-acknowledge')).toBeNull();
     http.verify();
   });
+
+  it('a group strip wider than the panel fades its hidden edge and scrolls the chosen group into view', async () => {
+    TestBed.configureTestingModule({
+      imports: [InboxPanelComponent],
+      providers: [...providers(new FakeHub(), jwt({ platform_tenant: TENANT })), provideNoopAnimations()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const inbox = TestBed.inject(InboxService);
+    inbox.start();
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0, ['approvals', 'deployments', 'releases', 'security', 'system'].map((g) => [g, 0])));
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
+
+    const fixture = TestBed.createComponent(InboxPanelComponent);
+    const host: HTMLElement = fixture.nativeElement;
+    host.style.width = '220px';
+    document.body.appendChild(host);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges(); // the measured edges, set after the first render
+    const strip = host.querySelector<HTMLElement>('.inbox-groups')!;
+    expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
+    expect(strip.classList).toContain('more-right');
+    expect(strip.classList).not.toContain('more-left');
+
+    inbox.showGroup('system');
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const chosen = strip.querySelector('[aria-checked="true"]')!.getBoundingClientRect();
+    expect(chosen.right).toBeLessThanOrEqual(strip.getBoundingClientRect().right + 1);
+    expect(strip.classList).toContain('more-left');
+    host.remove();
+  });
+
+  it('"Mark all as read" moves focus to the heading, as the button disables; a settled critical item keeps its edge, its badge goes neutral', async () => {
+    TestBed.configureTestingModule({
+      imports: [InboxPanelComponent],
+      providers: [...providers(new FakeHub(), jwt({ platform_tenant: TENANT })), provideNoopAnimations()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(InboxService).start();
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(2));
+    http.expectOne((r) => r.url === `${ME}/inbox`).flush([
+      item('a', { priority: 'critical' }),
+      item('b', { priority: 'high' }),
+      item('c', { priority: 'critical', correlation: { state: 'resolved', outcome: 'Recovered', acknowledgedBy: null, resolvedAt: 'x' } }),
+    ]);
+
+    const fixture = TestBed.createComponent(InboxPanelComponent);
+    const host: HTMLElement = fixture.nativeElement;
+    document.body.appendChild(host);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const [critical, high, settled] = Array.from(host.querySelectorAll('.inbox-item'));
+    expect(critical.classList).toContain('urgent');
+    expect(critical.querySelector('juice-badge')!.getAttribute('data-tone')).toBe('bad');
+    expect(high.classList).not.toContain('urgent'); // the red edge is critical's; high shows its amber badge only
+    expect(high.querySelector('juice-badge')!.getAttribute('data-tone')).toBe('warn');
+    expect(settled.querySelector('juice-badge')!.getAttribute('data-tone')).toBe('neutral');
+
+    const button = host.querySelector<HTMLButtonElement>('.inbox-read-all')!;
+    button.focus();
+    button.click();
+    expect(document.activeElement).toBe(host.querySelector('.inbox-title'));
+    http.expectOne((r) => r.url === `${ME}/inbox/read-all`).flush({ marked: 2 });
+    host.remove();
+  });
 });
