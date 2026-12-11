@@ -347,6 +347,14 @@ describe('JuiceSplitPanel', () => {
       return rtl ? rect.right - offset : rect.left + offset;
     };
 
+    it('a press focuses the separator without the keyboard focus ring', () => {
+      create();
+      pointer('pointerdown', at(50));
+      expect(document.activeElement).toBe(separator());
+      expect(separator().matches(':focus-visible')).toBeFalse();
+      pointer('pointerup', at(50));
+    });
+
     it('stores a dragged size to 0.1 percent', () => {
       create();
       pointer('pointerdown', at(50));
