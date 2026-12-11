@@ -69,7 +69,12 @@ export interface JuiceChartTheme {
   crosshair: string;
 }
 
-const SERIES = ['--juice-color-chart-1', '--juice-color-chart-2', '--juice-color-chart-3', '--juice-color-chart-4', '--juice-color-chart-5'];
+const TOKENS = ['--juice-chart-text', '--juice-chart-grid', '--juice-color-chart-1', '--juice-color-chart-2', '--juice-color-chart-3',
+  '--juice-color-chart-4', '--juice-color-chart-5', '--juice-color-chart-band', '--juice-color-chart-band-edge', '--juice-color-chart-reference',
+  '--juice-color-chart-marker', '--juice-color-chart-crosshair'];
+// The colour properties that both a browser and jsdom resolve. Each takes one token, so one style computation reads eight tokens: in jsdom a
+// computation costs about 25 ms. The logical border colours are left out because in a browser they are the physical ones.
+const SLOTS = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'caret-color'];
 let probe: HTMLElement | null = null;
 let canvas: HTMLCanvasElement | null = null;
 
@@ -79,20 +84,23 @@ export function chartTheme(element: Element): JuiceChartTheme {
   canvas ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
   const pixel = canvas.getContext('2d', { willReadFrequently: true }); // the same context each call
   element.appendChild(probe);
-  const read = (name: string) => {
-    probe!.style.color = `var(${name})`;
-    if (!pixel) return getComputedStyle(probe!).color; // no 2D canvas (jsdom, a server): the colour as the browser gives it
+  const colours: string[] = [];
+  for (let i = 0; i < TOKENS.length; i += SLOTS.length) {
+    const tokens = TOKENS.slice(i, i + SLOTS.length);
+    probe.style.cssText = tokens.map((t, j) => `${SLOTS[j]}: var(${t})`).join('; ');
+    const style = getComputedStyle(probe);
+    colours.push(...tokens.map((_, j) => style.getPropertyValue(SLOTS[j])));
+  }
+  const hex = (colour: string) => {
+    if (!pixel) return colour; // no 2D canvas (jsdom, a server): the colour as the browser gives it
     pixel.clearRect(0, 0, 1, 1);
-    pixel.fillStyle = getComputedStyle(probe!).color; // the browser may write it as color(srgb …): a pixel normalises it
+    pixel.fillStyle = colour; // the browser may write it as color(srgb …): a pixel normalises it
     pixel.fillRect(0, 0, 1, 1);
     const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
     return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   };
-  const theme = {
-    text: read('--juice-chart-text'), grid: read('--juice-chart-grid'), series: SERIES.map(read),
-    band: read('--juice-color-chart-band'), bandEdge: read('--juice-color-chart-band-edge'), reference: read('--juice-color-chart-reference'),
-    marker: read('--juice-color-chart-marker'), crosshair: read('--juice-color-chart-crosshair'),
-  };
+  const [text, grid, s1, s2, s3, s4, s5, band, bandEdge, reference, marker, crosshair] = colours.map(hex);
+  const theme = { text, grid, series: [s1, s2, s3, s4, s5], band, bandEdge, reference, marker, crosshair };
   probe.remove();
   return theme;
 }

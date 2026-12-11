@@ -87,6 +87,31 @@ describe('JuiceChartFrame', () => {
     expect(el().querySelectorAll('span[hidden]').length).toBe(0); // the probe is not left behind
   });
 
+  it('chartTheme resolves each token as a probe of its own would, from two style computations', () => {
+    const reads = spyOn(window, 'getComputedStyle').and.callThrough();
+    for (const scheme of ['light', 'dark'] as const) {
+      setTheme(scheme);
+      reads.calls.reset();
+      const theme = chartTheme(el());
+      expect(reads.calls.count()).withContext(scheme).toBe(2);
+      const one = (token: string) => { // one token at a time on `color`, as chartTheme read them before
+        const span = el().appendChild(document.createElement('span'));
+        span.style.color = `var(${token})`;
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
+        ctx.fillStyle = getComputedStyle(span).color;
+        ctx.fillRect(0, 0, 1, 1);
+        span.remove();
+        return `#${[...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+      };
+      expect(theme).withContext(scheme).toEqual({
+        text: one('--juice-chart-text'), grid: one('--juice-chart-grid'), series: [1, 2, 3, 4, 5].map((n) => one(`--juice-color-chart-${n}`)),
+        band: one('--juice-color-chart-band'), bandEdge: one('--juice-color-chart-band-edge'), reference: one('--juice-color-chart-reference'),
+        marker: one('--juice-color-chart-marker'), crosshair: one('--juice-color-chart-crosshair'),
+      });
+    }
+    resetTheme();
+  });
+
   it('chartTheme without a 2D canvas (jsdom, a server) gives the colours as the browser computes them', () => {
     setTheme('light');
     spyOn(HTMLCanvasElement.prototype, 'getContext').and.returnValue(null);
