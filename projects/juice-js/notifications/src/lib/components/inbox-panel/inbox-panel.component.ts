@@ -1,5 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, booleanAttribute, inject, input, output, signal, viewChild,
+} from '@angular/core';
 import { JuiceIcon } from '@juice-js/icons';
 import { JuiceBadge, JuiceButton, JuiceIconButton, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden } from '@juice-js/ui';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -31,6 +33,40 @@ export class InboxPanelComponent {
   protected readonly titleId = `juice-inbox-title-${nextTitle++}`;
   /** A segment needs a string; the inbox's "all" group is null. */
   protected readonly ALL = '';
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  private readonly groups = viewChild.required<string, ElementRef<HTMLElement>>('groups', { read: ElementRef });
+  /** Groups hidden past the strip's left or right edge: that edge fades, so a group out of sight is not out of mind. */
+  protected readonly hidden = signal({ left: false, right: false });
+
+  constructor() {
+    // The chosen group in view, and the edges measured again, whenever the groups or the choice change.
+    afterRenderEffect(() => {
+      this.inbox.counts();
+      this.inbox.group();
+      const strip = this.groups().nativeElement;
+      const chosen = strip.querySelector<HTMLElement>('[aria-checked="true"]');
+      if (chosen) {
+        const [c, s] = [chosen.getBoundingClientRect(), strip.getBoundingClientRect()];
+        if (c.left < s.left) strip.scrollLeft -= s.left - c.left;
+        else if (c.right > s.right) strip.scrollLeft += c.right - s.right;
+      }
+      this.measure();
+    });
+  }
+
+  protected measure(): void {
+    const strip = this.groups().nativeElement;
+    const max = strip.scrollWidth - strip.clientWidth;
+    // scrollLeft runs 0..max left to right, -max..0 right to left.
+    const x = getComputedStyle(strip).direction === 'rtl' ? strip.scrollLeft + max : strip.scrollLeft;
+    this.hidden.set({ left: x > 1, right: x < max - 1 });
+  }
+
+  /** The button disables once nothing is unread: focus moves to the heading rather than falling out of the dialog. */
+  protected readAll(): void {
+    void this.inbox.readAll();
+    this.title().nativeElement.focus();
+  }
 
   open(item: InboxItem): void {
     void this.inbox.markRead(item);

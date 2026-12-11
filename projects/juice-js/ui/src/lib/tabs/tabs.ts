@@ -55,6 +55,9 @@ export class JuiceTab {
   `,
   styles: `
     juice-tabs { display: block; min-width: 0; }
+    /* The content starts as far below the tab bar as a page's first card below its header; a first child's own top margin would add to it. */
+    juice-tab:not([hidden]) { display: block; padding-block-start: var(--juice-tabs-panel-gap); }
+    juice-tab > :first-child { margin-block-start: 0; }
     .juice-tabs__list {
       display: flex; overflow-x: auto; scrollbar-width: none; border-block-end: 1px solid var(--juice-tabs-border);
       /* A tab scrolled into view lands clear of the edge fade. */

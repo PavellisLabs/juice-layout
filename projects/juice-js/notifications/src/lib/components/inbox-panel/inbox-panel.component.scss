@@ -49,8 +49,9 @@
   gap: 8px;
 }
 
-.inbox-read-all {
-  gap: 6px;
+// The icon sits inside the button's label, so the button's own gap does not reach it.
+.inbox-read-all juice-icon {
+  margin-inline-end: 6px;
 }
 
 .inbox-actionable {
@@ -76,10 +77,17 @@
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: thin;
+  --_fade-left: 0px;
+  --_fade-right: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--_fade-left), #000 calc(100% - var(--_fade-right)), transparent);
+
+  &.more-left { --_fade-left: 32px; }
+  &.more-right { --_fade-right: 32px; }
 
   [juiceSegment] {
     flex: none;
     white-space: nowrap;
+    min-block-size: var(--juice-target-size); // 44px on touch screens
   }
 }
 

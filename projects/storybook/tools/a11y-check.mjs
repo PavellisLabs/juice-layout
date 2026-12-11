@@ -67,7 +67,10 @@ async function check(id, mode, accent, inject) {
   const violations = await page.evaluate(async () => {
     for (let attempt = 0; ; attempt++) {
       try {
-        const r = await axe.run('#storybook-root', { rules: { region: { enabled: false } } });
+        // A dialog, drawer or menu a story opens renders in the CDK overlay container, outside the story root: check it too.
+        const overlay = document.querySelector('.cdk-overlay-container')?.childElementCount;
+        const context = overlay ? { include: [['#storybook-root'], ['.cdk-overlay-container']] } : '#storybook-root';
+        const r = await axe.run(context, { rules: { region: { enabled: false } } });
         return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')} (${v.help})`);
       } catch (e) {
         if (attempt >= 100 || !/already running/i.test(String(e))) throw e;
