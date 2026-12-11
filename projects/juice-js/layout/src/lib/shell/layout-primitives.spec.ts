@@ -287,7 +287,7 @@ class RegionHost {
 class UnnamedRegionHost {}
 
 describe('JuiceScrollRegion', () => {
-  it('scroll_region_tabindex_only_while_overflowing; the template tabindex and label stay', async () => {
+  it('scroll_region_tabindex_only_while_overflowing, named only then; the template tabindex and label stay', async () => {
     const fixture = TestBed.createComponent(RegionHost);
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
@@ -299,6 +299,13 @@ describe('JuiceScrollRegion', () => {
     fixture.componentInstance.tall.set(20);
     await settle(fixture);
     expect(plain.hasAttribute('tabindex')).toBeFalse();
+    // Not scrolling, it is no landmark: a screen reader would hear the heading above it named twice (Observability #441).
+    expect(plain.hasAttribute('role')).toBeFalse();
+    expect(plain.hasAttribute('aria-label')).toBeFalse();
+    fixture.componentInstance.tall.set(500);
+    await settle(fixture);
+    expect(plain.getAttribute('role')).toBe('region');
+    expect(plain.getAttribute('aria-label')).toBe('Spans');
     const own = el.querySelector<HTMLElement>('.own')!;
     expect(own.getAttribute('tabindex')).toBe('-1');
     expect(own.getAttribute('aria-label')).toBe('Logs');
