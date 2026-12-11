@@ -34,6 +34,7 @@ export type { JuiceTooltipPosition } from './lib/tooltip/tooltip';
 export { JuiceCount } from './lib/count/count';
 export type { JuiceCountTone } from './lib/count/count';
 export { JuiceVisuallyHidden } from './lib/core/visually-hidden';
+export { JuiceOverflowTabStop } from './lib/core/overflow-tab-stop';
 export { JuiceTab, JuiceTabs } from './lib/tabs/tabs';
 export { JuiceCard } from './lib/card/card';
 export { JuiceChartFrame, chartTheme } from './lib/chart/chart';
