@@ -39,17 +39,19 @@ jobs:
           NX_DAEMON: 'false'
           NX_NO_CLOUD: 'true'
       - run: npm test
-      - run: npx semantic-release --pkgRoot=./dist/juice-js/core
+      # Every publish goes through publish-retry.sh: npm aborts a publish when its provenance upload races a slow Rekor
+      # (TLOG_CREATE_ENTRY_ERROR, sigstore/sigstore-js #1708); the script publishes the same version again.
+      - run: bash tools/publish-retry.sh npx semantic-release --pkgRoot=./dist/juice-js/core
       # New Material-free packages, in dependency order: design-tokens, icons, ui, then layout.
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/design-tokens
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/design-tokens
         if: hashFiles('dist/juice-js/design-tokens/package.json') != ''
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/icons
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/icons
         if: hashFiles('projects/juice-js/icons/src/lib/**/*.ts', '!**/*.spec.ts', '!**/skeleton*') != ''  # skeleton until slice D: never publish an empty package
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/ui --localPackages=@juice-js/design-tokens,@juice-js/icons
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/ui --localPackages=@juice-js/design-tokens,@juice-js/icons
         if: hashFiles('projects/juice-js/ui/src/lib/**/*.ts', '!**/*.spec.ts', '!**/skeleton*') != ''  # skeleton until slice D: never publish an empty package
       # localize peers ui (its culture switcher): after ui, with ui's version written into its peer.
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize --localPackages=@juice-js/ui
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize,@juice-js/design-tokens,@juice-js/icons,@juice-js/ui
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout
-      - run: npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications --localPackages=@juice-js/ui,@juice-js/icons
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/localize --localPackages=@juice-js/ui
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/layout --localPackages=@juice-js/core,@juice-js/localize,@juice-js/design-tokens,@juice-js/icons,@juice-js/ui
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/auth --localPackages=@juice-js/layout
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/tenant --localPackages=@juice-js/layout
+      - run: bash tools/publish-retry.sh npx @juice-js/semantic-release-npm --pkgRoot=./dist/juice-js/notifications --localPackages=@juice-js/ui,@juice-js/icons
