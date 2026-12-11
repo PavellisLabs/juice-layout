@@ -147,6 +147,9 @@ describe('JuiceDetailLayout', () => {
     await settle(fixture);
     expect(layout().getBoundingClientRect().width).toBeGreaterThanOrEqual(900);
     expect(layout().classList).toContain('juice-detail-layout--split');
+    // The side pane is a named region even when its content fits (a template tabindex keeps the name), and focusable from code.
+    const side = layout().querySelector<HTMLElement>('.juice-detail-layout__detail')!;
+    expect([side.getAttribute('tabindex'), side.getAttribute('role'), side.getAttribute('aria-label')]).toEqual(['-1', 'region', 'Span detail']);
     // 900 px as a whole is under 900 of its own: a drawer.
     fixture.componentInstance.width.set(900);
     await settle(fixture);
