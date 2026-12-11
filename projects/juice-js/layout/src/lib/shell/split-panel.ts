@@ -33,7 +33,7 @@ export type JuiceSplitSizes = readonly [number, number];
   },
   template: `
     <div class="juice-split-panel__pane" [style.flex-basis]="basis(0)"><ng-content select="[juiceSplitStart]" /></div>
-    <div class="juice-split-panel__separator" role="separator" tabindex="0"
+    <div class="juice-split-panel__separator" role="separator" tabindex="0" [class.juice-split-panel__separator--keyboard]="keyboard()"
       [attr.aria-orientation]="orientation() === 'vertical' ? 'horizontal' : 'vertical'"
       [attr.aria-valuenow]="round(shown())" [attr.aria-valuetext]="round(shown()) + '%'"
       [attr.aria-valuemin]="bounds().min" [attr.aria-valuemax]="bounds().max"
@@ -71,10 +71,12 @@ export type JuiceSplitSizes = readonly [number, number];
     .juice-split-panel--vertical > .juice-split-panel__separator::after {
       top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: max(100%, var(--juice-target-size)); transform: translateY(-50%);
     }
-    .juice-split-panel__separator:is(:hover, :focus-visible, :active) { --_dot: var(--juice-color-accent); }
+    .juice-split-panel__separator:is(:hover, :focus-visible, .juice-split-panel__separator--keyboard:focus, :active) { --_dot: var(--juice-color-accent); }
     .juice-split-panel__separator:is(:hover, :active) { background-color: var(--juice-color-accent-subtle); }
     .juice-split-panel__separator:active { --_edge: var(--juice-color-accent); }
-    .juice-split-panel__separator:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: -2px; }
+    /* The ring goes outside the band (above the panes), apart from the drag's accent edges and clear of the dots. A press focuses
+       without it; a key then brings it (--keyboard), as a browser does not turn :focus-visible on for an element already focused. */
+    .juice-split-panel__separator:is(:focus-visible, .juice-split-panel__separator--keyboard:focus) { z-index: 1; outline: 2px solid var(--juice-color-focus-ring); outline-offset: 2px; }
   `,
 })
 export class JuiceSplitPanel {
@@ -103,6 +105,8 @@ export class JuiceSplitPanel {
   private initial?: JuiceSplitSizes;
   /** Resized since the last save: a key press that moved nothing (Tab arriving) stores nothing. */
   private changed = false;
+  /** Moved by a key since the last press: shows the focus ring that a press leaves off. */
+  protected readonly keyboard = signal(false);
 
   /** The length the panes share (the host's, less the separator), once rendered: for `minSize`. */
   private readonly extent = signal(0);
@@ -191,6 +195,7 @@ export class JuiceSplitPanel {
       default: return;
     }
     e.preventDefault();
+    this.keyboard.set(true);
   }
 
   protected onPointerDown(e: PointerEvent): void {
@@ -198,6 +203,7 @@ export class JuiceSplitPanel {
     e.preventDefault();
     const separator = e.currentTarget as HTMLElement;
     separator.focus({ focusVisible: false }); // the keyboard ring only for the keyboard: a press shows the drag colours instead
+    this.keyboard.set(false);
     try { separator.setPointerCapture(e.pointerId); } catch { /* not an active pointer (a synthetic event) */ }
     const vertical = this.orientation() === 'vertical';
     const rtl = !vertical && getComputedStyle(this.host).direction === 'rtl';

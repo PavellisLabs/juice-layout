@@ -401,7 +401,7 @@ export const COMPONENTS = {
   drawer: { width: '27.5rem', scrim: `color-mix(in srgb, ${c('overlay')} 30%, transparent)` },
   panel: {
     bg: c('surface-raised'), fg: c('text'), border: c('border'), shadow: 'var(--juice-shadow-2)', radius: 'var(--juice-radius-lg)',
-    padding: 'var(--juice-space-4)', 'header-bg': c('surface'), 'resize-handle': c('border-strong'),
+    padding: 'var(--juice-space-4)', 'header-bg': c('surface'), 'resize-handle': c('text-muted'),
     // The split panel's separator: a sunken, edged band with a dotted grip; the hit area grows to --juice-target-size.
     'separator-size': '6px',
   },
