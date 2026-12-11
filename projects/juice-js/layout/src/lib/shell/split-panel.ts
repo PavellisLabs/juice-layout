@@ -128,8 +128,9 @@ export class JuiceSplitPanel {
     });
   }
 
+  /** To 0.1, as the bounds are: a value clamped to a pixel floor stays within aria-valuemin and aria-valuemax. */
   protected round(n: number): number {
-    return Math.round(n);
+    return Math.round(n * 10) / 10;
   }
 
   /** A pane's flex-basis: its share less half the separator; none when stacked. */
