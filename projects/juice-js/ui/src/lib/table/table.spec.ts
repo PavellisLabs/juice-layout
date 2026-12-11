@@ -23,6 +23,15 @@ class Host {
   rows = Array.from({ length: 12 }, (_, i) => i + 1);
 }
 
+@Component({
+  imports: [JuiceTable, JuiceTableScroll],
+  template: `<juice-table-scroll label="Small"><table juiceTable><tbody><tr><td>One</td><td juiceNum>1</td></tr></tbody></table></juice-table-scroll>`,
+})
+class FitsHost {}
+
+/** ResizeObserver reports after layout: wait two frames. */
+const frames = () => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+
 describe('JuiceTable and JuiceTableScroll', () => {
   let f: ComponentFixture<Host>;
   const el = () => f.nativeElement as HTMLElement;
@@ -36,12 +45,26 @@ describe('JuiceTable and JuiceTableScroll', () => {
   });
   afterEach(() => f.nativeElement.remove());
 
-  it('is a labelled region the keyboard can reach, scrolling sideways inside instead of overflowing the page', () => {
+  it('is a labelled region the keyboard can reach, scrolling sideways inside instead of overflowing the page', async () => {
+    await frames();
     expect(region().getAttribute('role')).toBe('region');
     expect(region().getAttribute('aria-label')).toBe('Số liệu theo dịch vụ');
     expect(region().tabIndex).toBe(0);
     expect(region().scrollWidth).toBeGreaterThan(region().clientWidth);
     expect(el().querySelector<HTMLElement>('div')!.scrollWidth).toBeLessThanOrEqual(320);
+  });
+
+  it('is no tab stop while its table fits, and one once it overflows', async () => {
+    const small = TestBed.createComponent(FitsHost);
+    document.body.appendChild(small.nativeElement);
+    small.detectChanges();
+    await frames();
+    const box = (small.nativeElement as HTMLElement).querySelector<HTMLElement>('juice-table-scroll')!;
+    expect(box.hasAttribute('tabindex')).toBe(false);
+    box.style.inlineSize = '20px';
+    await frames();
+    expect(box.tabIndex).toBe(0);
+    small.nativeElement.remove();
   });
 
   it('keeps the header and the first column in view while it scrolls', () => {

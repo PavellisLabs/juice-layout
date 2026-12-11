@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, booleanAttribute, input, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, booleanAttribute, inject, input, viewChild,
+} from '@angular/core';
+
+/** What a keyboard can reach by itself inside the content. */
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
 /**
  * The app frame: a skip link, the header (`[juiceShellHeader]`), the sidebar (`[juiceShellSidebar]`) and the content (everything
@@ -63,6 +68,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, bool
     .juice-shell__content { flex: 1 1 auto; min-width: 0; overflow: auto; position: relative; container: juice-content / size; }
     /* The focus target of the skip link: no ring around the whole page. */
     .juice-shell__content:focus { outline: none; }
+    /* A tab stop of its own (a page with nothing focusable that scrolls): a ring when the keyboard reaches it. */
+    .juice-shell__content[tabindex="0"]:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: -2px; }
   `,
 })
 export class JuiceShell {
@@ -74,6 +81,30 @@ export class JuiceShell {
   readonly mainLandmark = input(true, { transform: booleanAttribute });
 
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+
+  constructor() {
+    // A page that scrolls but holds nothing a keyboard can reach (a read-only status page) could not be scrolled from the keyboard in a
+    // browser that doesn't make a scroller a tab stop by itself (Safari; axe scrollable-region-focusable). The content is a tab stop then,
+    // and only then: a page with links or buttons keeps its tab order. Checked when the content or the page in it changes size.
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const el = this.content().nativeElement;
+      const resized = new ResizeObserver(() => this.updateTabStop());
+      const watch = () => { resized.disconnect(); resized.observe(el); for (const page of Array.from(el.children)) resized.observe(page); };
+      const routed = new MutationObserver(watch);
+      routed.observe(el, { childList: true });
+      watch();
+      destroyRef.onDestroy(() => { resized.disconnect(); routed.disconnect(); });
+    });
+  }
+
+  /** A tab stop while the content scrolls with nothing focusable in it; otherwise only the skip link's target. */
+  updateTabStop(): void {
+    const el = this.content().nativeElement;
+    const scrolls = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    el.tabIndex = scrolls && !el.querySelector(FOCUSABLE) ? 0 : -1;
+  }
 
   /** Moves the focus to the content. */
   skipToContent(event?: Event): void {
