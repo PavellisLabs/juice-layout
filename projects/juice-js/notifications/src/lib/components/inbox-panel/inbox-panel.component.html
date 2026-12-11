@@ -1,26 +1,30 @@
-<section class="inbox" [class.inbox--fullscreen]="closable()" [attr.aria-labelledby]="titleId" tabindex="-1">
+<section class="inbox" [class.inbox--fill]="closable()" [attr.aria-labelledby]="titleId" tabindex="-1">
   <header class="inbox-header">
     <h2 class="inbox-title" [id]="titleId">{{ 'Notifications' | translate }}</h2>
-    <label class="inbox-actionable">
-      <input type="checkbox" juiceSwitch [checked]="inbox.actionableOnly()" (change)="inbox.showActionableOnly($any($event.target).checked)" />
-      {{ 'Needs action' | translate }} ({{ inbox.actionableOpen() }})
-    </label>
-    <button juiceIconButton type="button" (click)="inbox.readAll()" [disabled]="!inbox.unread()"
-      [juiceTooltip]="'Mark all as read' | translate" [attr.aria-label]="'Mark all as read' | translate">
-      <juice-icon name="done_all" [size]="18" />
+    <!-- Text, not an icon: what it does is read at a glance, and a disabled control has no tooltip to tell it. -->
+    <button juiceButton variant="ghost" size="sm" type="button" class="inbox-read-all" (click)="inbox.readAll()" [disabled]="!inbox.unread()">
+      <juice-icon name="done_all" [size]="16" />{{ 'Mark all as read' | translate }}
     </button>
     @if (closable()) {
-      <button juiceIconButton type="button" class="inbox-close" data-testid="inbox-close" (click)="closed.emit()" [attr.aria-label]="'Close' | translate">
+      <button juiceIconButton type="button" class="inbox-close" data-testid="inbox-close" (click)="closed.emit()"
+        [juiceTooltip]="'Close' | translate" [attr.aria-label]="'Close' | translate">
         <juice-icon name="close" [size]="18" />
       </button>
     }
   </header>
 
-  <juice-segmented class="inbox-groups" [value]="inbox.group() ?? ALL" (valueChange)="inbox.showGroup($event === ALL ? null : $event)"
+  <label class="inbox-actionable">
+    <input type="checkbox" juiceSwitch [checked]="inbox.actionableOnly()" (change)="inbox.showActionableOnly($any($event.target).checked)" />
+    {{ 'Needs action' | translate }} <span class="unread-count">{{ inbox.actionableOpen() }}</span>
+  </label>
+
+  <!-- One row: past the panel's width it scrolls sideways (the arrow keys bring the focused group into view). Every group shows its
+       unread count, none too. -->
+  <juice-segmented class="inbox-groups" data-juice-scroll="x" [value]="inbox.group() ?? ALL" (valueChange)="inbox.showGroup($event === ALL ? null : $event)"
     [attr.aria-label]="'Groups' | translate">
-    <button juiceSegment [value]="ALL">{{ 'All' | translate }}@if (inbox.unread()) { <span class="unread-count">{{ inbox.unread() }}</span> }</button>
+    <button juiceSegment [value]="ALL">{{ 'All' | translate }} <span class="unread-count">{{ inbox.unread() }}</span></button>
     @for (group of inbox.counts()?.groups ?? []; track group.key) {
-      <button juiceSegment [value]="group.key">{{ group.name }}@if (group.unread) { <span class="unread-count">{{ group.unread }}</span> }</button>
+      <button juiceSegment [value]="group.key">{{ group.name }} <span class="unread-count">{{ group.unread }}</span></button>
     }
   </juice-segmented>
 
@@ -34,14 +38,27 @@
       <button juiceButton variant="ghost" size="sm" type="button" (click)="inbox.reload()">{{ 'Try again' | translate }}</button></p>
   }
 
-  <ul class="inbox-items" role="list">
+  <ul class="inbox-items" role="list" data-juice-scroll="y" [attr.aria-labelledby]="titleId">
     @for (item of inbox.items(); track item.id) {
-      <li class="inbox-item" [class.unread]="!item.readAt" [class.urgent]="item.priority === 'high' || item.priority === 'critical'">
+      <li class="inbox-item" [class.unread]="!item.readAt" [class.urgent]="item.priority === 'high' || item.priority === 'critical'"
+        [class.settled]="settled(item)">
         <button type="button" class="inbox-item-open" (click)="open(item)">
-          <span class="inbox-item-head">
-            <span class="inbox-item-title">{{ item.title }}</span>
+          <!-- What kind and when first, then the title on the full width. -->
+          <span class="inbox-item-meta">
+            @if (item.priority === 'critical') {
+              <juice-badge tone="bad"><juice-icon name="error" [size]="12" />{{ 'Critical' | translate }}</juice-badge>
+            } @else if (item.priority === 'high') {
+              <juice-badge tone="warn"><juice-icon name="warning" [size]="12" />{{ 'High' | translate }}</juice-badge>
+            }
             <time class="inbox-item-time" [attr.datetime]="item.createdAt" [title]="item.createdAt | date: 'medium'">{{ ago(item.createdAt) }}</time>
+            @if (!canAct(item) && settled(item)) {
+              <span class="inbox-item-outcome" [class.cancelled]="item.correlation!.state === 'cancelled'">
+                <juice-icon [name]="item.correlation!.state === 'resolved' ? 'check_circle' : 'block'" [size]="12" />
+                {{ item.correlation!.outcome || (item.correlation!.state === 'resolved' ? 'Done' : 'Cancelled') | translate }}
+              </span>
+            }
           </span>
+          <span class="inbox-item-title">{{ item.title }}</span>
           @if (item.body) { <span class="inbox-item-body">{{ item.body }}</span> }
         </button>
         @if (canAct(item)) {
@@ -59,13 +76,6 @@
           <span class="inbox-item-actions">
             <button juiceButton size="sm" type="button" class="inbox-item-action inbox-item-acknowledge" [disabled]="inbox.pending(item.id)"
               (click)="acknowledge(item, $event)">{{ 'Acknowledge' | translate }}</button>
-          </span>
-        } @else if (item.correlation?.state === 'resolved' || item.correlation?.state === 'cancelled') {
-          <span class="inbox-item-actions">
-            <span class="inbox-item-outcome" [class.cancelled]="item.correlation!.state === 'cancelled'">
-              <juice-icon [name]="item.correlation!.state === 'resolved' ? 'check_circle' : 'block'" [size]="16" />
-              {{ item.correlation!.outcome || (item.correlation!.state === 'resolved' ? 'Done' : 'Cancelled') | translate }}
-            </span>
           </span>
         }
         @if (inbox.actionErrors().get(item.id); as problem) {
@@ -87,9 +97,11 @@
         <li class="inbox-empty">{{ 'Nothing here.' | translate }}</li>
       }
     }
+    <!-- The end of the list, inside it: the list scrolls to it and nothing is cut off under a separate bar. -->
+    @if (inbox.hasMore()) {
+      <li class="inbox-more-row">
+        <button juiceButton variant="ghost" type="button" class="inbox-more" (click)="inbox.loadMore()" [disabled]="inbox.loading()">{{ 'Show more' | translate }}</button>
+      </li>
+    }
   </ul>
-
-  @if (inbox.hasMore()) {
-    <button juiceButton variant="ghost" type="button" class="inbox-more" (click)="inbox.loadMore()" [disabled]="inbox.loading()">{{ 'Show more' | translate }}</button>
-  }
 </section>
