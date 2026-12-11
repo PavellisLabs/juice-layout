@@ -488,7 +488,7 @@ One source: `BREAKPOINTS` in tokens.mjs. Mobile is below tablet (designed from 3
 | `--juice-count-font-weight` | `var(--juice-weight-semibold)` |
 | `--juice-progress-track` | `var(--juice-color-surface-sunken)` |
 | `--juice-progress-bar` | `var(--juice-color-accent)` |
-| `--juice-progress-height` | `var(--juice-space-2)` |
+| `--juice-progress-height` | `0.3rem` |
 | `--juice-progress-radius` | `var(--juice-radius-full)` |
 | `--juice-progress-duration` | `var(--juice-duration-slow)` |
 | `--juice-sidebar-bg` | `var(--juice-color-surface)` |

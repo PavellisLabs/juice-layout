@@ -40,17 +40,42 @@ const STYLES = `
   juice-badge[data-tone='bad'] { background: var(--juice-badge-bad-bg); color: var(--juice-badge-bad-fg); }
   juice-badge[data-tone='info'] { background: var(--juice-badge-info-bg); color: var(--juice-badge-info-fg); }
 
-  juice-progress { display: block; height: 0.5rem; overflow: hidden; border-radius: var(--juice-radius-full); background: var(--juice-color-surface-sunken); }
-  .juice-progress__bar { height: 100%; border-radius: inherit; background: var(--juice-color-accent); transition: width var(--juice-duration-normal) var(--juice-ease-standard); }
-  /* Determinate: a comet. The head, as long as the track is high, is the full accent at the value; a 3rem trail fades back
-     to a quiet tint over the rest of the done part. Anchored at the head, so a short bar is all head and never detaches. */
-  juice-progress:not([data-indeterminate]) .juice-progress__bar {
-    --comet: var(--juice-color-accent) 0.5rem, color-mix(in srgb, var(--juice-color-accent) 40%, transparent) 3rem;
-    background: linear-gradient(to left, var(--comet));
+  /* Laid out left to right and mirrored as a whole in RTL, so the comet's head always leads at the inline end. */
+  juice-progress {
+    display: block; direction: ltr; height: var(--juice-progress-height); overflow: hidden;
+    border-radius: var(--juice-radius-full); background: var(--juice-color-surface-sunken);
   }
-  juice-progress:not([data-indeterminate]):dir(rtl) .juice-progress__bar { background: linear-gradient(to right, var(--comet)); }
-  juice-progress[data-indeterminate] .juice-progress__bar { width: 40%; animation: juice-progress-slide 1.2s var(--juice-ease-standard) infinite; }
-  @keyframes juice-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  juice-progress:dir(rtl) { scale: -1 1; }
+  .juice-progress__bar { height: 100%; border-radius: inherit; transition: width var(--juice-duration-normal) var(--juice-ease-standard); }
+  /* Determinate: a comet. The head, as long as the track is high, is the full accent at the value; a 3rem trail fades back to a
+     quiet tint over the rest of the done part. Anchored at the head, so a short bar is all head and never detaches. The top
+     layer is a soft light, zero-sized at rest, that the animation below sends along the trail into the head. */
+  juice-progress:not([data-indeterminate]) .juice-progress__bar {
+    background:
+      no-repeat right 3rem center / 0 100% linear-gradient(to right, transparent, color-mix(in srgb, var(--juice-color-accent), white 60%), transparent),
+      linear-gradient(to left, var(--juice-color-accent) var(--juice-progress-height), color-mix(in srgb, var(--juice-color-accent) 40%, transparent) 3rem);
+  }
+  /* In progress only: nothing at 0, still when complete, and off when the OS asks for reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    juice-progress[aria-valuenow]:not([aria-valuenow='0'], [data-complete]) .juice-progress__bar { animation: juice-progress-comet 2.4s var(--juice-ease-standard) infinite; }
+  }
+  @keyframes juice-progress-comet {
+    20% { background-size: 1.5rem 100%, auto; }
+    75%, 100% { background-size: 0 100%, auto; background-position: right 0 center, 0 0; }
+  }
+  /* Indeterminate: the same head with a trail fading out, crossing the track and fading in and out at its ends (never a
+     clipped head sitting at an edge). 100cqi is the track's width. */
+  juice-progress[data-indeterminate] { container-type: inline-size; }
+  juice-progress[data-indeterminate] .juice-progress__bar {
+    width: min(3rem, 40%);
+    background: linear-gradient(to left, var(--juice-color-accent) var(--juice-progress-height), transparent);
+    animation: juice-progress-slide 1.5s ease-in-out infinite;
+  }
+  @keyframes juice-progress-slide {
+    from { transform: translateX(-100%); opacity: 0; }
+    20%, 80% { opacity: 1; }
+    to { transform: translateX(100cqi); opacity: 0; }
+  }
 
   juice-spinner { display: inline-flex; flex: none; align-items: center; justify-content: center; }
   /* The waterfall: three bars draw in from their left edge in turn, hold, and fade; the dot pulses with them. */
@@ -124,6 +149,7 @@ export class JuiceBadge {
     '[attr.aria-valuenow]': 'clamped()',
     '[attr.aria-label]': 'label()',
     '[attr.data-indeterminate]': 'clamped() === null ? "" : null',
+    '[attr.data-complete]': 'percent() === 100 ? "" : null',
   },
 })
 export class JuiceProgress {
