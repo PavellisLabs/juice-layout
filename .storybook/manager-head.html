@@ -1,0 +1,6 @@
+<!-- The brand logo (pavellis-juice-ui.svg, 220px wide) would be shrunk to Storybook's 150px cap, its wordmark to ~12px under the
+     sidebar's 14px headings. At 200px the wordmark reads at ~15px; the mark keeps its proportions. -->
+<style>
+  /* Storybook sets its cap with !important; this selector is more specific. */
+  .sidebar-header img { max-width: 200px !important; }
+</style>
