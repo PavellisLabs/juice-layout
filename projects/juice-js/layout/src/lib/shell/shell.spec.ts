@@ -264,12 +264,24 @@ describe('JuiceSplitPanel', () => {
     // The panes share 394 px: 150 px is 38.1 %.
     expect(separator().getAttribute('aria-valuemin')).toBe('38.1');
     expect(separator().getAttribute('aria-valuemax')).toBe('61.9');
-    expect(separator().getAttribute('aria-valuenow')).toBe('38');
+    expect(separator().getAttribute('aria-valuenow')).toBe('38.1');
+    const inRange = () => {
+      const [now, lo, hi] = ['aria-valuenow', 'aria-valuemin', 'aria-valuemax'].map((a) => Number(separator().getAttribute(a)));
+      return lo <= now && now <= hi;
+    };
+    expect(inRange()).withContext('at the pixel floor').toBeTrue();
     const panes = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.juice-split-panel__pane');
     expect(panes[1].getBoundingClientRect().width).toBeCloseTo(244, -1);
     expect(fixture.componentInstance.sizes()).withContext('the asked-for split, for when there is room').toEqual([25, 75]);
     key(separator(), 'ArrowRight');
     expect(fixture.componentInstance.sizes()).withContext('a key moves from what is shown').toEqual([43.1, 56.9]);
+    key(separator(), 'End');
+    fixture.detectChanges();
+    expect(separator().getAttribute('aria-valuenow')).toBe('61.9');
+    expect(inRange()).withContext('at the pixel ceiling').toBeTrue();
+    key(separator(), 'Home');
+    fixture.detectChanges();
+    expect(inRange()).withContext('Home').toBeTrue();
   });
 
   it('starts from the stored sizes', async () => {
