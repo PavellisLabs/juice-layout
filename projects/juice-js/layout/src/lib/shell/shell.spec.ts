@@ -190,9 +190,9 @@ describe('JuiceSidePanel', () => {
 @Component({
   imports: [JuiceSplitPanel],
   template: `
-    <div style="width: 400px; height: 200px">
-      <juice-split-panel [storageKey]="storageKey" [min]="20" [(sizes)]="sizes">
-        <div juiceSplitStart>Start</div>
+    <div style="width: 400px; height: 200px" [attr.dir]="dir">
+      <juice-split-panel [storageKey]="storageKey" [min]="20" [stacked]="stacked()" controls="start" [(sizes)]="sizes">
+        <div juiceSplitStart id="start">Start</div>
         <div juiceSplitEnd>End</div>
       </juice-split-panel>
     </div>`,
@@ -200,14 +200,17 @@ describe('JuiceSidePanel', () => {
 class SplitHost {
   storageKey: string | null = 'test.split';
   sizes = signal<JuiceSplitSizes>([50, 50]);
+  stacked = signal(false);
+  dir: 'ltr' | 'rtl' = 'ltr';
 }
 
 describe('JuiceSplitPanel', () => {
   const KEY = 'test.split';
   let fixture: ComponentFixture<SplitHost>;
   const separator = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role=separator]')!;
-  const create = () => {
+  const create = (setup: (host: SplitHost) => void = () => undefined) => {
     fixture = TestBed.createComponent(SplitHost);
+    setup(fixture.componentInstance);
     fixture.autoDetectChanges();
     return fixture;
   };
@@ -223,6 +226,8 @@ describe('JuiceSplitPanel', () => {
     expect(separator().getAttribute('aria-valuemin')).toBe('20');
     expect(separator().getAttribute('aria-valuemax')).toBe('80');
     expect(separator().getAttribute('aria-label')).toBeTruthy();
+    expect(separator().getAttribute('aria-valuetext')).toBe('50%');
+    expect(separator().getAttribute('aria-controls')).toBe('start');
   });
 
   it('resizes with the arrow keys, Home and End, within the bounds, and remembers it', async () => {
@@ -237,6 +242,8 @@ describe('JuiceSplitPanel', () => {
     expect(fixture.componentInstance.sizes()).toEqual([80, 20]);
     key(separator(), 'Home');
     expect(fixture.componentInstance.sizes()).toEqual([20, 80]);
+    expect(localStorage.getItem(KEY)).withContext('stored when the key is released, not on each press').toBeNull();
+    separator().dispatchEvent(new KeyboardEvent('keyup', { key: 'Home', bubbles: true }));
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([20, 80]);
   });
 
@@ -263,5 +270,79 @@ describe('JuiceSplitPanel', () => {
     create();
     key(separator(), 'ArrowRight');
     expect(fixture.componentInstance.sizes()).toEqual([55, 45]);
+  });
+
+  it('stores nothing for a key that moved nothing', () => {
+    create();
+    separator().dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('Enter and double-click put back the sizes it started with, over the stored ones', async () => {
+    localStorage.setItem(KEY, '[30,70]');
+    create();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.sizes()).toEqual([30, 70]);
+    key(separator(), 'Enter');
+    expect(fixture.componentInstance.sizes()).toEqual([50, 50]);
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([50, 50]);
+    key(separator(), 'End');
+    separator().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(fixture.componentInstance.sizes()).toEqual([50, 50]);
+  });
+
+  it('mirrors the arrow keys right to left: Left grows the start pane', () => {
+    create((h) => (h.dir = 'rtl'));
+    key(separator(), 'ArrowLeft');
+    expect(fixture.componentInstance.sizes()).toEqual([55, 45]);
+    key(separator(), 'ArrowRight');
+    key(separator(), 'ArrowRight');
+    expect(fixture.componentInstance.sizes()).toEqual([45, 55]);
+  });
+
+  describe('drag', () => {
+    const pointer = (type: string, clientX: number) =>
+      separator().dispatchEvent(new PointerEvent(type, { clientX, clientY: 10, button: 0, pointerId: 1, bubbles: true, cancelable: true }));
+    /** The client x at which the separator's middle gives the start pane `share` percent of the 394px the panes share. */
+    const at = (share: number, rtl = false) => {
+      const rect = fixture.nativeElement.querySelector('juice-split-panel').getBoundingClientRect();
+      const offset = 3 + (share / 100) * 394;
+      return rtl ? rect.right - offset : rect.left + offset;
+    };
+
+    it('follows the pointer, clamps while it moves, and stores on release', () => {
+      create();
+      expect(separator().offsetWidth).toBe(6);
+      pointer('pointerdown', at(50));
+      pointer('pointermove', at(60));
+      expect(fixture.componentInstance.sizes()[0]).toBeCloseTo(60, 5);
+      pointer('pointermove', at(95));
+      expect(fixture.componentInstance.sizes()).toEqual([80, 20]);
+      expect(localStorage.getItem(KEY)).toBeNull();
+      pointer('pointerup', at(95));
+      expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([80, 20]);
+      pointer('pointermove', at(30));
+      expect(fixture.componentInstance.sizes()).withContext('released: moves no more').toEqual([80, 20]);
+    });
+
+    it('is mirrored right to left', () => {
+      create((h) => (h.dir = 'rtl'));
+      pointer('pointerdown', at(50, true));
+      pointer('pointermove', at(70, true));
+      expect(fixture.componentInstance.sizes()[0]).toBeCloseTo(70, 5);
+      pointer('pointerup', at(70, true));
+    });
+  });
+
+  it('stacked: full-size panes, and the separator is out of the tab order and stores nothing', () => {
+    create((h) => h.stacked.set(true));
+    const panes = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.juice-split-panel__pane');
+    expect([...panes].map((p) => p.style.flexBasis)).toEqual(['', '']);
+    expect(getComputedStyle(separator()).display).toBe('none');
+    separator().focus();
+    expect(document.activeElement).not.toBe(separator());
+    fixture.componentInstance.stacked.set(false);
+    fixture.detectChanges();
+    expect(panes[0].style.flexBasis).toContain('50%');
   });
 });
