@@ -294,6 +294,10 @@ describe('InboxPanelComponent', () => {
     expect(document.activeElement).toBe(items()[0]);
     items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     expect(document.activeElement).toBe(items()[items().length - 1]);
+    // A press never moves the focus out of the menu (WebKit would blur it and close the menu before the pick).
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    items()[0].dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
     const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     items()[items().length - 1].dispatchEvent(escape);
     expect(escape.defaultPrevented).toBe(true);
