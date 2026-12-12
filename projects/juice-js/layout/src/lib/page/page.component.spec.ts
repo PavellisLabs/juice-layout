@@ -293,6 +293,14 @@ describe('PageComponent on a phone', () => {
     await fixture.whenStable();
     expect(el.querySelector('.juice-side-panel__panel')).toBeNull();
     expect(document.activeElement).toBe(menu);
+
+    // A host's own call, without an event, still closes it (the public method's 3.2.1 behaviour).
+    menu.click();
+    await fixture.whenStable();
+    expect(el.querySelector('.juice-side-panel__panel')).not.toBeNull();
+    fixture.componentInstance.hideSidenavOnMobile();
+    await fixture.whenStable();
+    expect(el.querySelector('.juice-side-panel__panel')).toBeNull();
   });
 });
 
