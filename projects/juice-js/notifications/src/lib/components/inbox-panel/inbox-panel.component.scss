@@ -70,19 +70,79 @@
   font-weight: 500;
 }
 
-// One row of groups, scrolled sideways when they outgrow the panel, never wrapped into a second row.
-.inbox-groups {
-  align-self: flex-start;
-  max-width: 100%;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  --_fade-left: 0px;
-  --_fade-right: 0px;
-  mask-image: linear-gradient(to right, transparent, #000 var(--_fade-left), #000 calc(100% - var(--_fade-right)), transparent);
+// One row of groups, never wrapped and never scrolled: the groups that fit, then More (the component measures them).
+.inbox-groups-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: stretch;
+  min-width: 0;
+  overflow-x: clip; // only while measuring does the row run past the panel
+}
 
-  &.more-left { --_fade-left: 32px; }
-  &.more-right { --_fade-right: 32px; }
+.inbox-more {
+  position: relative;
+  flex: none;
+}
+
+.inbox-more-button {
+  white-space: nowrap;
+  min-block-size: var(--juice-target-size);
+}
+
+// The chosen group is in the menu: More looks like the checked segment it stands for.
+// (Two classes: the ghost button's [juiceButton][data-variant] rule sets the colour.)
+.inbox-more-button.inbox-more-button--chosen {
+  background: var(--juice-segmented-checked-bg);
+  color: var(--juice-segmented-checked-fg);
+
+  &:hover { background: var(--juice-segmented-checked-hover-bg); }
+}
+
+.inbox-more-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 12rem;
+  max-block-size: 60vh;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--juice-popover-border);
+  border-radius: var(--juice-popover-radius);
+  background: var(--juice-popover-bg);
+  color: var(--juice-popover-fg);
+  box-shadow: var(--juice-popover-shadow);
+
+  [role='menuitemradio'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-block-size: var(--juice-target-size);
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { background: var(--juice-color-control-hover-bg); }
+    &:focus-visible { outline: 2px solid var(--juice-color-focus-ring); outline-offset: -2px; }
+    &[aria-checked='true'] { font-weight: 600; background: var(--juice-color-accent-subtle); }
+  }
+}
+
+@media (forced-colors: active) { .inbox-more-menu { border-color: CanvasText; } }
+
+.inbox-groups {
+  flex: none;
+  flex-wrap: nowrap;
 
   [juiceSegment] {
     flex: none;

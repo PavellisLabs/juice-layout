@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import {
-  ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, booleanAttribute, inject, input, output, signal, viewChild,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, afterEveryRender, booleanAttribute, computed, effect, inject, input,
+  output, signal, untracked, viewChild,
 } from '@angular/core';
 import { JuiceIcon } from '@juice-js/icons';
 import { JuiceBadge, JuiceButton, JuiceIconButton, JuiceProgress, JuiceSegment, JuiceSegmented, JuiceSpinner, JuiceSwitch, JuiceTooltip, JuiceVisuallyHidden } from '@juice-js/ui';
@@ -10,6 +11,8 @@ import { InboxItem, canAcknowledge, canAct, chosenAction } from '../../models';
 import { NOTIFICATIONS_ICON_PROVIDERS } from '../../notifications.icons';
 
 let nextTitle = 0;
+/** Room kept for More beside the row before it shows ("More (12)" and its chevron): corrected once it does. */
+const MORE_RESERVE_REM = 7.5;
 
 /** The person's inbox. Opening an item reads it and follows its link unless `followLinks` is false (then handle `opened`). */
 @Component({
@@ -34,40 +37,152 @@ export class InboxPanelComponent {
   /** A segment needs a string; the inbox's "all" group is null. */
   protected readonly ALL = '';
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
-  private readonly groups = viewChild.required<string, ElementRef<HTMLElement>>('groups', { read: ElementRef });
-  /** Groups hidden past the strip's left or right edge: that edge fades, so a group out of sight is not out of mind. */
-  protected readonly hidden = signal({ left: false, right: false });
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** Closed with Escape or a pick: focus goes back to More (or the row's choice) once the row is measured again. */
+  private refocus = false;
+  /** The fit last settled: no measuring until the next measure(). */
+  private checked?: number;
+
+  /** All (its name is translated in the template), then the inbox's groups. */
+  private readonly groups = computed(() => [
+    { key: this.ALL, name: '', unread: this.inbox.unread() },
+    ...(this.inbox.counts()?.groups ?? []).map((g) => ({ key: g.key, name: g.name, unread: g.unread })),
+  ]);
+  /** How many groups the row holds (All always); null while every group is on the row to be measured. */
+  private readonly fit = signal<number | null>(null);
+  protected readonly shown = computed(() => this.groups().slice(0, this.fit() ?? undefined));
+  protected readonly more = computed(() => (this.fit() === null ? [] : this.groups().slice(this.fit()!)));
+  /** The chosen group when it is in More: the button shows it, so the choice is always in sight. */
+  protected readonly hiddenChoice = computed(() => this.more().find((g) => g.key === (this.inbox.group() ?? this.ALL)) ?? null);
+  protected readonly menuOpen = signal(false);
+  protected readonly menuId = `juice-inbox-more-${nextTitle}`;
 
   constructor() {
-    // The chosen group in view, and the edges measured again, whenever the groups or the choice change.
-    afterRenderEffect(() => {
-      this.inbox.counts();
+    // Measured again, every group on the row, when the groups, their counts or the choice change (the More label with them), and when
+    // the bar's width does. Not while the menu is open (measuring takes More away): when it closes.
+    effect(() => {
+      this.groups();
       this.inbox.group();
-      const strip = this.groups().nativeElement;
-      const chosen = strip.querySelector<HTMLElement>('[aria-checked="true"]');
-      if (chosen) {
-        const segments = strip.querySelectorAll('[juiceSegment]');
-        const max = strip.scrollWidth - strip.clientWidth;
-        // The first or last group goes all the way to its end, past the strip's own padding: else that end's fade stays on and dims it.
-        // scrollLeft runs 0..max left to right, -max..0 right to left; the first group is at 0 in both.
-        if (chosen === segments[0]) strip.scrollLeft = 0;
-        else if (chosen === segments[segments.length - 1]) strip.scrollLeft = getComputedStyle(strip).direction === 'rtl' ? -max : max;
-        else {
-          const [c, s] = [chosen.getBoundingClientRect(), strip.getBoundingClientRect()];
-          if (c.left < s.left) strip.scrollLeft -= s.left - c.left;
-          else if (c.right > s.right) strip.scrollLeft += c.right - s.right;
-        }
+      if (!this.menuOpen()) untracked(() => this.measure());
+    });
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      let width = -1;
+      const resized = new ResizeObserver(([entry]) => {
+        if (entry.contentRect.width === width) return;
+        width = entry.contentRect.width;
+        if (!this.menuOpen()) this.measure();
+      });
+      resized.observe(this.bar().nativeElement);
+      this.destroyRef.onDestroy(() => resized.disconnect());
+    });
+    // After every render, not an effect on fit: an effect runs again before the view shows the new fit, and would measure the old row.
+    // Only while a measure is pending, and once the view shows the fit it is checking.
+    afterEveryRender(() => {
+      const fit = this.fit();
+      const bar = this.bar().nativeElement;
+      if (fit === this.checked || bar.querySelectorAll('[juiceSegment]').length !== this.shown().length) return;
+      const box = bar.getBoundingClientRect();
+      const rtl = getComputedStyle(bar).direction === 'rtl';
+      // How far an element ends from the bar's start.
+      const end = (el: Element) => { const r = el.getBoundingClientRect(); return rtl ? box.right - r.left : r.right - box.left; };
+      if (fit === null) {
+        // The segments, not the control: capped at the bar's width, it lets them run past its end. Its padding is the same at both ends.
+        const segments = [...bar.querySelectorAll('[juiceSegment]')];
+        if (!segments.length) return;
+        const start = (el: Element) => end(el) - el.getBoundingClientRect().width;
+        const tail = start(segments[0]);
+        if (end(segments[segments.length - 1]) + tail <= box.width + 0.5) { this.settle(segments.length); return; }
+        // Room for More beside the row: an estimate, corrected below once it shows.
+        const reserve = MORE_RESERVE_REM * parseFloat(getComputedStyle(bar).fontSize);
+        let n = segments.length - 1;
+        while (n > 1 && end(segments[n - 1]) + tail + reserve > box.width) n--;
+        this.fit.set(n);
+      } else {
+        // More, with its label, still past the bar's end: one group fewer on the row.
+        const last = bar.querySelector<HTMLElement>('.inbox-more-button');
+        if (last && fit > 1 && end(last) > box.width + 0.5) this.fit.set(fit - 1);
+        else this.settle(fit);
       }
-      this.measure();
     });
   }
 
-  protected measure(): void {
-    const strip = this.groups().nativeElement;
-    const max = strip.scrollWidth - strip.clientWidth;
-    const x = getComputedStyle(strip).direction === 'rtl' ? strip.scrollLeft + max : strip.scrollLeft;
-    // Within the strip's padding and border (4px) of an end is that end.
-    this.hidden.set({ left: x > 4, right: x < max - 4 });
+  /** Every group back on the row, to be measured. */
+  private measure(): void {
+    this.checked = undefined;
+    this.fit.set(null);
+  }
+
+  /** The row holds `fit` groups: measuring is done, and the focus goes back where a closed menu leaves it. */
+  private settle(fit: number): void {
+    this.checked = fit;
+    this.fit.set(fit);
+    if (!this.refocus) return;
+    this.refocus = false;
+    const bar = this.bar().nativeElement;
+    (bar.querySelector<HTMLElement>('.inbox-more-button') ?? bar.querySelector<HTMLElement>('[aria-checked="true"]'))?.focus();
+  }
+
+  protected toggleMenu(): void {
+    if (this.menuOpen()) this.closeMenu(true);
+    else this.openMenu('checked');
+  }
+
+  /** Arrow down or up on More opens the menu on its first or last group. */
+  protected onMoreKey(e: KeyboardEvent): void {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    this.openMenu(e.key === 'ArrowDown' ? 'first' : 'last');
+  }
+
+  /** In the menu: the arrows move (and wrap), Home and End jump, Escape closes it back to More, Tab closes it. Enter and Space click. */
+  protected onMenuKey(e: KeyboardEvent): void {
+    const items = this.menuItems();
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const go = (i: number) => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
+    if (e.key === 'ArrowDown') go(at + 1);
+    else if (e.key === 'ArrowUp') go(at - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(items.length - 1);
+    else if (e.key === 'Escape') {
+      // Not the drawer's Escape too: only the menu closes.
+      e.preventDefault();
+      e.stopPropagation();
+      this.closeMenu(true);
+    } else if (e.key === 'Tab') this.closeMenu(false);
+  }
+
+  /** Focus leaving the menu and its button (a click elsewhere, Tab) closes it. */
+  protected onMoreFocusOut(e: FocusEvent): void {
+    const to = e.relatedTarget as Node | null;
+    if (!to || !(e.currentTarget as HTMLElement).contains(to)) this.closeMenu(false);
+  }
+
+  protected pick(key: string): void {
+    this.inbox.showGroup(key === this.ALL ? null : key);
+    this.closeMenu(true);
+  }
+
+  private openMenu(focus: 'checked' | 'first' | 'last'): void {
+    this.menuOpen.set(true);
+    afterNextRender(() => {
+      const items = this.menuItems();
+      const checked = items.find((i) => i.getAttribute('aria-checked') === 'true');
+      (focus === 'last' ? items[items.length - 1] : focus === 'checked' ? checked ?? items[0] : items[0])?.focus();
+    }, { injector: this.injector });
+  }
+
+  private closeMenu(refocus: boolean): void {
+    if (!this.menuOpen()) return;
+    // Closing measures the row again (a pick may bring its group onto it): the fitting above refocuses, once it settles.
+    this.refocus = refocus;
+    this.menuOpen.set(false);
+  }
+
+  private menuItems(): HTMLElement[] {
+    return [...this.bar().nativeElement.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
   }
 
   /** The button disables once nothing is unread: focus moves to the heading rather than falling out of the dialog. */
