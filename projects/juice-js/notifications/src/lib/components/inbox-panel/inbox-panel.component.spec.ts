@@ -250,7 +250,7 @@ describe('InboxPanelComponent', () => {
     http.verify();
   });
 
-  it('a group strip wider than the panel fades its hidden edge and scrolls the chosen group into view', async () => {
+  it('groups wider than the panel: one row and a More menu with the rest, the chosen group always in sight', async () => {
     TestBed.configureTestingModule({
       imports: [InboxPanelComponent],
       providers: [...providers(new FakeHub(), jwt({ platform_tenant: TENANT })), provideNoopAnimations()],
@@ -258,7 +258,7 @@ describe('InboxPanelComponent', () => {
     const http = TestBed.inject(HttpTestingController);
     const inbox = TestBed.inject(InboxService);
     inbox.start();
-    http.expectOne(`${ME}/inbox/counts`).flush(counts(0, ['approvals', 'deployments', 'releases', 'security', 'system'].map((g) => [g, 0])));
+    http.expectOne(`${ME}/inbox/counts`).flush(counts(0, ['approvals', 'deployments', 'releases', 'security', 'system', 'billing', 'compliance', 'incidents', 'maintenance'].map((g) => [g, 0])));
     http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
 
     const fixture = TestBed.createComponent(InboxPanelComponent);
@@ -267,32 +267,62 @@ describe('InboxPanelComponent', () => {
     document.body.appendChild(host);
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.detectChanges(); // the measured edges, set after the first render
-    const strip = host.querySelector<HTMLElement>('.inbox-groups')!;
-    expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
-    expect(strip.classList).toContain('more-right');
-    expect(strip.classList).not.toContain('more-left');
+    // A pass per fit the row tries (measure, then check More): the fixture runs change detection by hand.
+    const settle = async () => { for (let i = 0; i < 5; i++) { fixture.detectChanges(); await fixture.whenStable(); } };
+    await settle();
+    const bar = host.querySelector<HTMLElement>('.inbox-groups-bar')!;
+    const row = () => Array.from(bar.querySelectorAll('[juiceSegment]')).map((s) => s.textContent!.replace(/\s+/g, ' ').trim());
+    const more = () => bar.querySelector<HTMLButtonElement>('[data-testid="inbox-groups-more"]')!;
+    const items = () => Array.from(bar.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
+    const end = (el: Element) => el.getBoundingClientRect().right;
 
-    inbox.showGroup('system');
+    // Some groups on the row (All first), the rest behind More, which ends inside the bar: no scrolling.
+    expect(row().length).toBeGreaterThan(0);
+    expect(row().length).toBeLessThan(10);
+    expect(row()[0]).toBe('All 0');
+    expect(more().textContent).toContain(`More (${10 - row().length})`);
+    expect(end(more())).toBeLessThanOrEqual(end(bar) + 0.5);
+    expect(more().getAttribute('aria-haspopup')).toBe('menu');
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+
+    // Arrow down opens the menu on its first group; the arrows move and wrap; Escape closes it back to More, not the drawer.
+    more().focus();
+    more().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await settle();
+    expect(more().getAttribute('aria-expanded')).toBe('true');
+    expect(items().length).toBe(10 - row().length);
+    expect(document.activeElement).toBe(items()[0]);
+    items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(document.activeElement).toBe(items()[items().length - 1]);
+    // A press never moves the focus out of the menu (WebKit would blur it and close the menu before the pick).
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    items()[0].dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    items()[items().length - 1].dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    await settle();
+    expect(items().length).toBe(0);
+    expect(document.activeElement).toBe(more());
+
+    // A group picked from More: More shows it with its count, and keeps the focus.
+    more().click();
+    await settle();
+    items().at(-1)!.click();
     http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const chosen = strip.querySelector('[aria-checked="true"]')!.getBoundingClientRect();
-    expect(chosen.right).toBeLessThanOrEqual(strip.getBoundingClientRect().right + 1);
-    expect(strip.classList).toContain('more-left');
-    // The last group scrolls all the way to the end: no fade left there to dim it (#125).
-    expect(strip.scrollLeft).toBe(strip.scrollWidth - strip.clientWidth);
-    expect(strip.classList).not.toContain('more-right');
+    await settle();
+    expect(more().textContent).toContain('Maintenance 0');
+    expect(more().getAttribute('aria-label')).toContain('Maintenance');
+    expect(more().classList).toContain('inbox-more-button--chosen');
+    expect(document.activeElement).toBe(more());
+    expect(end(more())).toBeLessThanOrEqual(end(bar) + 0.5);
 
+    // Back to All on the row: More reads "More" again.
     inbox.showGroup(null);
     http.expectOne((r) => r.url === `${ME}/inbox`).flush([]);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(strip.scrollLeft).toBe(0);
-    expect(strip.classList).not.toContain('more-left');
-    expect(strip.classList).toContain('more-right');
+    await settle();
+    expect(more().textContent).toContain('More (');
+    expect(more().classList).not.toContain('inbox-more-button--chosen');
     host.remove();
   });
 
