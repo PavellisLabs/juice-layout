@@ -40,6 +40,30 @@ import { loadStyles } from '../core/style-loader';
     }
     juice-table-scroll.juice-table-scroll--sticky-first .juice-table tbody tr:hover > :first-child { background: var(--juice-table-hover-bg); }
     juice-table-scroll.juice-table-scroll--sticky-first .juice-table thead th:first-child { z-index: 2; }
+    /*
+     * The sticky header is opaque (rows scroll under it), so it covers the edge shadows. A strip over it, pinned to the region's visible
+     * box, draws them again, each grown with the sideways scroll (none at that end). Without scroll timelines (Firefox) the header
+     * stays as it was. With a sticky first column only the end shadow: that column covers the start one on every row.
+     */
+    @supports (animation-timeline: scroll()) {
+      juice-table-scroll:has(> .juice-table > thead)::before {
+        content: ''; display: block; position: sticky; inset-block-start: 0; inset-inline-start: 0; z-index: 3; pointer-events: none;
+        inline-size: 100%; font-size: var(--juice-table-font-size);
+        block-size: calc(2 * var(--juice-table-padding-y) + 1lh + 1px); margin-block-end: calc(-2 * var(--juice-table-padding-y) - 1lh - 1px);
+        background-image: radial-gradient(farthest-side at 0 50%, var(--juice-table-edge-shadow), transparent),
+          radial-gradient(farthest-side at 100% 50%, var(--juice-table-edge-shadow), transparent);
+        background-position: left, right; background-size: 0 100%, 0 100%; background-repeat: no-repeat;
+        animation: juice-table-header-edges linear both; animation-timeline: scroll(nearest inline);
+      }
+      juice-table-scroll.juice-table-scroll--sticky-first:has(> .juice-table > thead)::before {
+        background-image: none, radial-gradient(farthest-side at 100% 50%, var(--juice-table-edge-shadow), transparent);
+      }
+    }
+    @keyframes juice-table-header-edges {
+      0% { background-size: 0 100%, 0.75rem 100%; }
+      2%, 98% { background-size: 0.75rem 100%, 0.75rem 100%; }
+      100% { background-size: 0.75rem 100%, 0 100%; }
+    }
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
