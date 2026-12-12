@@ -2,7 +2,7 @@
   [attr.data-workspace]="workspace()">
   <juice-header juiceShellHeader>
     @if (isMobile) {
-      <button type="button" juiceIconButton (click)="toggleSidenav()" [attr.aria-label]="'Menu' | translate"
+      <button #menuButton type="button" juiceIconButton (click)="toggleSidenav()" [attr.aria-label]="'Menu' | translate"
         [attr.aria-expanded]="isSnavOpenned" data-testid="menu-button">
         <juice-icon name="menu" [size]="20" />
       </button>
@@ -59,7 +59,7 @@
 
 @if (isMobile) {
   <juice-side-panel [(open)]="isSnavOpenned" [label]="'Menu' | translate" mobile="drawer" [width]="256">
-    <juice-nav-menu #mobileMenu [isExpanded]="true" (click)="hideSidenavOnMobile()"></juice-nav-menu>
+    <juice-nav-menu #mobileMenu [isExpanded]="true" (click)="hideSidenavOnMobile($event)"></juice-nav-menu>
     @if (mobileMenu.settingUrl) {
       <a class="mobile-settings" [href]="mobileMenu.settingUrl">
         <juice-icon name="settings" [size]="18" /> {{ 'Settings' | translate }}
