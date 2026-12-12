@@ -1,6 +1,6 @@
 # @juice-js/notifications
 
-The signed-in person's side of [Juice.Notifications](https://github.com/creatorflow-io/Juice): a notification bell with the unread count, an
+The signed-in person's side of [Juice.Notifications](https://github.com/PavellisLabs/Juice.Notifications): a notification bell with the unread count, an
 inbox panel kept live over SignalR, and settings pages for notification preferences, quiet hours and email addresses.
 
 ## Install
