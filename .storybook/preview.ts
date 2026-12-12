@@ -1,4 +1,6 @@
 import type { Preview } from '@storybook/angular';
+// The String helpers @juice-js/core's menu uses (side effects only: the webpack rule in main.ts keeps them).
+import '../projects/juice-js/core/src/lib/extensions/string.extensions';
 
 type Mode = 'light' | 'dark' | 'system';
 
