@@ -148,10 +148,10 @@ export class PageComponent {
 
   /**
    * Phone: following a link in the drawer closes it and gives the focus to Menu. A group's toggle only expands the group: the
-   * drawer stays open with the focus on it.
+   * drawer stays open with the focus on it. Without an event (a host's own call) it closes, as before 3.2.2.
    */
-  public hideSidenavOnMobile(event: Event): void {
-    if (!this.isMobile || !(event.target as Element | null)?.closest?.('a[href]')) return;
+  public hideSidenavOnMobile(event?: Event): void {
+    if (!this.isMobile || (event && !(event.target as Element | null)?.closest?.('a[href]'))) return;
     this.isSnavOpenned = false;
     // The panel gives the focus back only to what had it, and a tap in WebKit opens it without focusing Menu.
     this.menuButton()?.nativeElement.focus();
