@@ -18,16 +18,36 @@
     {{ 'Needs action' | translate }} <span class="unread-count">{{ inbox.actionableOpen() }}</span>
   </label>
 
-  <!-- One row: past the panel's width it scrolls sideways, an edge with hidden groups fades, and the chosen group scrolls into view.
-       Every group shows its unread count, none too. -->
-  <juice-segmented #groups class="inbox-groups" data-juice-scroll="x" [class.more-left]="hidden().left" [class.more-right]="hidden().right"
-    (scroll)="measure()" (window:resize)="measure()" [value]="inbox.group() ?? ALL" (valueChange)="inbox.showGroup($event === ALL ? null : $event)"
-    [attr.aria-label]="'Groups' | translate">
-    <button juiceSegment [value]="ALL">{{ 'All' | translate }} <span class="unread-count">{{ inbox.unread() }}</span></button>
-    @for (group of inbox.counts()?.groups ?? []; track group.key) {
-      <button juiceSegment [value]="group.key">{{ group.name }} <span class="unread-count">{{ group.unread }}</span></button>
+  <!-- One row, never a scrollbar: the groups that fit, then "More" with the rest in a menu. The chosen group is always in sight, on the
+       row or named on More. Every group shows its unread count, none too. -->
+  <div #bar class="inbox-groups-bar">
+    <juice-segmented class="inbox-groups" [value]="inbox.group() ?? ALL" (valueChange)="inbox.showGroup($event === ALL ? null : $event)"
+      [attr.aria-label]="'Groups' | translate">
+      @for (group of shown(); track group.key) {
+        <button juiceSegment [value]="group.key">{{ group.key === ALL ? ('All' | translate) : group.name }} <span class="unread-count">{{ group.unread }}</span></button>
+      }
+    </juice-segmented>
+    @if (more().length) {
+      <div class="inbox-more" (focusout)="onMoreFocusOut($event)">
+        <button juiceButton variant="ghost" type="button" class="inbox-more-button" [class.inbox-more-button--chosen]="hiddenChoice()" data-testid="inbox-groups-more" aria-haspopup="menu"
+          [attr.aria-expanded]="menuOpen()" [attr.aria-controls]="menuOpen() ? menuId : null" (click)="toggleMenu()" (keydown)="onMoreKey($event)"
+          [attr.aria-label]="(hiddenChoice() ? hiddenChoice()!.name + ', ' + hiddenChoice()!.unread + ' · ' : '') + ('More groups' | translate) + ' (' + more().length + ')'">
+          @if (hiddenChoice(); as g) { {{ g.name }} <span class="unread-count">{{ g.unread }}</span> }
+          @else { {{ 'More' | translate }} ({{ more().length }}) }
+          <juice-icon name="expand_more" aria-hidden="true" />
+        </button>
+        @if (menuOpen()) {
+          <div class="inbox-more-menu" role="menu" [id]="menuId" [attr.aria-label]="'More groups' | translate" (keydown)="onMenuKey($event)">
+            @for (group of more(); track group.key) {
+              <button type="button" role="menuitemradio" tabindex="-1" [attr.aria-checked]="(inbox.group() ?? ALL) === group.key" (click)="pick(group.key)">
+                {{ group.name }} <span class="unread-count">{{ group.unread }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
     }
-  </juice-segmented>
+  </div>
 
   <!-- A first load (nothing listed yet) shows the spinner; a reload above listed items keeps the thin bar. -->
   @if (inbox.loading()) {
