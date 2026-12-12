@@ -1,5 +1,5 @@
 import {
-  Component, ChangeDetectionStrategy, DOCUMENT, DestroyRef, Injector, Signal, Type, afterNextRender, computed, effect, inject, signal, untracked,
+  Component, ChangeDetectionStrategy, DOCUMENT, DestroyRef, ElementRef, Injector, Signal, Type, afterNextRender, computed, effect, inject, signal, untracked,
   viewChild,
 } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
@@ -70,6 +70,7 @@ export class PageComponent {
   /** Tablet: the rail unfolded over the content. Never remembered: the next visit starts folded. */
   readonly railOpen = signal(false);
   private readonly shell = viewChild(JuiceShell);
+  private readonly menuButton = viewChild('menuButton', { read: ElementRef<HTMLButtonElement> });
   private readonly injector = inject(Injector);
   /** Whether the menu shows labels: the remembered choice on a desktop, the overlay on a tablet. */
   readonly navExpanded = computed(() => (this.workspace() === 'tablet' ? this.railOpen() : this.service.menuOpen()));
@@ -145,10 +146,15 @@ export class PageComponent {
     });
   }
 
-  public hideSidenavOnMobile(): void {
-    if(this.isMobile){
-      this.isSnavOpenned = false;
-    }
+  /**
+   * Phone: following a link in the drawer closes it and gives the focus to Menu. A group's toggle only expands the group: the
+   * drawer stays open with the focus on it.
+   */
+  public hideSidenavOnMobile(event: Event): void {
+    if (!this.isMobile || !(event.target as Element | null)?.closest?.('a[href]')) return;
+    this.isSnavOpenned = false;
+    // The panel gives the focus back only to what had it, and a tap in WebKit opens it without focusing Menu.
+    this.menuButton()?.nativeElement.focus();
   }
 
   public toggleSidenav(): void {

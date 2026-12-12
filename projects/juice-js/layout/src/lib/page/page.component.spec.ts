@@ -267,6 +267,33 @@ describe('PageComponent on a phone', () => {
     expect(el.querySelector('.juice-side-panel__panel')).toBeNull();
     expect(fixture.componentInstance.isSnavOpenned).toBeFalse();
   });
+
+  it('a group in the drawer expands without closing it; following a link closes it and gives the focus to Menu', async () => {
+    TestBed.overrideProvider(MenuService, { useValue: { getMenu: () => of([
+      new MenuItem({ id: 'delivery', label: 'Delivery', routerLink: '', icon: 'inbox', order: 1, children: [
+        { id: 'routes', label: 'Routes', routerLink: '/routes', icon: 'inbox', order: 1 },
+      ] }),
+    ]) } });
+    const fixture = TestBed.createComponent(PageComponent);
+    fixture.autoDetectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const menu = el.querySelector<HTMLButtonElement>('[data-testid="menu-button"]')!;
+    menu.click(); // a tap: WebKit never focuses Menu
+    await fixture.whenStable();
+    const group = el.querySelector<HTMLButtonElement>('.juice-side-panel__panel button.juice-nav__item[aria-expanded]')!;
+    group.focus();
+    group.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.isSnavOpenned).toBeTrue();
+    expect(group.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(group);
+
+    const link = el.querySelector('.juice-side-panel__panel a[href*="routes"]')!;
+    fixture.componentInstance.hideSidenavOnMobile({ target: link } as unknown as Event);
+    await fixture.whenStable();
+    expect(el.querySelector('.juice-side-panel__panel')).toBeNull();
+    expect(document.activeElement).toBe(menu);
+  });
 });
 
 describe('PageComponent with a bottom bar', () => {
