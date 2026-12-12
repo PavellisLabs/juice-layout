@@ -100,21 +100,34 @@ describe('InboxPanelComponent', () => {
       expect(items.scrollHeight).toBeGreaterThan(items.clientHeight);
       expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(Math.min(600, innerHeight * 0.8) + 1);
 
-      const toggles = Array.from(element.querySelectorAll<HTMLButtonElement>('.inbox-groups [juiceSegment]'));
-      expect(toggles.length).toBe(4);
-      for (const toggle of toggles) {
-        toggle.focus();
-        toggle.click();
+      // Wait for the fit: how many groups stay on the row depends on the font's widths (CI's Linux fonts are wider).
+      const settle = async () => { for (let i = 0; i < 5; i++) { fixture.detectChanges(); await fixture.whenStable(); } };
+      await settle();
+      const row = () => Array.from(element.querySelectorAll<HTMLButtonElement>('.inbox-groups [juiceSegment]'));
+      const more = () => element.querySelector<HTMLButtonElement>('[data-testid="inbox-groups-more"]');
+      const groupBar = element.querySelector('.inbox-groups-bar') as HTMLElement;
+      for (let i = 0; i < 4; i++) {
+        // Each group where it is: on the row, or in More.
+        const onRow = row();
+        if (i < onRow.length) {
+          onRow[i].click();
+        } else {
+          more()!.click();
+          await settle();
+          element.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[i - onRow.length].click();
+        }
         fixture.detectChanges();
         // Whichever group was asked for, the service reloads the items: answer it so the list is as full as before.
         http.match((r) => r.url === `${ME}/inbox`).forEach((r) => r.flush(many));
-        await fixture.whenStable();
-        const tallest = Math.max(...toggles.map((t) => t.offsetHeight));
-        const label = toggle;
-        expect(bar.clientHeight).withContext(`bar height after ${toggle.textContent!.trim()}`).toBeGreaterThanOrEqual(tallest);
+        await settle();
+        // The choice stays in sight, whole: its segment, or More naming it.
+        const chosen = element.querySelector<HTMLElement>('.inbox-groups [aria-checked="true"]') ?? more()!;
+        const tallest = Math.max(...row().map((t) => t.offsetHeight));
+        expect(bar.clientHeight).withContext(`bar height after group ${i}`).toBeGreaterThanOrEqual(tallest);
         expect(bar.scrollTop).withContext('bar scrollTop').toBe(0);
-        const b = bar.getBoundingClientRect();
-        const l = label.getBoundingClientRect();
+        const b = groupBar.getBoundingClientRect();
+        const l = chosen.getBoundingClientRect();
+        expect(l.height).withContext(`group ${i} shown`).toBeGreaterThan(0);
         expect(l.top).withContext('label top').toBeGreaterThanOrEqual(b.top - 1);
         expect(l.bottom).withContext('label bottom').toBeLessThanOrEqual(b.bottom + 1);
       }
