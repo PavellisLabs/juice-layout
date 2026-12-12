@@ -70,6 +70,21 @@ describe('JuiceTable and JuiceTableScroll', () => {
     small.nativeElement.remove();
   });
 
+  it('lays a strip as tall as the header row over it, for the edge shadows the header would cover (#137)', async () => {
+    await frames();
+    const strip = getComputedStyle(region(), '::before');
+    if (!CSS.supports('animation-timeline: scroll()')) { expect(strip.content).toBe('none'); return; }
+    const header = region().querySelector('thead tr')!.getBoundingClientRect().height;
+    expect(strip.position).toBe('sticky');
+    expect(Math.abs(parseFloat(strip.height) - header)).toBeLessThan(1.5);
+    const small = TestBed.createComponent(FitsHost);
+    document.body.appendChild(small.nativeElement);
+    small.detectChanges();
+    // A table with no header gets no strip.
+    expect(getComputedStyle((small.nativeElement as HTMLElement).querySelector('juice-table-scroll')!, '::before').content).toBe('none');
+    small.nativeElement.remove();
+  });
+
   it('keeps the header and the first column in view while it scrolls', () => {
     const header = el().querySelector<HTMLElement>('th:nth-child(2)')!;
     const first = el().querySelector<HTMLElement>('tbody td:first-child')!;

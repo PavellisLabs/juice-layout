@@ -23,3 +23,5 @@ export const Phone: StoryObj = {
   globals: { viewport: { value: 'mobile' }, pointer: 'touch' },
   render: () => ({ template: themePanels(TABLE) }),
 };
+/** Without a sticky first column: both edge shadows, the header's included (#137). */
+export const WithoutStickyColumn: StoryObj = { render: () => ({ template: themePanels(TABLE.replace(' stickyFirst', '')) }) };
