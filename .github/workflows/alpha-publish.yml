@@ -1,7 +1,9 @@
 name: Publish alpha package to npmjs
 on:
+  # Alphas are published on demand only: run this workflow by hand on the alpha branch.
+  # Beta still publishes on every push to beta.
   push:
-    branches: [ alpha, beta ]
+    branches: [ beta ]
   workflow_dispatch:
 
 env:
